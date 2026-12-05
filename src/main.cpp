@@ -2,6 +2,7 @@
 
 #include "command.hpp"
 #include "input.hpp"
+#include "task.hpp"
 
 #include <atomic>
 #include <csignal>
@@ -59,6 +60,7 @@ int main(int nArgs, const char** ppChArgs)
 	{
 		usleep(1000 * 100);
 
+		Tasks::runTasks();
 		Steam::mainLoop();
 
 		if (Steam::serverMode)

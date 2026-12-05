@@ -1,6 +1,6 @@
 #include "steam.hpp"
 
-#include "../helpers/apps.hpp"
+#include "../task.hpp"
 
 #include <cstdio>
 
@@ -127,7 +127,6 @@ void Steam::mainLoop()
 	CCallback cb { };
 	if (!Steam::GetCallback(hPipe, &cb))
 	{
-		//printf("Failed to get callback!\n");
 		return;
 	}
 
@@ -158,7 +157,7 @@ void Steam::mainLoop()
 			break;
 	}
 
-	Apps::onCallback(cb);
+	Tasks::onCallback(cb);
 
 	Steam::FreeLastCallback(hPipe);
 }

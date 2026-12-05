@@ -2,130 +2,192 @@
 
 #include <algorithm>
 #include <cctype>
-#include <unistd.h>
-#include <unordered_map>
 
 
-AppLaunch_t::AppLaunch_t()
+CTaskSyncCloud::CTaskSyncCloud(const AppId_t appId, const ERemoteStorageSyncDirection direction) : appId(appId), direction(direction) {}
+
+bool CTaskSyncCloud::run()
 {
-	stage = EAppLaunchStage::RequestTicket;
-}
+	const ERemoteStorageSyncFlags flags =
+		direction == ERemoteStorageSyncDirection::Up
+		? ERemoteStorageSyncFlags::ACExit : ERemoteStorageSyncFlags::ACLaunch;
 
-AppLaunch_t::AppLaunch_t(const GameId_t& gameId, const int32_t launchOption) : gameId(gameId), launchOption(launchOption)
-{
-	stage = EAppLaunchStage::RequestTicket;
-}
-
-void AppLaunch_t::requestTicket()
-{
-	stage = EAppLaunchStage::RequestTicket;
-
-	const bool success = Steam::user->updateAppOwnershipTicket(gameId.appId, false);
-
-	if (success)
+	if (!Steam::storage->synchronizeApp(appId, direction, flags))
 	{
-		stage = EAppLaunchStage::WaitingForTicket;
+		printf("Failed to synchronize cloud for %u!\n", appId);
+		__failed = true;
 	}
 	else
 	{
-		syncCloud();
+		printf("Started cloud sync for %u\n", appId);
+		__waitingForCallback = true;
 	}
+
+	CTask::run();
+	return true;
 }
 
-void AppLaunch_t::syncCloud()
+bool CTaskSyncCloud::onCallback(const CCallback& cb)
 {
-	stage = EAppLaunchStage::SyncCloud;
-
-	const bool success = Steam::storage->synchronizeApp
-	(
-		gameId.appId,
-		ERemoteStorageSyncDirection::Down,
-		ERemoteStorageSyncFlags::ACLaunch
-	);
-
-	if (success)
+	if (direction == ERemoteStorageSyncDirection::Down && cb.type != ECallback::RemoteStorageAppSyncedClient)
 	{
-		stage = EAppLaunchStage::WaitingForCloud;
-		printf("Waiting for cloud sync...\n");
+		return false;
+	}
+	else if (direction == ERemoteStorageSyncDirection::Up && cb.type != ECallback::RemoteStorageAppSyncedServer)
+	{
+		return false;
+	}
+
+	const auto syncCb = reinterpret_cast<RemoteStorageSynced_t*>(cb.callback);
+	if (syncCb->appId != appId)
+	{
+		return false;
+	}
+
+	if (syncCb->result == EResult::OK)
+	{
+		__completed = true;
 	}
 	else
 	{
-		printf("Cloud sync failed!\n");
-		launch();
+		__failed = true;
 	}
+
+	printf("Cloud sync for %u %s\n", appId, __failed ? "failed!" : "succeeded");
+
+	CTask::run();
+	return true;
 }
 
-void AppLaunch_t::launch()
-{
-	stage = EAppLaunchStage::WaitingForLaunch;
+CTaskLaunchApp::CTaskLaunchApp(const AppId_t appId, const int32_t launchOption) : appId(appId), launchOption(launchOption) { }
 
-	if (launchOption == -1)
+bool CTaskLaunchApp::run()
+{
+	const auto gameId = CGameId(appId);
+	uint32_t option = launchOption;
+
+	if (option == -1)
 	{
 		uint32_t options[Apps::MAX_LAUNCH_OPTIONS];
-		const steamsize_t size = Steam::apps->getAvailableLaunchOptions(gameId.appId, options, sizeof(options));
+		const steamsize_t num = Steam::apps->getAvailableLaunchOptions(appId, options, Apps::MAX_LAUNCH_OPTIONS);
 
-		if (!size)
+		if (!num)
 		{
-			printf("No launch options found! Aborting\n");
-			return;
+			printf("No launch options for %u found!\n", appId);
+			goto failed;
 		}
 
-		launchOption = options[0];
+		option = options[0];
 	}
 
-	Steam::appMan->launchApp(&gameId, launchOption, 100, "");
-	printf("Launching %u!\n", gameId.appId);
-}
-
-void AppLaunch_t::onTicketReceived(const AppOwnershipTicketReceived_t& cb)
-{
-	if (cb.appId != gameId.appId)
+	if (!Steam::appMan->launchApp(&gameId, option, 100, ""))
 	{
-		return;
+		printf("Failed to launch app %u!\n", appId);
+		goto failed;
 	}
 
-	printf("Received ticket for %u with result %u\n", cb.appId, cb.result);
+	printf("Launched %u with launch option %u\n", appId, option);
+	__waitingForCallback = true;
+	goto done;
 
-	syncCloud();
+failed:
+	__failed = true;
+
+done:
+	CTask::run();
+	return true;
 }
 
-void AppLaunch_t::onCloudSyncComplete(const RemoteStorageSynced_t& cb)
+bool CTaskLaunchApp::onCallback(const CCallback& cb)
 {
-	if (cb.appId != gameId.appId)
+	if (cb.type != ECallback::GameProcessListChanged)
 	{
-		return;
+		return false;
 	}
 
-	printf("Cloud storage sync completed for %u with %u!\n", gameId.appId, cb.result);
-	launch();
+	const auto gpcCb = reinterpret_cast<GameProcessListChanged_t*>(cb.callback);
+	if (gpcCb->gameId != appId)
+	{
+		return false;
+	}
+
+	bool isRunning = false;
+
+	const auto numGames = Steam::user->getNumRunningGames();
+	for (auto i = 0u; i < numGames; i++)
+	{
+		const auto game = Steam::user->getRunningGameId(i);
+		if (game.appId == appId)
+		{
+			isRunning = true;
+		}
+	}
+
+	if (isRunning)
+	{
+		return false;
+	}
+
+	printf("Game %lu stopped!\n", gpcCb->gameId);
+	__completed = true;
+	return true;
 }
 
-void AppLaunch_t::onCallback(const CCallback& cb)
+CTaskUpdateTicket::CTaskUpdateTicket(const AppId_t appId) : appId(appId) { }
+
+bool CTaskUpdateTicket::run()
 {
-	switch (stage)
+	if (Steam::user->updateAppOwnershipTicket(appId, true))
 	{
-		case EAppLaunchStage::WaitingForTicket:
-			if (cb.type == ECallback::AppOwnershipTicketReceived)
-			{
-				onTicketReceived(*reinterpret_cast<AppOwnershipTicketReceived_t*>(cb.callback));
-			}
-
-			break;
-
-		case EAppLaunchStage::WaitingForCloud:
-			if (cb.type == ECallback::RemoteStorageAppSyncedClient)
-			{
-				onCloudSyncComplete(*reinterpret_cast<RemoteStorageSynced_t*>(cb.callback));
-			}
-
-			break;
-
-		default:
-			break;
+		printf("Requested AppTicket for %u\n", appId);
+		__waitingForCallback = true;
 	}
+	else
+	{
+		__completed = true;
+	}
+
+	CTask::run();
+	return true;
 }
 
-std::unordered_map<GameId_t, AppLaunch_t> Apps::runningApps = std::unordered_map<GameId_t, AppLaunch_t>();
+bool CTaskUpdateTicket::onCallback(const CCallback& cb)
+{
+	if (!__waitingForCallback)
+	{
+		return false;
+	}
+
+	if (cb.type != ECallback::AppOwnershipTicketReceived)
+	{
+		return false;
+	}
+
+	const auto ticketCb = reinterpret_cast<AppOwnershipTicketReceived_t*>(cb.callback);
+	if (ticketCb->appId != appId)
+	{
+		return false;
+	}
+
+	if (ticketCb->result == EResult::OK)
+	{
+		__completed = true;
+	}
+	else
+	{
+		__failed = true;
+	}
+
+	return true;
+}
+
+CTaskListLaunchApp::CTaskListLaunchApp(const AppId_t appId) : appId(appId)
+{
+	tasks.emplace_back(std::make_shared<CTaskUpdateTicket>(appId));
+	tasks.emplace_back(std::make_shared<CTaskSyncCloud>(appId, ERemoteStorageSyncDirection::Down));
+	tasks.emplace_back(std::make_shared<CTaskLaunchApp>(appId));
+	tasks.emplace_back(std::make_shared<CTaskSyncCloud>(appId, ERemoteStorageSyncDirection::Up));
+}
 
 std::vector<App_t> Apps::getInstalledApps()
 {
@@ -186,61 +248,10 @@ bool Apps::launchApp(const CGameId& gameId, const int32_t launchOption)
 {
 	if (!Steam::user->isSubscribed(gameId.appId))
 	{
-		printf("Can't launch %u! User doesn't own it\n", gameId.appId);
+		printf("Not subscribed to %u!\n", gameId.appId);
 		return false;
 	}
 
-	auto launch = AppLaunch_t(gameId.gameId, launchOption);
-	launch.requestTicket();
-
-	runningApps[gameId.gameId] = launch;
-
-	printf("Queued applaunch for %s\n", getName(gameId.appId).c_str());
-
+	Tasks::addTask(std::make_shared<CTaskListLaunchApp>(gameId.appId));
 	return true;
-}
-
-void Apps::uploadSaves(const CGameId& gameId)
-{
-	printf("Uploading cloud saves for %s\n", getName(gameId.appId).c_str());
-	const bool success = Steam::storage->synchronizeApp(gameId.appId, ERemoteStorageSyncDirection::Up, ERemoteStorageSyncFlags::ACExit);
-
-	if (!success)
-	{
-		printf("Failed to upload saves for %u!\n", gameId.appId);
-	}
-}
-
-void Apps::onGameProcessListChanged(const GameProcessListChanged_t& cb)
-{
-	const uint32_t num = Steam::user->getNumRunningGames();
-
-	for (unsigned int i = 0; i < num; i++)
-	{
-		const CGameId gameId = Steam::user->getRunningGameId(i);
-
-		if (runningApps.contains(gameId.gameId))
-		{
-			uploadSaves(gameId);
-			runningApps.erase(gameId.gameId);
-		}
-	}
-}
-
-void Apps::onCallback(const CCallback& cb)
-{
-	for (auto& launch : runningApps)
-	{
-		launch.second.onCallback(cb);
-	}
-
-	switch (cb.type)
-	{
-		case ECallback::GameProcessListChanged:
-			onGameProcessListChanged(*reinterpret_cast<GameProcessListChanged_t*>(cb.callback));
-			break;
-
-		default:
-			break;
-	}
 }
