@@ -90,6 +90,16 @@ bool Steam::init(const bool server)
 	user = client->getUser(hUser, hPipe);
 	utils = client->getUtils(hUser, hPipe);
 
+	user->setLauncherType(ELauncherType::ClientUI);
+	utils->setAppIdForCurrentPipe(0, true);
+
+	//TODO: Add launch arg to change
+	if (!user->setLanguage("english"))
+	{
+		printf("Failed to set language!\n");
+		return false;
+	}
+
 	return true;
 }
 
@@ -147,8 +157,9 @@ void Steam::mainLoop()
 		{
 			printf("Account info received! Logged in as %s -> %s\n", friends->getPersonaName(), EPersonaState_ToString(friends->getPersonaState()));
 
-			user->setSelfAsChatDestination(false);
-			friends->setPersonaState(EPersonaState::Online);
+			//user->setSelfAsChatDestination(false);
+			//TODO: Investigate why ClientChangeStatus never gets sent
+			//friends->setPersonaState(EPersonaState::Online);
 
 			break;
 		}

@@ -5,6 +5,21 @@
 #include <cstdint>
 
 
+enum class ELauncherType : uint32_t
+{
+	Default,
+	PW_Dota2,
+	Nexon_Dota2,
+	SteamCMD,
+	PW_CSGO,
+	ClientUI,
+	SteamHDL,
+	SteamChina,
+	SingleApp,
+	GameServer,
+	UnkownType
+};
+
 enum class ELogonResult : uint32_t
 {
 	Success = 1,
@@ -77,12 +92,12 @@ public:
 	virtual void __unk36() = 0;
 	virtual void __unk37() = 0;
 	virtual void __unk38() = 0;
-	virtual void setLauncherType(const uint32_t type) = 0;
+	virtual void setLauncherType(const ELauncherType type) = 0;
 	virtual void __unk40() = 0;
 	virtual void __unk41() = 0;
 	virtual void __unk42() = 0;
 	virtual void __unk43() = 0;
-	virtual void __unk44() = 0;
+	virtual bool setLanguage(const char* language) = 0;
 	virtual void __unk45() = 0;
 	virtual ELogonState getLogonState() = 0;
 	virtual void __unk47() = 0;
