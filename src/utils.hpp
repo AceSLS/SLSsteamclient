@@ -1,0 +1,49 @@
+#pragma once
+
+#include <cstdint>
+#include <string>
+#include <vector>
+
+
+namespace Utils
+{
+	bool isNumber(const std::string& str);
+	std::string hexdump(const void* address, const size_t size);
+	std::vector<std::string> strsplit(const std::string& str, const std::string& delimeter);
+
+	template<typename T>
+	bool tryConvertToNumber(const std::string& str, T& out)
+	{
+		if (!isNumber(str))
+		{
+			return false;
+		}
+
+		if constexpr (std::is_same_v<T, int32_t>)
+		{
+			out = std::stoi(str);
+		}
+
+		else if constexpr (std::is_same_v<T, uint32_t>)
+		{
+			out = std::stoul(str);
+		}
+
+		else if constexpr (std::is_same_v<T, int64_t>)
+		{
+			out = std::stoll(str);
+		}
+
+		else if constexpr (std::is_same_v<T, uint64_t>)
+		{
+			out = std::stoull(str);
+		}
+
+		else
+		{
+			return false;
+		}
+
+		return true;
+	}
+}

@@ -1,0 +1,96 @@
+#include "utils.hpp"
+
+#include <cstdint>
+#include <cstring>
+#include <iomanip>
+#include <regex>
+#include <sstream>
+
+
+bool Utils::isNumber(const std::string& str)
+{
+	if (str.size() < 1)
+	{
+		return false;
+	}
+
+	for (unsigned int i = 0; i < str.size(); i++)
+	{
+		const char c = str[i];
+
+		if (!isdigit(c))
+		{
+			return false;
+		}
+	}
+
+	return true;
+}
+
+std::string Utils::hexdump(const void* address, const size_t size)
+{
+	constexpr unsigned int ROWS = 0x10;
+	std::ostringstream ss;
+
+	ss << std::setfill(' ') << std::hex;
+
+	for (unsigned int i = 0; i < ROWS; i++)
+	{
+		if (i == 0)
+		{
+			ss << std::setw(16) << i;
+		}
+		else
+		{
+			ss << std::setw(3) << i;
+		}
+	}
+
+	for (uintptr_t i = 0; i < size; i += ROWS)
+	{
+		const unsigned long byteStart = reinterpret_cast<uintptr_t>(address) + i;
+		const unsigned int num = ROWS > size - i ? size - i : ROWS;
+
+		ss << "\n0x" << byteStart;
+
+		for (uintptr_t j = 0; j < num; j++)
+		{
+			const unsigned int byte = *reinterpret_cast<uint8_t*>(byteStart + j);
+			ss << " " << std::setfill('0') << std::setw(2) << byte;
+		}
+
+		ss << std::setfill(' ') << std::setw((ROWS - num) * 3 + 1) << " ";
+
+		for (uintptr_t j = 0; j < num; j++)
+		{
+			const unsigned char byte = *reinterpret_cast<unsigned char*>(byteStart + j);
+			if (std::isprint(byte))
+			{
+				ss << byte;
+			}
+			else
+			{
+				ss << ".";
+			}
+		}
+	}
+
+	return ss.str();
+}
+
+std::vector<std::string> Utils::strsplit(const std::string& str, const std::string& delimeter)
+{
+	auto splits = std::vector<std::string>();
+
+	std::regex delimeterRe(delimeter);
+	auto it = std::sregex_token_iterator(str.begin(), str.end(), delimeterRe, -1);
+	std::sregex_token_iterator end;
+
+	while (it != end)
+	{
+		splits.emplace_back(*it);
+		it++;
+	}
+
+	return splits;
+}

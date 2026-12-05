@@ -1,0 +1,126 @@
+#pragma once
+
+#include "types.hpp"
+
+#include <cstdint>
+
+
+class IClientAppManagerMap
+{
+public:
+
+	virtual void __unk0() = 0;
+	virtual void __unk1() = 0;
+	virtual HAPICall launchApp(const CGameId* gameId, const uint32_t launchOption, const uint32_t arg3, const char* args) = 0;
+	virtual void __unk3() = 0;
+	virtual void __unk4() = 0;
+	virtual void __unk5() = 0;
+	virtual void __unk6() = 0;
+	virtual void __unk7() = 0;
+	virtual void __unk8() = 0;
+	virtual void __unk9() = 0;
+	virtual void __unk10() = 0;
+	virtual void __unk11() = 0;
+	virtual void __unk12() = 0;
+	virtual void __unk13() = 0;
+	virtual void __unk14() = 0;
+	virtual steamsize_t getNumInstalledApps() = 0;
+	virtual steamsize_t getInstalledApps(AppId_t* appIds, const steamsize_t appIdSize) = 0;
+	virtual void __unk17() = 0;
+	virtual void __unk18() = 0;
+	virtual void __unk19() = 0;
+	virtual void __unk20() = 0;
+	virtual void __unk21() = 0;
+	virtual void __unk22() = 0;
+	virtual void __unk23() = 0;
+	virtual void __unk24() = 0;
+	virtual void __unk25() = 0;
+	virtual void __unk26() = 0;
+	virtual void __unk27() = 0;
+	virtual void __unk28() = 0;
+	virtual void __unk29() = 0;
+	virtual void __unk30() = 0;
+	virtual void __unk31() = 0;
+	virtual void __unk32() = 0;
+	virtual void __unk33() = 0;
+	virtual void __unk34() = 0;
+	virtual void __unk35() = 0;
+	virtual void __unk36() = 0;
+	virtual void __unk37() = 0;
+	virtual void __unk38() = 0;
+	virtual void __unk39() = 0;
+	virtual void __unk40() = 0;
+	virtual void __unk41() = 0;
+	virtual void __unk42() = 0;
+	virtual void __unk43() = 0;
+	virtual void __unk44() = 0;
+	virtual void __unk45() = 0;
+	virtual void __unk46() = 0;
+	virtual void __unk47() = 0;
+	virtual void __unk48() = 0;
+	virtual void __unk49() = 0;
+	virtual void __unk50() = 0;
+	virtual void __unk51() = 0;
+	virtual void __unk52() = 0;
+	virtual void __unk53() = 0;
+	virtual void __unk54() = 0;
+	virtual void __unk55() = 0;
+	virtual void __unk56() = 0;
+	virtual void __unk57() = 0;
+	virtual void __unk58() = 0;
+	virtual void __unk59() = 0;
+	virtual void __unk60() = 0;
+	virtual void __unk61() = 0;
+	virtual void __unk62() = 0;
+	virtual void __unk63() = 0;
+	virtual void __unk64() = 0;
+	virtual void __unk65() = 0;
+	virtual void __unk66() = 0;
+	virtual void __unk67() = 0;
+	virtual void __unk68() = 0;
+	virtual void __unk69() = 0;
+	virtual void __unk70() = 0;
+	virtual void __unk71() = 0;
+	virtual void __unk72() = 0;
+	virtual void __unk73() = 0;
+	virtual void __unk74() = 0;
+	virtual void __unk75() = 0;
+	virtual void __unk76() = 0;
+	virtual void __unk77() = 0;
+	virtual void __unk78() = 0;
+	virtual void __unk79() = 0;
+	virtual void __unk80() = 0;
+	virtual void __unk81() = 0;
+	virtual void __unk82() = 0;
+	virtual void __unk83() = 0;
+	virtual void __unk84() = 0;
+	virtual void __unk85() = 0;
+	virtual void __unk86() = 0;
+	virtual void __unk87() = 0;
+	virtual void __unk88() = 0;
+	virtual void __unk89() = 0;
+	virtual void __unk90() = 0;
+	virtual void __unk91() = 0;
+	virtual void __unk92() = 0;
+	virtual void __unk93() = 0;
+	virtual void __unk94() = 0;
+	virtual void __unk95() = 0;
+	virtual void __unk96() = 0;
+	virtual void __unk97() = 0;
+	virtual void __unk98() = 0;
+	virtual void __unk99() = 0;
+	virtual void __unk100() = 0;
+	virtual void __unk101() = 0;
+	virtual void __unk102() = 0;
+	virtual void __unk103() = 0;
+	virtual void __unk104() = 0;
+	virtual void __unk105() = 0;
+	virtual void __unk106() = 0;
+	virtual void __unk107() = 0;
+	virtual void __unk108() = 0;
+	virtual void __unk109() = 0;
+	virtual void __unk110() = 0;
+	virtual void __unk111() = 0;
+	virtual void __unk112() = 0;
+	virtual void __unk113() = 0;
+};

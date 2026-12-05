@@ -1,0 +1,8 @@
+#include "CSteamClient.hpp"
+#include "IClientAppManagerMap.hpp"
+#include "IClientFriendsMap.hpp"
+#include "IClientRemoteStorage.hpp"
+#include "IClientUserMap.hpp"
+#include "IClientUtils.hpp"
+#include "steam.hpp"
+#include "types.hpp"
