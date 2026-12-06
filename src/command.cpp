@@ -7,7 +7,6 @@
 #include "input.hpp"
 #include "utils.hpp"
 
-#include <algorithm>
 #include <iomanip>
 #include <sstream>
 #include <unistd.h>
@@ -48,7 +47,7 @@ bool CCommand_AppManager_Installed_List::run(const std::vector<std::string>& arg
 
 	for (const auto& app : apps)
 	{
-		Input::print("%s -> %lu\n", app.name.c_str(), app.gameId.gameId);
+		Input::print("%s -> %lu\n", app.name.c_str(), app.gameId);
 	}
 
 	return true;
@@ -82,9 +81,52 @@ bool CCommand_AppManager_LaunchId::run(const std::vector<std::string>& args)
 	return true;
 }
 
-std::string CCommand_Cloud_Sync::autocomplete(const std::string& input, const size_t index)
+std::vector<std::string> CCommand_AppManager_LaunchName::autocomplete(const std::string& input, const size_t index)
 {
-	Input::print("Running autocomplete for %s\n", input.c_str());
+	auto suggestions = std::vector<std::string>();
+
+	if (index == 0)
+	{
+		const auto apps = Apps::getInstalledApps();
+
+		for (const auto& app : apps)
+		{
+			if (app.name.compare(0, input.size(), input) == 0)
+			{
+				suggestions.emplace_back(app.name);
+			}
+		}
+	}
+
+	return suggestions;
+}
+
+bool CCommand_AppManager_LaunchName::run(const std::vector<std::string>& args)
+{
+	if (args.size() < 1)
+	{
+		Input::print("%s name [launchOption]: Start game\n", command.c_str());
+		return false;
+	}
+
+	const auto apps = Apps::getInstalledApps();
+
+	for (const auto& app : apps)
+	{
+		if (app.name == args[0])
+		{
+			Apps::launchApp(app.gameId);
+			return true;
+		}
+	}
+
+	Input::print("No installed app with name %s found\n", args[0].c_str());
+	return false;
+}
+
+std::vector<std::string> CCommand_Cloud_Sync::autocomplete(const std::string& input, const size_t index)
+{
+	auto suggestions = std::vector<std::string>();
 
 	if (index == 0)
 	{
@@ -93,15 +135,15 @@ std::string CCommand_Cloud_Sync::autocomplete(const std::string& input, const si
 
 		if (up.starts_with(input))
 		{
-			return up;
+			suggestions.emplace_back(up);
 		}
 		else if(down.starts_with(input))
 		{
-			return down;
+			suggestions.emplace_back(down);
 		}
 	}
 
-	return "";
+	return suggestions;
 }
 
 bool CCommand_Cloud_Sync::run(const std::vector<std::string>& args)
@@ -147,6 +189,7 @@ namespace Commands
 
 	CCommand_AppManager_Installed_List appManager_Installed_List;
 	CCommand_AppManager_LaunchId appManager_LaunchId;
+	CCommand_AppManager_LaunchName appManager_LaunchName;
 
 	CCommand_Cloud_Sync cloud_Sync;
 
@@ -155,11 +198,8 @@ namespace Commands
 
 CCommand* Commands::getCmd(const std::string& input, std::vector<std::string>& argsOut)
 {
-	auto quotes = std::count_if(input.begin(), input.end(), [](const auto& ch) { return ch == '"'; });
-
-	if (quotes % 2 != 0)
+	if (input.size() < 1)
 	{
-		Input::print("Uneven amount of quotes!\n");
 		return nullptr;
 	}
 

@@ -214,7 +214,7 @@ std::vector<App_t> Apps::getInstalledApps()
 		const AppId_t appId = appIds.at(i);
 		const auto title = getName(appId);
 
-		apps.emplace_back(App_t { title, CGameId(appId) });
+		apps.emplace_back(App_t { title, appId });
 	}
 
 	std::sort(apps.begin(), apps.end(), [](const App_t& lhs, const App_t& rhs)
@@ -240,17 +240,14 @@ std::string Apps::getName(const AppId_t appId)
 {
 	constexpr const char* NAME_KEY = "common/name";
 
-	const steamsize_t size = Steam::apps->getAppData(appId, NAME_KEY, nullptr, MAX_TITLE_LENGTH);
+	char nameBuf[MAX_TITLE_LENGTH];
 
-	auto name = std::string();
-	name.resize(size);
-
-	if (!Steam::apps->getAppData(appId, NAME_KEY, name.data(), name.size()))
+	if (!Steam::apps->getAppData(appId, NAME_KEY, nameBuf, MAX_TITLE_LENGTH))
 	{
 		return "UnknownApp_" + std::to_string(appId);
 	}
 
-	return name;
+	return nameBuf;
 }
 
 bool Apps::launchApp(const GameId_t gameId, const int32_t launchOption)

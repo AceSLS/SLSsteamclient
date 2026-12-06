@@ -15,18 +15,32 @@ static char* completeCommand(const char* text, int state)
 	static std::vector<std::string> matches;
 	static int index;
 
+	auto args = std::vector<std::string>();
+	const auto cmd = Commands::getCmd(rl_line_buffer, args);
+
 	if (!state)
 	{
 		matches.clear();
 		index = 0;
 
-		const auto len = strlen(text);
-
-		for (const auto& cmd : Commands::commands)
+		if (cmd)
 		{
-			if (strncmp(text, cmd->command.c_str(), len) == 0)
+			const auto completions = cmd->autocomplete(text, args.size() - 1);
+			for (const auto& completion : completions)
 			{
-				matches.emplace_back(cmd->command);
+				matches.emplace_back(completion);
+			}
+		}
+		else
+		{
+			const auto len = strlen(text);
+
+			for (const auto& cmd : Commands::commands)
+			{
+				if (strncmp(text, cmd->command.c_str(), len) == 0)
+				{
+					matches.emplace_back(cmd->command);
+				}
 			}
 		}
 	}
@@ -44,6 +58,8 @@ static char* completeCommand(const char* text, int state)
 static char** completeCommand(const char* text, int start, int end)
 {
 	rl_attempted_completion_over = 1;
+	rl_completer_quote_characters = "\"";
+	rl_filename_quoting_desired = 1;
 
 	return rl_completion_matches(text, completeCommand);
 }

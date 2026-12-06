@@ -53,7 +53,7 @@ public:
 struct App_t
 {
 	std::string name;
-	CGameId gameId;
+	GameId_t gameId;
 };
 
 namespace Apps
