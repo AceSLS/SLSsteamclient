@@ -65,31 +65,7 @@ std::string CCommand_AppManager_Installed_List::run(const std::vector<std::strin
 	return out.str();
 }
 
-std::string CCommand_AppManager_LaunchId::run(const std::vector<std::string>& args)
-{
-	if (args.size() < 1)
-	{
-		return Utils::format("%s gameId [launchOption]: Launch game\n", command.c_str());
-	}
-
-	GameId_t gameId;
-	int32_t launchOption = -1;
-
-	if (!Utils::tryConvertToNumber<GameId_t>(args[0], gameId))
-	{
-		return Utils::format("Failed to parse gameId %s!\n", args[0].c_str());
-	}
-	
-	if (args.size() >= 2 && !Utils::tryConvertToNumber<int32_t>(args[1], launchOption))
-	{
-		return Utils::format("Failed to parse launchOption %s!\n", args[1].c_str());
-	}
-
-	Apps::launchApp(gameId, launchOption);
-	return Utils::format("Queued applaunch for %lu %i\n", gameId, launchOption);
-}
-
-std::vector<std::string> CCommand_AppManager_LaunchName::autocomplete(const std::string& input, const size_t index)
+std::vector<std::string> CCommand_AppManager_Launch::autocomplete(const std::string& input, const size_t index)
 {
 	auto suggestions = std::vector<std::string>();
 
@@ -109,25 +85,47 @@ std::vector<std::string> CCommand_AppManager_LaunchName::autocomplete(const std:
 	return suggestions;
 }
 
-std::string CCommand_AppManager_LaunchName::run(const std::vector<std::string>& args)
+std::string CCommand_AppManager_Launch::run(const std::vector<std::string>& args)
 {
 	if (args.size() < 1)
 	{
-		return Utils::format("%s name [launchOption]: Start game\n", command.c_str());
+		return Utils::format("%s name/appId [launchOption]: Start game\n", command.c_str());
 	}
 
-	const auto apps = Apps::getApps(true);
+	App_t launchApp { };
 
-	for (const auto& app : apps)
+	if (Utils::tryConvertToNumber<GameId_t>(args[0], launchApp.gameId))
 	{
-		if (app.name == args[0])
+		launchApp.name = Apps::getName(launchApp.gameId);
+	}
+	else
+	{
+		const auto apps = Apps::getApps(true);
+
+		for (const auto& app : apps)
 		{
-			Apps::launchApp(app.gameId);
-			return Utils::format("Queeud applaunch for %s\n", app.name.c_str());
+			if (app.name == args[0])
+			{
+				launchApp = app;
+				break;
+			}
 		}
 	}
 
-	return Utils::format("No installed app with name %s found\n", args[0].c_str());
+	if (!launchApp.gameId)
+	{
+		return Utils::format("App %s not found!\n", args[0].c_str());
+	}
+
+	int32_t launchOption = -1;
+
+	if (args.size() >= 2 && !Utils::tryConvertToNumber<int32_t>(args[1], launchOption))
+	{
+		return Utils::format("Launch option %s not a number!\n", args[1].c_str());
+	}
+
+	Apps::launchApp(launchApp.gameId);
+	return Utils::format("Queued applaunch for %s %i\n", launchApp.name.c_str(), launchOption);
 }
 
 std::vector<std::string> CCommand_Cloud_Sync::autocomplete(const std::string& input, const size_t index)
@@ -192,8 +190,7 @@ namespace Commands
 	CCommand_Apps_Name apps_Name;
 
 	CCommand_AppManager_Installed_List appManager_Installed_List;
-	CCommand_AppManager_LaunchId appManager_LaunchId;
-	CCommand_AppManager_LaunchName appManager_LaunchName;
+	CCommand_AppManager_Launch appManager_Launch;
 
 	CCommand_Cloud_Sync cloud_Sync;
 

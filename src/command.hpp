@@ -39,20 +39,12 @@ public:
 	std::string run(const std::vector<std::string>& args) override;
 };
 
-class CCommand_AppManager_LaunchName : CCommand
+class CCommand_AppManager_Launch : CCommand
 {
 public:
-	CCommand_AppManager_LaunchName() : CCommand("aml") { }
+	CCommand_AppManager_Launch() : CCommand("aml") { }
 
 	std::vector<std::string> autocomplete(const std::string& input, const size_t index) override;
-	std::string run(const std::vector<std::string>& args) override;
-};
-
-class CCommand_AppManager_LaunchId : CCommand
-{
-public:
-	CCommand_AppManager_LaunchId() : CCommand("amli") { }
-
 	std::string run(const std::vector<std::string>& args) override;
 };
 
@@ -72,8 +64,7 @@ namespace Commands
 	extern CCommand_Apps_Name apps_Name;
 
 	extern CCommand_AppManager_Installed_List appManager_Installed_List;
-	extern CCommand_AppManager_LaunchId appManager_LaunchId;
-	extern CCommand_AppManager_LaunchName appManager_LaunchName;
+	extern CCommand_AppManager_Launch appManager_Launch;
 
 	extern CCommand_Cloud_Sync cloud_Sync;
 
