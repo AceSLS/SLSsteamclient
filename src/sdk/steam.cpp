@@ -131,45 +131,49 @@ bool Steam::login(const char *username, const CSteamId steamId)
 	return true;
 }
 
-void Steam::mainLoop()
+void Steam::processCallbacks()
 {
-	CCallback cb { };
-	if (!Steam::GetCallback(hPipe, &cb))
+	for (;;)
 	{
-		return;
-	}
+		CCallback cb { };
 
-	//Input::printf("Received callback %x\n", cb.type);
-	//Input::printf("%s\n", hexdump(cb.callback, cb.callbackSize).c_str());
-	
-	switch (cb.type)
-	{
-		//case ECallback::SteamServersConnected:
-		//	Input::printf("Connected to steam!\n");
-		//	break;
-
-		//case ECallback::LicensesUpdated:
-		//	Input::printf("Licenses updated!\n");
-		//	break;
-
-		case ECallback::AccountInformationUpdated:
+		if (!Steam::GetCallback(hPipe, &cb))
 		{
-			Input::print("Account info received! Logged in as %s -> %s\n", friends->getPersonaName(), EPersonaState_ToString(friends->getPersonaState()));
-
-			//user->setSelfAsChatDestination(false);
-			//TODO: Investigate why ClientChangeStatus never gets sent
-			//friends->setPersonaState(EPersonaState::Online);
-
 			break;
 		}
 
-		default:
-			break;
+		//Input::printf("Received callback %x\n", cb.type);
+		//Input::printf("%s\n", hexdump(cb.callback, cb.callbackSize).c_str());
+		
+		switch (cb.type)
+		{
+			//case ECallback::SteamServersConnected:
+			//	Input::printf("Connected to steam!\n");
+			//	break;
+
+			//case ECallback::LicensesUpdated:
+			//	Input::printf("Licenses updated!\n");
+			//	break;
+
+			case ECallback::AccountInformationUpdated:
+			{
+				Input::print("Account info received! Logged in as %s -> %s\n", friends->getPersonaName(), EPersonaState_ToString(friends->getPersonaState()));
+
+				//user->setSelfAsChatDestination(false);
+				//TODO: Investigate why ClientChangeStatus never gets sent
+				//friends->setPersonaState(EPersonaState::Online);
+
+				break;
+			}
+
+			default:
+				break;
+		}
+
+		Tasks::onCallback(cb);
+
+		Steam::FreeLastCallback(hPipe);
 	}
-
-	Tasks::onCallback(cb);
-
-	Steam::FreeLastCallback(hPipe);
 }
 
 void Steam::shutdown()

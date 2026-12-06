@@ -41,6 +41,6 @@ namespace Steam
 
 	bool init(const bool server);
 	bool login(const char* username, const CSteamId steamId);
-	void mainLoop();
+	void processCallbacks();
 	void shutdown();
 }

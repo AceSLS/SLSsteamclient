@@ -64,7 +64,7 @@ int main(int nArgs, const char** ppChArgs)
 		usleep(1000 * 100);
 
 		Tasks::runTasks();
-		Steam::mainLoop();
+		Steam::processCallbacks();
 
 		if (Steam::serverMode)
 		{
