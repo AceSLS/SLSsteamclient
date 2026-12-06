@@ -11,7 +11,16 @@ public:
 
 	CCommand(const std::string& cmd);
 
+	constexpr virtual std::string autocomplete(const std::string& input, const size_t index) { return ""; }
 	virtual bool run(const std::vector<std::string>& args) = 0;
+};
+
+class CCommand_Apps_Name : CCommand
+{
+public:
+	CCommand_Apps_Name() : CCommand("an") { }
+
+	bool run(const std::vector<std::string>& args) override;
 };
 
 class CCommand_AppManager_Installed_List : CCommand
@@ -36,11 +45,13 @@ public:
 
 	CCommand_Cloud_Sync() : CCommand("cs") { }
 
+	std::string autocomplete(const std::string& input, const size_t index) override;
 	bool run(const std::vector<std::string>& args) override;
 };
 
 namespace Commands
 {
+	extern CCommand_Apps_Name apps_Name;
 	extern CCommand_AppManager_Installed_List appManager_Installed_List;
 	extern CCommand_AppManager_LaunchId appManager_LaunchId;
 

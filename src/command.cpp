@@ -16,9 +16,29 @@ CCommand::CCommand(const std::string& cmd) : command(cmd)
 	printf("Registered new command %s\n", cmd.c_str());
 }
 
+bool CCommand_Apps_Name::run(const std::vector<std::string>& args)
+{
+	if (args.size() < 1)
+	{
+		printf("%s appId: Print app name", command.c_str());
+		return false;
+	}
+
+	AppId_t appId;
+	if (!Utils::tryConvertToNumber<AppId_t>(args[0], appId))
+	{
+		printf("Invalid appId %s!\n", args[0].c_str());
+		return false;
+	}
+
+	const auto name = Apps::getName(appId);
+	printf("%s\n", name.c_str());
+
+	return true;
+}
+
 bool CCommand_AppManager_Installed_List::run(const std::vector<std::string>& args)
 {
-	//TODO: Synchronize cloud
 	//TODO: Fix unowned stuff not launching
 	const auto apps = Apps::getInstalledApps();
 
@@ -34,7 +54,7 @@ bool CCommand_AppManager_LaunchId::run(const std::vector<std::string>& args)
 {
 	if (args.size() < 1)
 	{
-		printf("%s gameId [launchOption]\n", command.c_str());
+		printf("%s gameId [launchOption]: Launch game\n", command.c_str());
 		return false;
 	}
 
@@ -58,11 +78,33 @@ bool CCommand_AppManager_LaunchId::run(const std::vector<std::string>& args)
 	return true;
 }
 
+std::string CCommand_Cloud_Sync::autocomplete(const std::string& input, const size_t index)
+{
+	printf("Running autocomplete for %s\n", input.c_str());
+
+	if (index == 0)
+	{
+		const std::string up = "up";
+		const std::string down = "down";
+
+		if (up.starts_with(input))
+		{
+			return up;
+		}
+		else if(down.starts_with(input))
+		{
+			return down;
+		}
+	}
+
+	return "";
+}
+
 bool CCommand_Cloud_Sync::run(const std::vector<std::string>& args)
 {
 	if (args.size() < 2)
 	{
-		printf("%s up/down appId\n", command.c_str());
+		printf("%s up/down appId\n: Synchronize cloud", command.c_str());
 		return false;
 	}
 
@@ -97,6 +139,8 @@ bool CCommand_Cloud_Sync::run(const std::vector<std::string>& args)
 
 namespace Commands
 {
+	CCommand_Apps_Name apps_Name;
+
 	CCommand_AppManager_Installed_List appManager_Installed_List;
 	CCommand_AppManager_LaunchId appManager_LaunchId;
 
