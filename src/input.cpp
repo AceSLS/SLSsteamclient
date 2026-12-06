@@ -1,10 +1,50 @@
 #include "input.hpp"
+#include "command.hpp"
 
-#include <cstdio>
-#include <sstream>
+#include <cstring>
 #include <string>
-#include <unistd.h>
 
+#include <readline/readline.h>
+#include <readline/history.h>
+
+
+static char* completeCommand(const char* text, int state)
+{
+	static std::vector<std::string> matches;
+	static int index;
+
+	if (!state)
+	{
+		matches.clear();
+		index = 0;
+
+		const auto len = strlen(text);
+
+		for (const auto& cmd : Commands::commands)
+		{
+			if (strncmp(text, cmd->command.c_str(), len) == 0)
+			{
+				matches.emplace_back(cmd->command);
+			}
+		}
+	}
+
+	if (index >= matches.size())
+	{
+		return nullptr;
+	}
+	else
+	{
+		return strdup(matches[index++].c_str());
+	}
+}
+
+static char** completeCommand(const char* text, int start, int end)
+{
+	rl_attempted_completion_over = 1;
+
+	return rl_completion_matches(text, completeCommand);
+}
 
 std::vector<std::string> Input::inputs;
 std::mutex Input::inputsMutex;
@@ -12,26 +52,17 @@ std::thread Input::inputThread;
 
 void Input::inputLoop()
 {
-	std::ostringstream input;
+	rl_attempted_completion_function = completeCommand;
 
 	for (;;)
 	{
-		const auto chr = static_cast<char>(getchar());
+		const auto input = readline("");
+		add_history(input);
 
-		if (chr == '\n')
-		{
-			std::lock_guard guard(inputsMutex);
-			inputs.emplace_back(input.str());
+		std::lock_guard guard(inputsMutex);
+		inputs.emplace_back(input);
 
-			input.str("");
-			input.clear();
-		}
-		else if (isprint(chr))
-		{
-			input << chr;
-		}
-
-		//usleep(1000 * 1);
+		free(input);
 	}
 }
 
