@@ -4,7 +4,6 @@
 
 #include <algorithm>
 #include <cctype>
-#include <sstream>
 
 
 CTaskSyncCloud::CTaskSyncCloud(const AppId_t appId, const ERemoteStorageSyncDirection direction) : appId(appId), direction(direction) {}
@@ -17,6 +16,16 @@ bool CTaskSyncCloud::run()
 
 	if (!Steam::storage->isCloudEnabledForAccount() || !Steam::storage->isCloudEnabledForApp(appId))
 	{
+		__completed = true;
+		goto done;
+	}
+
+	uint64_t quota, maxFiles;
+
+	//No quota usually means cloud is disabled
+	if (!Steam::storage->getQuota(appId, &quota, &maxFiles))
+	{
+		Input::print("Failed to get quota for %u! Skipping\n", appId);
 		__completed = true;
 		goto done;
 	}

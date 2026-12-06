@@ -59,7 +59,7 @@ public:
 	virtual void __unk17() = 0;
 	virtual void __unk18() = 0;
 	virtual void __unk19() = 0;
-	virtual void __unk20() = 0;
+	virtual bool getQuota(const AppId_t appId, uint64_t* quota, uint64_t* maxFiles) = 0;
 	virtual void __unk21() = 0;
 	virtual void __unk22() = 0;
 	virtual bool isCloudEnabledForAccount() = 0;
