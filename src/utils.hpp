@@ -7,6 +7,8 @@
 
 namespace Utils
 {
+	__attribute__((__format__(printf, 1, 2)))
+	std::string format(const char* format, ...);
 	bool isNumber(const std::string& str);
 	std::string hexdump(const void* address, const size_t size);
 	std::vector<std::string> strsplit(const std::string& str, const std::string& delimeter);

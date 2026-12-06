@@ -56,12 +56,21 @@ struct App_t
 	GameId_t gameId;
 };
 
+struct LaunchOption_t
+{
+	std::string exe;
+	std::string args;
+	std::string type;
+	std::string description;
+};
+
 namespace Apps
 {
 	constexpr steamsize_t MAX_LAUNCH_OPTIONS = 16;
 	constexpr steamsize_t MAX_TITLE_LENGTH = 128;
 
 	std::vector<App_t> getInstalledApps();
+	std::vector<LaunchOption_t> getLaunchOptions(const AppId_t appId);
 	std::string getName(const AppId_t appId);
 	bool launchApp(const GameId_t gameId, const int32_t launchOption = -1);
 	bool syncCloud(const AppId_t appId, const ERemoteStorageSyncDirection direction);

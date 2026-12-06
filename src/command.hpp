@@ -12,7 +12,7 @@ public:
 	CCommand(const std::string& cmd);
 
 	constexpr virtual std::vector<std::string> autocomplete(const std::string& input, const size_t index) { return { }; }
-	virtual bool run(const std::vector<std::string>& args) = 0;
+	virtual std::string run(const std::vector<std::string>& args) = 0;
 };
 
 class CCommand_Apps_Name : CCommand
@@ -20,7 +20,7 @@ class CCommand_Apps_Name : CCommand
 public:
 	CCommand_Apps_Name() : CCommand("an") { }
 
-	bool run(const std::vector<std::string>& args) override;
+	std::string run(const std::vector<std::string>& args) override;
 };
 
 class CCommand_AppManager_Installed_List : CCommand
@@ -28,7 +28,7 @@ class CCommand_AppManager_Installed_List : CCommand
 public:
 	CCommand_AppManager_Installed_List() : CCommand("amil") { }
 
-	bool run(const std::vector<std::string>& args) override;
+	std::string run(const std::vector<std::string>& args) override;
 };
 
 class CCommand_AppManager_LaunchName : CCommand
@@ -37,7 +37,7 @@ public:
 	CCommand_AppManager_LaunchName() : CCommand("aml") { }
 
 	std::vector<std::string> autocomplete(const std::string& input, const size_t index) override;
-	bool run(const std::vector<std::string>& args) override;
+	std::string run(const std::vector<std::string>& args) override;
 };
 
 class CCommand_AppManager_LaunchId : CCommand
@@ -45,7 +45,7 @@ class CCommand_AppManager_LaunchId : CCommand
 public:
 	CCommand_AppManager_LaunchId() : CCommand("amli") { }
 
-	bool run(const std::vector<std::string>& args) override;
+	std::string run(const std::vector<std::string>& args) override;
 };
 
 class CCommand_Cloud_Sync : CCommand
@@ -55,7 +55,7 @@ public:
 	CCommand_Cloud_Sync() : CCommand("cs") { }
 
 	std::vector<std::string> autocomplete(const std::string& input, const size_t index) override;
-	bool run(const std::vector<std::string>& args) override;
+	std::string run(const std::vector<std::string>& args) override;
 };
 
 namespace Commands

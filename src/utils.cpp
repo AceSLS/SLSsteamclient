@@ -1,11 +1,29 @@
 #include "utils.hpp"
 
+#include <cstdarg>
 #include <cstdint>
 #include <cstring>
 #include <iomanip>
 #include <regex>
 #include <sstream>
 
+
+std::string Utils::format(const char* format, ...)
+{
+	va_list args, copy;
+	va_start(args, format);
+	va_copy(copy, args);
+
+	const auto size = vsnprintf(nullptr, 0, format, copy) + 1; //Add space for null terminator
+
+	auto ret = std::string();
+	ret.resize(size);
+	vsnprintf(ret.data(), ret.size(), format, args);
+
+	ret.resize(size - 1);
+
+	return ret;
+}
 
 bool Utils::isNumber(const std::string& str)
 {

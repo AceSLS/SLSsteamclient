@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <sstream>
 
 
 CTaskSyncCloud::CTaskSyncCloud(const AppId_t appId, const ERemoteStorageSyncDirection direction) : appId(appId), direction(direction) {}
@@ -222,11 +223,11 @@ std::vector<App_t> Apps::getInstalledApps()
 		std::string lname = lhs.name;
 		std::string rname = rhs.name;
 
-		std::transform(lname.begin(), lname.end(), lname.begin(), [](const unsigned char& ch)
+		std::transform(lname.begin(), lname.end(), lname.begin(), [](const auto& ch)
 		{
 			return std::tolower(ch);
 		});
-		std::transform(rname.begin(), rname.end(), rname.begin(), [](const unsigned char& ch)
+		std::transform(rname.begin(), rname.end(), rname.begin(), [](const auto& ch)
 		{
 			return std::tolower(ch);
 		});
@@ -234,6 +235,25 @@ std::vector<App_t> Apps::getInstalledApps()
 		return lname < rname;
 	});
 	return apps;
+}
+
+std::vector<LaunchOption_t> Apps::getLaunchOptions(const AppId_t appId)
+{
+	uint32_t optionNums[MAX_LAUNCH_OPTIONS];
+	const auto num = Steam::apps->getAvailableLaunchOptions(appId, optionNums, MAX_LAUNCH_OPTIONS);
+
+	auto options = std::vector<LaunchOption_t>();
+
+	for (auto i = 0u; i < num; i++)
+	{
+		char name[MAX_TITLE_LENGTH];
+		char type[32];
+		char description[64];
+
+		std::string nameKey = "config/" + std::to_string(i) + "";
+	}
+
+	return options;
 }
 
 std::string Apps::getName(const AppId_t appId)

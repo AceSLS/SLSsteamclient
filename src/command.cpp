@@ -19,46 +19,44 @@ CCommand::CCommand(const std::string& cmd) : command(cmd)
 	Input::print("Registered new command %s\n", cmd.c_str());
 }
 
-bool CCommand_Apps_Name::run(const std::vector<std::string>& args)
+std::string CCommand_Apps_Name::run(const std::vector<std::string>& args)
 {
 	if (args.size() < 1)
 	{
-		Input::print("%s appId: Print app name", command.c_str());
-		return false;
+		return Utils::format("%s appId: Print app name", command.c_str());
 	}
 
 	AppId_t appId;
 	if (!Utils::tryConvertToNumber<AppId_t>(args[0], appId))
 	{
-		Input::print("Invalid appId %s!\n", args[0].c_str());
-		return false;
+		return Utils::format("Invalid appId %s!\n", args[0].c_str());
 	}
 
 	const auto name = Apps::getName(appId);
-	Input::print("%s\n", name.c_str());
-
-	return true;
+	return Utils::format("%s\n", name.c_str());
 }
 
-bool CCommand_AppManager_Installed_List::run(const std::vector<std::string>& args)
+std::string CCommand_AppManager_Installed_List::run(const std::vector<std::string>& args)
 {
 	//TODO: Fix unowned stuff not launching
 	const auto apps = Apps::getInstalledApps();
 
+	std::ostringstream out;
+
 	for (const auto& app : apps)
 	{
-		Input::print("%s -> %lu\n", app.name.c_str(), app.gameId);
+		const auto str = Utils::format("%s -> %lu\n", app.name.c_str(), app.gameId);
+		out << str;
 	}
 
-	return true;
+	return out.str();
 }
 
-bool CCommand_AppManager_LaunchId::run(const std::vector<std::string>& args)
+std::string CCommand_AppManager_LaunchId::run(const std::vector<std::string>& args)
 {
 	if (args.size() < 1)
 	{
-		Input::print("%s gameId [launchOption]: Launch game\n", command.c_str());
-		return false;
+		return Utils::format("%s gameId [launchOption]: Launch game\n", command.c_str());
 	}
 
 	GameId_t gameId;
@@ -66,19 +64,16 @@ bool CCommand_AppManager_LaunchId::run(const std::vector<std::string>& args)
 
 	if (!Utils::tryConvertToNumber<GameId_t>(args[0], gameId))
 	{
-		Input::print("Failed to parse gameId %s!\n", args[0].c_str());
-		return false;
+		return Utils::format("Failed to parse gameId %s!\n", args[0].c_str());
 	}
 	
 	if (args.size() >= 2 && !Utils::tryConvertToNumber<int32_t>(args[1], launchOption))
 	{
-		Input::print("Failed to parse launchOption %s!\n", args[1].c_str());
-		return false;
+		return Utils::format("Failed to parse launchOption %s!\n", args[1].c_str());
 	}
 
 	Apps::launchApp(gameId, launchOption);
-
-	return true;
+	return Utils::format("Queued applaunch for %lu %i\n", gameId, launchOption);
 }
 
 std::vector<std::string> CCommand_AppManager_LaunchName::autocomplete(const std::string& input, const size_t index)
@@ -101,12 +96,11 @@ std::vector<std::string> CCommand_AppManager_LaunchName::autocomplete(const std:
 	return suggestions;
 }
 
-bool CCommand_AppManager_LaunchName::run(const std::vector<std::string>& args)
+std::string CCommand_AppManager_LaunchName::run(const std::vector<std::string>& args)
 {
 	if (args.size() < 1)
 	{
-		Input::print("%s name [launchOption]: Start game\n", command.c_str());
-		return false;
+		return Utils::format("%s name [launchOption]: Start game\n", command.c_str());
 	}
 
 	const auto apps = Apps::getInstalledApps();
@@ -116,12 +110,11 @@ bool CCommand_AppManager_LaunchName::run(const std::vector<std::string>& args)
 		if (app.name == args[0])
 		{
 			Apps::launchApp(app.gameId);
-			return true;
+			return Utils::format("Queeud applaunch for %s\n", app.name.c_str());
 		}
 	}
 
-	Input::print("No installed app with name %s found\n", args[0].c_str());
-	return false;
+	return Utils::format("No installed app with name %s found\n", args[0].c_str());
 }
 
 std::vector<std::string> CCommand_Cloud_Sync::autocomplete(const std::string& input, const size_t index)
@@ -146,12 +139,11 @@ std::vector<std::string> CCommand_Cloud_Sync::autocomplete(const std::string& in
 	return suggestions;
 }
 
-bool CCommand_Cloud_Sync::run(const std::vector<std::string>& args)
+std::string CCommand_Cloud_Sync::run(const std::vector<std::string>& args)
 {
 	if (args.size() < 2)
 	{
-		Input::print("%s up/down appId: Synchronize cloud", command.c_str());
-		return false;
+		return Utils::format("%s up/down appId: Synchronize cloud", command.c_str());
 	}
 
 	ERemoteStorageSyncDirection direction;
@@ -166,21 +158,19 @@ bool CCommand_Cloud_Sync::run(const std::vector<std::string>& args)
 	}
 	else
 	{
-		Input::print("Unknown cloud sync direction %s!\n", args[0].c_str());
-		return false;
+		return Utils::format("Unknown cloud sync direction %s!\n", args[0].c_str());
 	}
 
 	AppId_t appId;
 
 	if (!Utils::tryConvertToNumber<AppId_t>(args[1], appId))
 	{
-		Input::print("Failed to parse appId %s!\n", args[1].c_str());
-		return false;
+		return Utils::format("Failed to parse appId %s!\n", args[1].c_str());
 	}
 
 	Apps::syncCloud(appId, direction);
 
-	return true;
+	return "";
 }
 
 namespace Commands

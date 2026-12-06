@@ -3,8 +3,11 @@
 #include "command.hpp"
 #include "input.hpp"
 #include "task.hpp"
+#include "utils.hpp"
 
+#include <algorithm>
 #include <atomic>
+#include <cctype>
 #include <csignal>
 #include <cstdio>
 #include <cstdlib>
@@ -74,8 +77,10 @@ int main(int nArgs, const char** ppChArgs)
 		{
 			Input::print("Processing %s\n", input.c_str());
 
+			const auto split = Utils::strsplit(input, "~");
+
 			std::vector<std::string> args;
-			auto cmd = Commands::getCmd(input, args);
+			auto cmd = Commands::getCmd(split.at(0), args);
 
 			if (!cmd)
 			{
@@ -83,7 +88,35 @@ int main(int nArgs, const char** ppChArgs)
 				continue;
 			}
 
-			cmd->run(args);
+			auto filter = std::string();
+			if (split.size() > 1)
+			{
+				filter = split.at(1);
+				std::transform(filter.begin(), filter.end(), filter.begin(), [](const auto& ch)
+				{
+					return tolower(ch);
+				});
+			}
+
+			const auto lines = Utils::strsplit(cmd->run(args), "\n");
+			for (const auto& line : lines)
+			{
+				if (filter.size() > 0)
+				{
+					auto lowerLine = line;
+					std::transform(lowerLine.begin(), lowerLine.end(), lowerLine.begin(), [](const auto& ch)
+					{
+						return tolower(ch);
+					});
+
+					if (!strstr(lowerLine.c_str(), filter.c_str()))
+					{
+						continue;
+					}
+				}
+
+				Input::print("%s\n", line.c_str());
+			}
 		}
 	}
 
