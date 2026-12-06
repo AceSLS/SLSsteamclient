@@ -17,4 +17,7 @@ namespace Input
 	void shutdown();
 
 	std::vector<std::string> getInputs();
+
+	__attribute__((__format__(__printf__, 1, 2)))
+	void print(const char* format, ...);
 };

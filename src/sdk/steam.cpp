@@ -1,8 +1,7 @@
 #include "steam.hpp"
 
+#include "../input.hpp"
 #include "../task.hpp"
-
-#include <cstdio>
 
 
 namespace Steam
@@ -34,7 +33,7 @@ bool Steam::init(const bool server)
 
 	if (!steamclient)
 	{
-		printf("Failed to open steamclient.so!\n");
+		Input::print("Failed to open steamclient.so!\n");
 		return 1;
 	}
 
@@ -45,7 +44,7 @@ bool Steam::init(const bool server)
 
 	if (!CreateInterface || !FreeLastCallback || !GetCallback)
 	{
-		printf("Failed to find all of steam's exports!\n");
+		Input::print("Failed to find all of steam's exports!\n");
 		return false;
 	}
 
@@ -54,7 +53,7 @@ bool Steam::init(const bool server)
 
 	if (!client)
 	{
-		printf("Failed to CreateInterface(%s, %i)!", STEAMENGINE_INTERFACE, createInterfaceRes);
+		Input::print("Failed to CreateInterface(%s, %i)!", STEAMENGINE_INTERFACE, createInterfaceRes);
 		return false;
 	}
 
@@ -68,7 +67,7 @@ bool Steam::init(const bool server)
 
 		if (!hPipe)
 		{
-			printf("Failed to create steam pipe!\n");
+			Input::print("Failed to create steam pipe!\n");
 			return false;
 		}
 
@@ -77,11 +76,11 @@ bool Steam::init(const bool server)
 
 	if (!hUser)
 	{
-		printf("Failed to create hUser!\n");
+		Input::print("Failed to create hUser!\n");
 		return false;
 	}
 
-	printf("hPipe %u, hUser %u\n", hPipe, hUser);
+	Input::print("hPipe %u, hUser %u\n", hPipe, hUser);
 
 	appMan = client->getAppManager(hUser, hPipe);
 	apps = client->getApps(hUser, hPipe);
@@ -96,7 +95,7 @@ bool Steam::init(const bool server)
 	//TODO: Add launch arg to change
 	if (!user->setLanguage("english"))
 	{
-		printf("Failed to set language!\n");
+		Input::print("Failed to set language!\n");
 		return false;
 	}
 
@@ -112,20 +111,20 @@ bool Steam::login(const char *username, const CSteamId steamId)
 
 	if (!user->hasCachedCredentails(username))
 	{
-		printf("No credentials cached for %s!\n", username);
+		Input::print("No credentials cached for %s!\n", username);
 		return false;
 	}
 
 	if (!user->setAccountNameForCachedCredentialLogin(username, false))
 	{
-		printf("Failed to set account name for cached credential login!\n");
+		Input::print("Failed to set account name for cached credential login!\n");
 		return false;
 	}
 
 	const auto loginRes = user->logOn(steamId);
 	if (loginRes != ELogonResult::Success)
 	{
-		printf("Login failed (%u)!\n", loginRes);
+		Input::print("Login failed (%u)!\n", loginRes);
 		return false;
 	}
 
@@ -140,22 +139,22 @@ void Steam::mainLoop()
 		return;
 	}
 
-	//printf("Received callback %x\n", cb.type);
-	//printf("%s\n", hexdump(cb.callback, cb.callbackSize).c_str());
+	//Input::printf("Received callback %x\n", cb.type);
+	//Input::printf("%s\n", hexdump(cb.callback, cb.callbackSize).c_str());
 	
 	switch (cb.type)
 	{
 		//case ECallback::SteamServersConnected:
-		//	printf("Connected to steam!\n");
+		//	Input::printf("Connected to steam!\n");
 		//	break;
 
 		//case ECallback::LicensesUpdated:
-		//	printf("Licenses updated!\n");
+		//	Input::printf("Licenses updated!\n");
 		//	break;
 
 		case ECallback::AccountInformationUpdated:
 		{
-			printf("Account info received! Logged in as %s -> %s\n", friends->getPersonaName(), EPersonaState_ToString(friends->getPersonaState()));
+			Input::print("Account info received! Logged in as %s -> %s\n", friends->getPersonaName(), EPersonaState_ToString(friends->getPersonaState()));
 
 			//user->setSelfAsChatDestination(false);
 			//TODO: Investigate why ClientChangeStatus never gets sent

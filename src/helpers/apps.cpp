@@ -1,5 +1,7 @@
 #include "apps.hpp"
 
+#include "../input.hpp"
+
 #include <algorithm>
 #include <cctype>
 
@@ -14,12 +16,12 @@ bool CTaskSyncCloud::run()
 
 	if (!Steam::storage->synchronizeApp(appId, direction, flags))
 	{
-		printf("Failed to synchronize cloud for %u!\n", appId);
+		Input::print("Failed to synchronize cloud for %u!\n", appId);
 		__failed = true;
 	}
 	else
 	{
-		printf("Started cloud sync for %u\n", appId);
+		Input::print("Started cloud sync for %u\n", appId);
 		__waitingForCallback = true;
 	}
 
@@ -53,7 +55,7 @@ bool CTaskSyncCloud::onCallback(const CCallback& cb)
 		__failed = true;
 	}
 
-	printf("Cloud sync for %u %s\n", appId, __failed ? "failed!" : "succeeded");
+	Input::print("Cloud sync for %u %s\n", appId, __failed ? "failed!" : "succeeded");
 
 	CTask::run();
 	return true;
@@ -73,7 +75,7 @@ bool CTaskLaunchApp::run()
 
 		if (!num)
 		{
-			printf("No launch options for %u found!\n", appId);
+			Input::print("No launch options for %u found!\n", appId);
 			goto failed;
 		}
 
@@ -82,11 +84,11 @@ bool CTaskLaunchApp::run()
 
 	if (!Steam::appMan->launchApp(&gameId, option, 100, ""))
 	{
-		printf("Failed to launch app %u!\n", appId);
+		Input::print("Failed to launch app %u!\n", appId);
 		goto failed;
 	}
 
-	printf("Launched %u with launch option %u\n", appId, option);
+	Input::print("Launched %u with launch option %u\n", appId, option);
 	__waitingForCallback = true;
 	goto done;
 
@@ -128,7 +130,7 @@ bool CTaskLaunchApp::onCallback(const CCallback& cb)
 		return false;
 	}
 
-	printf("Game %lu stopped!\n", gpcCb->gameId);
+	Input::print("Game %lu stopped!\n", gpcCb->gameId);
 	__completed = true;
 	return true;
 }
@@ -139,7 +141,7 @@ bool CTaskUpdateTicket::run()
 {
 	if (Steam::user->updateAppOwnershipTicket(appId, true))
 	{
-		printf("Requested AppTicket for %u\n", appId);
+		Input::print("Requested AppTicket for %u\n", appId);
 		__waitingForCallback = true;
 	}
 	else
@@ -248,7 +250,7 @@ bool Apps::launchApp(const GameId_t gameId, const int32_t launchOption)
 {
 	if (!Steam::user->isSubscribed(gameId))
 	{
-		printf("Not subscribed to %lu!\n", gameId);
+		Input::print("Not subscribed to %lu!\n", gameId);
 		return false;
 	}
 
@@ -261,7 +263,7 @@ bool Apps::syncCloud(const AppId_t appId, const ERemoteStorageSyncDirection dire
 {
 	if (!Steam::user->isSubscribed(appId))
 	{
-		printf("Not subscribed to %u!\n", appId);
+		Input::print("Not subscribed to %u!\n", appId);
 		return false;
 	}
 

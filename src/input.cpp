@@ -1,6 +1,8 @@
 #include "input.hpp"
 #include "command.hpp"
 
+#include <cstdarg>
+#include <cstdio>
 #include <cstring>
 #include <string>
 
@@ -56,7 +58,7 @@ void Input::inputLoop()
 
 	for (;;)
 	{
-		const auto input = readline("");
+		const auto input = readline("> ");
 		add_history(input);
 
 		std::lock_guard guard(inputsMutex);
@@ -74,7 +76,7 @@ bool Input::init()
 	}
 	catch (...)
 	{
-		printf("Failed to start input thread! Aborting...\n");
+		Input::print("Failed to start input thread! Aborting...\n");
 		return false;
 	}
 
@@ -95,4 +97,17 @@ std::vector<std::string> Input::getInputs()
 	inputs.clear();
 
 	return ret;
+}
+
+void Input::print(const char* format, ...)
+{
+	rl_clear_visible_line();
+
+	va_list args;
+	va_start(args, format);
+	vprintf(format, args);
+	va_end(args);
+
+	rl_on_new_line();
+	rl_redisplay();
 }

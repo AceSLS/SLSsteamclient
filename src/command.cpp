@@ -4,6 +4,8 @@
 
 #include "helpers/apps.hpp"
 
+
+#include "input.hpp"
 #include "utils.hpp"
 
 #include <unistd.h>
@@ -13,26 +15,26 @@
 CCommand::CCommand(const std::string& cmd) : command(cmd)
 {
 	Commands::commands.emplace_back(this);
-	printf("Registered new command %s\n", cmd.c_str());
+	Input::print("Registered new command %s\n", cmd.c_str());
 }
 
 bool CCommand_Apps_Name::run(const std::vector<std::string>& args)
 {
 	if (args.size() < 1)
 	{
-		printf("%s appId: Print app name", command.c_str());
+		Input::print("%s appId: Print app name", command.c_str());
 		return false;
 	}
 
 	AppId_t appId;
 	if (!Utils::tryConvertToNumber<AppId_t>(args[0], appId))
 	{
-		printf("Invalid appId %s!\n", args[0].c_str());
+		Input::print("Invalid appId %s!\n", args[0].c_str());
 		return false;
 	}
 
 	const auto name = Apps::getName(appId);
-	printf("%s\n", name.c_str());
+	Input::print("%s\n", name.c_str());
 
 	return true;
 }
@@ -44,7 +46,7 @@ bool CCommand_AppManager_Installed_List::run(const std::vector<std::string>& arg
 
 	for (const auto& app : apps)
 	{
-		printf("%s -> %lu\n", app.name.c_str(), app.gameId.gameId);
+		Input::print("%s -> %lu\n", app.name.c_str(), app.gameId.gameId);
 	}
 
 	return true;
@@ -54,7 +56,7 @@ bool CCommand_AppManager_LaunchId::run(const std::vector<std::string>& args)
 {
 	if (args.size() < 1)
 	{
-		printf("%s gameId [launchOption]: Launch game\n", command.c_str());
+		Input::print("%s gameId [launchOption]: Launch game\n", command.c_str());
 		return false;
 	}
 
@@ -63,13 +65,13 @@ bool CCommand_AppManager_LaunchId::run(const std::vector<std::string>& args)
 
 	if (!Utils::tryConvertToNumber<GameId_t>(args[0], gameId))
 	{
-		printf("Failed to parse gameId %s!\n", args[0].c_str());
+		Input::print("Failed to parse gameId %s!\n", args[0].c_str());
 		return false;
 	}
 	
 	if (args.size() >= 2 && !Utils::tryConvertToNumber<int32_t>(args[1], launchOption))
 	{
-		printf("Failed to parse launchOption %s!\n", args[1].c_str());
+		Input::print("Failed to parse launchOption %s!\n", args[1].c_str());
 		return false;
 	}
 
@@ -80,7 +82,7 @@ bool CCommand_AppManager_LaunchId::run(const std::vector<std::string>& args)
 
 std::string CCommand_Cloud_Sync::autocomplete(const std::string& input, const size_t index)
 {
-	printf("Running autocomplete for %s\n", input.c_str());
+	Input::print("Running autocomplete for %s\n", input.c_str());
 
 	if (index == 0)
 	{
@@ -104,7 +106,7 @@ bool CCommand_Cloud_Sync::run(const std::vector<std::string>& args)
 {
 	if (args.size() < 2)
 	{
-		printf("%s up/down appId\n: Synchronize cloud", command.c_str());
+		Input::print("%s up/down appId: Synchronize cloud", command.c_str());
 		return false;
 	}
 
@@ -120,7 +122,7 @@ bool CCommand_Cloud_Sync::run(const std::vector<std::string>& args)
 	}
 	else
 	{
-		printf("Unknown cloud sync direction %s!\n", args[0].c_str());
+		Input::print("Unknown cloud sync direction %s!\n", args[0].c_str());
 		return false;
 	}
 
@@ -128,7 +130,7 @@ bool CCommand_Cloud_Sync::run(const std::vector<std::string>& args)
 
 	if (!Utils::tryConvertToNumber<AppId_t>(args[1], appId))
 	{
-		printf("Failed to parse appId %s!\n", args[1].c_str());
+		Input::print("Failed to parse appId %s!\n", args[1].c_str());
 		return false;
 	}
 
