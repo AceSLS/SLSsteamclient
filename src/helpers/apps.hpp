@@ -69,7 +69,7 @@ namespace Apps
 	constexpr steamsize_t MAX_LAUNCH_OPTIONS = 16;
 	constexpr steamsize_t MAX_TITLE_LENGTH = 128;
 
-	std::vector<App_t> getInstalledApps();
+	std::vector<App_t> getApps(const bool installedOnly = false);
 	std::vector<LaunchOption_t> getLaunchOptions(const AppId_t appId);
 	std::string getName(const AppId_t appId);
 	bool launchApp(const GameId_t gameId, const int32_t launchOption = -1);

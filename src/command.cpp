@@ -19,6 +19,19 @@ CCommand::CCommand(const std::string& cmd) : command(cmd)
 	Input::print("Registered new command %s\n", cmd.c_str());
 }
 
+std::string CCommand_Apps_List::run(const std::vector<std::string>& args)
+{
+	const auto apps = Apps::getApps();
+	auto ss = std::ostringstream();
+
+	for (const auto& app : apps)
+	{
+		ss << Utils::format("%s -> %lu\n", app.name.c_str(), app.gameId);
+	}
+
+	return ss.str();
+}
+
 std::string CCommand_Apps_Name::run(const std::vector<std::string>& args)
 {
 	if (args.size() < 1)
@@ -39,7 +52,7 @@ std::string CCommand_Apps_Name::run(const std::vector<std::string>& args)
 std::string CCommand_AppManager_Installed_List::run(const std::vector<std::string>& args)
 {
 	//TODO: Fix unowned stuff not launching
-	const auto apps = Apps::getInstalledApps();
+	const auto apps = Apps::getApps(true);
 
 	std::ostringstream out;
 
@@ -82,7 +95,7 @@ std::vector<std::string> CCommand_AppManager_LaunchName::autocomplete(const std:
 
 	if (index == 0)
 	{
-		const auto apps = Apps::getInstalledApps();
+		const auto apps = Apps::getApps(true);
 
 		for (const auto& app : apps)
 		{
@@ -103,7 +116,7 @@ std::string CCommand_AppManager_LaunchName::run(const std::vector<std::string>& 
 		return Utils::format("%s name [launchOption]: Start game\n", command.c_str());
 	}
 
-	const auto apps = Apps::getInstalledApps();
+	const auto apps = Apps::getApps(true);
 
 	for (const auto& app : apps)
 	{
@@ -175,6 +188,7 @@ std::string CCommand_Cloud_Sync::run(const std::vector<std::string>& args)
 
 namespace Commands
 {
+	CCommand_Apps_List apps_List;
 	CCommand_Apps_Name apps_Name;
 
 	CCommand_AppManager_Installed_List appManager_Installed_List;

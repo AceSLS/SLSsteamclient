@@ -199,22 +199,27 @@ CTaskListLaunchApp::CTaskListLaunchApp(const AppId_t appId) : appId(appId)
 	tasks.emplace_back(std::make_shared<CTaskSyncCloud>(appId, ERemoteStorageSyncDirection::Up));
 }
 
-std::vector<App_t> Apps::getInstalledApps()
+std::vector<App_t> Apps::getApps(const bool installedOnly)
 {
-	const steamsize_t appsNum = Steam::appMan->getNumInstalledApps();
-
 	auto appIds = std::vector<AppId_t>();
-	appIds.resize(appsNum);
 
-	Steam::appMan->getInstalledApps(appIds.data(), appIds.size());
+	if (installedOnly)
+	{
+		appIds.resize(Steam::appMan->getNumInstalledApps());
+		Steam::appMan->getInstalledApps(appIds.data(), appIds.size());
+	}
+	else
+	{
+		const auto size = Steam::user->getSubscribedApps(nullptr, 0, false);
+		appIds.resize(size);
+		Steam::user->getSubscribedApps(appIds.data(), appIds.size(), false);
+	}
 
 	auto apps = std::vector<App_t>();
 
-	for (unsigned int i = 0; i < appsNum; i++)
+	for (const auto& appId : appIds)
 	{
-		const AppId_t appId = appIds.at(i);
 		const auto title = getName(appId);
-
 		apps.emplace_back(App_t { title, appId });
 	}
 
@@ -234,6 +239,7 @@ std::vector<App_t> Apps::getInstalledApps()
 
 		return lname < rname;
 	});
+
 	return apps;
 }
 

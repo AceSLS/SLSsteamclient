@@ -15,6 +15,14 @@ public:
 	virtual std::string run(const std::vector<std::string>& args) = 0;
 };
 
+class CCommand_Apps_List : CCommand
+{
+public:
+	CCommand_Apps_List() : CCommand("al") { }
+
+	std::string run(const std::vector<std::string>& args) override;
+};
+
 class CCommand_Apps_Name : CCommand
 {
 public:
@@ -60,6 +68,7 @@ public:
 
 namespace Commands
 {
+	extern CCommand_Apps_List apps_List;
 	extern CCommand_Apps_Name apps_Name;
 
 	extern CCommand_AppManager_Installed_List appManager_Installed_List;

@@ -236,7 +236,7 @@ public:
 	virtual void __unk180() = 0;
 	virtual void __unk181() = 0;
 	virtual bool isSubscribed(const AppId_t appId) = 0;
-	virtual void __unk183() = 0;
+	virtual steamsize_t getSubscribedApps(AppId_t* appIds, const steamsize_t appIdsSize, const bool a3) = 0;
 	virtual void __unk184() = 0;
 	virtual void __unk185() = 0;
 	virtual void __unk186() = 0;

@@ -5,6 +5,28 @@
 #include <cstdint>
 
 
+enum class EAppType : uint32_t
+{
+	Invalid = 0,
+	Game = 1 << 0,
+	Application = 1 << 1,
+	Tool = 1 << 2,
+	Demo = 1 << 3,
+	Media = 1 << 4,
+	Dlc = 1 << 5,
+	Guide = 1 << 6,
+	Driver = 1 << 7,
+	Config = 1 << 8,
+	Hardware = 1 << 9,
+	Franchise = 1 << 10,
+	Video = 1 << 11,
+	Plugin = 1 << 12,
+	Music = 1 << 13,
+	Series = 1 << 14,
+	Comic = 1 << 15,
+	Beta = 1 << 16,
+};
+
 class IClientAppsMap
 {
 public:
@@ -19,7 +41,7 @@ public:
 	virtual void __unk7() = 0;
 	virtual void __unk8() = 0;
 	virtual void __unk9() = 0;
-	virtual void __unk10() = 0;
+	virtual EAppType getAppType(const AppId_t appId) = 0;
 	virtual void __unk11() = 0;
 	virtual void __unk12() = 0;
 	virtual void __unk13() = 0;
