@@ -14,6 +14,12 @@ bool CTaskSyncCloud::run()
 		direction == ERemoteStorageSyncDirection::Up
 		? ERemoteStorageSyncFlags::ACExit : ERemoteStorageSyncFlags::ACLaunch;
 
+	if (!Steam::storage->isCloudEnabledForAccount() || !Steam::storage->isCloudEnabledForApp(appId))
+	{
+		__completed = true;
+		goto done;
+	}
+
 	if (!Steam::storage->synchronizeApp(appId, direction, flags))
 	{
 		Input::print("Failed to synchronize cloud for %u!\n", appId);
@@ -25,6 +31,7 @@ bool CTaskSyncCloud::run()
 		__waitingForCallback = true;
 	}
 
+done:
 	CTask::run();
 	return true;
 }

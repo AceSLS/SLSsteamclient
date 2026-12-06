@@ -62,8 +62,8 @@ public:
 	virtual void __unk20() = 0;
 	virtual void __unk21() = 0;
 	virtual void __unk22() = 0;
-	virtual void __unk23() = 0;
-	virtual void __unk24() = 0;
+	virtual bool isCloudEnabledForAccount() = 0;
+	virtual bool isCloudEnabledForApp(const AppId_t appId) = 0;
 	virtual void __unk25() = 0;
 	virtual void __unk26() = 0;
 	virtual void __unk27() = 0;
