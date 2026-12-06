@@ -4,10 +4,12 @@
 
 #include "helpers/apps.hpp"
 
-
 #include "input.hpp"
 #include "utils.hpp"
 
+#include <algorithm>
+#include <iomanip>
+#include <sstream>
 #include <unistd.h>
 #include <vector>
 
@@ -153,7 +155,23 @@ namespace Commands
 
 CCommand* Commands::getCmd(const std::string& input, std::vector<std::string>& argsOut)
 {
-	auto split = Utils::strsplit(input, "\\s");
+	auto quotes = std::count_if(input.begin(), input.end(), [](const auto& ch) { return ch == '"'; });
+
+	if (quotes % 2 != 0)
+	{
+		Input::print("Uneven amount of quotes!\n");
+		return nullptr;
+	}
+
+	auto split = std::vector<std::string>();
+
+	auto is = std::istringstream(input);
+	auto buf = std::string();
+
+	while (is >> std::quoted(buf))
+	{
+		split.emplace_back(buf);
+	}
 
 	for (auto cmd : commands)
 	{
