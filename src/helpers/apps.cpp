@@ -244,14 +244,27 @@ std::string Apps::getName(const AppId_t appId)
 	return name;
 }
 
-bool Apps::launchApp(const CGameId& gameId, const int32_t launchOption)
+bool Apps::launchApp(const GameId_t gameId, const int32_t launchOption)
 {
-	if (!Steam::user->isSubscribed(gameId.appId))
+	if (!Steam::user->isSubscribed(gameId))
 	{
-		printf("Not subscribed to %u!\n", gameId.appId);
+		printf("Not subscribed to %lu!\n", gameId);
 		return false;
 	}
 
-	Tasks::addTask(std::make_shared<CTaskListLaunchApp>(gameId.appId));
+	//TODO: Add handling for non-steam games
+	Tasks::addTask(std::make_shared<CTaskListLaunchApp>(gameId));
+	return true;
+}
+
+bool Apps::syncCloud(const AppId_t appId, const ERemoteStorageSyncDirection direction)
+{
+	if (!Steam::user->isSubscribed(appId))
+	{
+		printf("Not subscribed to %u!\n", appId);
+		return false;
+	}
+
+	Tasks::addTask(std::make_shared<CTaskSyncCloud>(appId, direction));
 	return true;
 }

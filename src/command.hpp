@@ -19,7 +19,7 @@ class CCommand_AppManager_Installed_List : CCommand
 public:
 	CCommand_AppManager_Installed_List() : CCommand("amil") { }
 
-	virtual bool run(const std::vector<std::string>& args);
+	bool run(const std::vector<std::string>& args) override;
 };
 
 class CCommand_AppManager_LaunchId : CCommand
@@ -27,13 +27,24 @@ class CCommand_AppManager_LaunchId : CCommand
 public:
 	CCommand_AppManager_LaunchId() : CCommand("amli") { }
 
-	virtual bool run(const std::vector<std::string>& args);
+	bool run(const std::vector<std::string>& args) override;
+};
+
+class CCommand_Cloud_Sync : CCommand
+{
+public:
+
+	CCommand_Cloud_Sync() : CCommand("cs") { }
+
+	bool run(const std::vector<std::string>& args) override;
 };
 
 namespace Commands
 {
 	extern CCommand_AppManager_Installed_List appManager_Installed_List;
 	extern CCommand_AppManager_LaunchId appManager_LaunchId;
+
+	extern CCommand_Cloud_Sync cloud_Sync;
 
 	extern std::vector<CCommand*> commands;
 

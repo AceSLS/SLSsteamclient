@@ -1,9 +1,10 @@
 #include "command.hpp"
-#include "helpers/apps.hpp"
-#include "sdk/steam.hpp"
-#include "utils.hpp"
 
 #include "sdk/sdk.hpp"
+
+#include "helpers/apps.hpp"
+
+#include "utils.hpp"
 
 #include <unistd.h>
 #include <vector>
@@ -37,41 +38,59 @@ bool CCommand_AppManager_LaunchId::run(const std::vector<std::string>& args)
 		return false;
 	}
 
-	CGameId gameId;
+	GameId_t gameId;
 	int32_t launchOption = -1;
 
-	if (!Utils::tryConvertToNumber<GameId_t>(args[0], gameId.gameId))
+	if (!Utils::tryConvertToNumber<GameId_t>(args[0], gameId))
 	{
 		printf("Failed to parse gameId %s!\n", args[0].c_str());
 		return false;
 	}
 	
-	if (args.size() >= 2)
+	if (args.size() >= 2 && !Utils::tryConvertToNumber<int32_t>(args[1], launchOption))
 	{
-		if (!Utils::tryConvertToNumber<int32_t>(args[1], launchOption))
-		{
-			printf("Failed to parse launchOption %s!\n", args[1].c_str());
-			return false;
-		}
+		printf("Failed to parse launchOption %s!\n", args[1].c_str());
+		return false;
+	}
+
+	Apps::launchApp(gameId, launchOption);
+
+	return true;
+}
+
+bool CCommand_Cloud_Sync::run(const std::vector<std::string>& args)
+{
+	if (args.size() < 2)
+	{
+		printf("%s up/down appId\n", command.c_str());
+		return false;
+	}
+
+	ERemoteStorageSyncDirection direction;
+
+	if (args[0] == "up")
+	{
+		direction = ERemoteStorageSyncDirection::Up;
+	}
+	else if (args[0] == "down")
+	{
+		direction = ERemoteStorageSyncDirection::Down;
 	}
 	else
 	{
-		uint32_t options[16];
-		//TODO: Check for non-steam games and skip
-		steamsize_t loSize = Steam::apps->getAvailableLaunchOptions(gameId.gameId, options, sizeof(options));
-
-		if (loSize < 1)
-		{
-			printf("getAvailableLaunchOptions returned 0 elements! Try specifying one manually\n");
-			return false;
-		}
-
-		//Pick default when none is supplied
-		launchOption = options[0];
+		printf("Unknown cloud sync direction %s!\n", args[0].c_str());
+		return false;
 	}
 
-	//const HAPICall hCall = Steam::appMan->launchApp(&gameId, launchOption, 100, "");
-	Apps::launchApp(gameId, launchOption);
+	AppId_t appId;
+
+	if (!Utils::tryConvertToNumber<AppId_t>(args[1], appId))
+	{
+		printf("Failed to parse appId %s!\n", args[1].c_str());
+		return false;
+	}
+
+	Apps::syncCloud(appId, direction);
 
 	return true;
 }
@@ -80,6 +99,8 @@ namespace Commands
 {
 	CCommand_AppManager_Installed_List appManager_Installed_List;
 	CCommand_AppManager_LaunchId appManager_LaunchId;
+
+	CCommand_Cloud_Sync cloud_Sync;
 
 	std::vector<CCommand*> commands = std::vector<CCommand*>();
 }

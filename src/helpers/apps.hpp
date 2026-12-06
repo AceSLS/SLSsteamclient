@@ -63,5 +63,6 @@ namespace Apps
 
 	std::vector<App_t> getInstalledApps();
 	std::string getName(const AppId_t appId);
-	bool launchApp(const CGameId& gameId, const int32_t launchOption = -1);
+	bool launchApp(const GameId_t gameId, const int32_t launchOption = -1);
+	bool syncCloud(const AppId_t appId, const ERemoteStorageSyncDirection direction);
 }
