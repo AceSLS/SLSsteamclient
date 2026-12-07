@@ -1,11 +1,19 @@
 CXXFLAGS := -g -O3 -std=c++20 $(shell pkg-config --cflags --libs readline)
 
 srcs := $(shell fd "\.(c|h)pp" -t f src/)
+objs := $(srcs:src/%.cpp=obj/%.o)
 
 binary := SLSsteamclient
 
-$(binary): $(srcs)
-	ccache $(CXX) $(CXXFLAGS) $^ -o $(binary)
+build:
+	make -j $(nproc) $(binary)
+
+$(binary): $(objs)
+	ccache $(CXX) $(CXXFLAGS) $^ -o $@
+
+obj/%.o: src/%.cpp
+	@mkdir -p $(dir $@)
+	ccache $(CXX) $(CXXFLAGS) -MMD -MP -c $< -o $@
 
 run-client: $(binary)
 	./run.sh -client
@@ -15,5 +23,6 @@ run-server: $(binary)
 
 clean:
 	-rm $(binary)
+	-rm -rfv "obj/"
 
 .PHONY: build run

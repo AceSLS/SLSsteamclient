@@ -243,9 +243,9 @@ static std::string am_launch(const CCommand& cmd, const std::vector<std::string>
 
 	int32_t launchOption = -1;
 
-	if (args.size() >= 2 && !Utils::tryConvertToNumber<int32_t>(args[1], launchOption))
+	if (args.size() >= 2 && !cmd.args[1].parseNumber(args[1], launchOption, err))
 	{
-		return Utils::format("Launch option %s not a number!\n", args[1].c_str());
+		return err;
 	}
 
 	Apps::launchApp(app.gameId);
