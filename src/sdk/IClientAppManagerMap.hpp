@@ -106,7 +106,7 @@ public:
 	virtual void __unk94() = 0;
 	virtual void __unk95() = 0;
 	virtual void __unk96() = 0;
-	virtual void __unk97() = 0;
+	virtual steamsize_t getLaunchCommandLine(const AppId_t appId, char* cmdLine, const steamsize_t cmdLineSize) = 0;
 	virtual void __unk98() = 0;
 	virtual void __unk99() = 0;
 	virtual void __unk100() = 0;

@@ -6,6 +6,7 @@
 
 #include "utils.hpp"
 
+#include <cstring>
 #include <iomanip>
 #include <sstream>
 #include <unistd.h>
@@ -130,6 +131,62 @@ std::string CCommand_AppManager_Launch::run(const std::vector<std::string>& args
 	return Utils::format("Queued applaunch for %s %i\n", app.name.c_str(), launchOption);
 }
 
+std::vector<std::string> CCommand_AppManager_LaunchArguments::autocomplete(const std::string& input, const size_t index)
+{
+	auto suggestions = std::vector<std::string>();
+
+	return suggestions;
+}
+
+std::string CCommand_AppManager_LaunchArguments::run(const std::vector<std::string>& args)
+{
+	auto apps = std::vector<App_t>();
+
+	if (args.size() < 1)
+	{
+		apps = Apps::getApps();
+	}
+	else
+	{
+		App_t app;
+		if (!Apps::getApp(app, args[0], true))
+		{
+			return Utils::format("App %s not found!\n", args[0].c_str());
+		}
+
+		apps.emplace_back(app);
+	}
+
+	const bool singleApp = apps.size() == 1;
+	auto out = std::ostringstream();
+
+	for (const auto& app : apps)
+	{
+		auto keySS = std::ostringstream();
+		keySS << "Software\\Valve\\Steam\\Apps\\" << app.gameId << "\\LaunchOptions";
+
+		const auto storedArgs = Steam::configStore->getString(EConfigStore::UserLocal, keySS.str().c_str(), "");
+
+		if (singleApp && args.size() > 1)
+		{
+			Steam::configStore->setString(EConfigStore::UserLocal, keySS.str().c_str(), args[1].c_str());
+			Steam::configStore->flushToDisk(false);
+
+			out << Utils::format("Set launch arguments for %s to %s\n", app.name.c_str(), args[1].c_str());
+
+			break;
+		}
+		else if (!singleApp && strlen(storedArgs) < 1)
+		{
+			continue;
+		}
+
+		out << Utils::format("Launch options for %s -> %lu: %s\n", app.name.c_str(), app.gameId, storedArgs);
+	}
+
+	return out.str();
+}
+
 std::vector<std::string> CCommand_Cloud_Sync::autocomplete(const std::string& input, const size_t index)
 {
 	auto suggestions = std::vector<std::string>();
@@ -230,6 +287,7 @@ namespace Commands
 
 	CCommand_AppManager_Installed_List appManager_Installed_List;
 	CCommand_AppManager_Launch appManager_Launch;
+	CCommand_AppManager_LaunchArguments appManager_LaunchArguments;
 
 	CCommand_Cloud_Sync cloud_Sync;
 

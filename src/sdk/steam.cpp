@@ -17,6 +17,7 @@ namespace Steam
 
 	IClientAppManagerMap* appMan;
 	IClientAppsMap* apps;
+	IClientConfigStoreMap* configStore;
 	IClientFriendsMap* friends;
 	IClientRemoteStorage* storage;
 	IClientUserMap* user;
@@ -84,6 +85,7 @@ bool Steam::init(const bool server)
 
 	appMan = client->getAppManager(hUser, hPipe);
 	apps = client->getApps(hUser, hPipe);
+	configStore = client->getConfigStore(hUser, hPipe);
 	friends = client->getFriends(hUser, hPipe);
 	storage = client->getRemoteStorage(hUser, hPipe);
 	user = client->getUser(hUser, hPipe);

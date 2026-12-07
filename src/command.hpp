@@ -53,7 +53,17 @@ public:
 class CCommand_AppManager_Launch : CCommand
 {
 public:
-	CCommand_AppManager_Launch() : CCommand("aml", "name/appId [launchOption]", "Launch game") { }
+	CCommand_AppManager_Launch() : CCommand("aml", "app [launchOption]", "Launch game") { }
+
+	std::vector<std::string> autocomplete(const std::string& input, const size_t index) override;
+	std::string run(const std::vector<std::string>& args) override;
+};
+
+class CCommand_AppManager_LaunchArguments : CCommand
+{
+public:
+
+	CCommand_AppManager_LaunchArguments() : CCommand("amla", "app [arguments]", "Get or set an app's launch arguments") { }
 
 	std::vector<std::string> autocomplete(const std::string& input, const size_t index) override;
 	std::string run(const std::vector<std::string>& args) override;
@@ -63,7 +73,7 @@ class CCommand_Cloud_Sync : CCommand
 {
 public:
 
-	CCommand_Cloud_Sync() : CCommand("cs", "down/up appId", "Synchronize cloud") { }
+	CCommand_Cloud_Sync() : CCommand("cs", "down/up app", "Synchronize cloud") { }
 
 	std::vector<std::string> autocomplete(const std::string& input, const size_t index) override;
 	std::string run(const std::vector<std::string>& args) override;
@@ -87,6 +97,7 @@ namespace Commands
 
 	extern CCommand_AppManager_Installed_List appManager_Installed_List;
 	extern CCommand_AppManager_Launch appManager_Launch;
+	extern CCommand_AppManager_LaunchArguments appManager_LaunchArguments;
 
 	extern CCommand_Cloud_Sync cloud_Sync;
 

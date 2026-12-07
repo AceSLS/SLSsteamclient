@@ -2,6 +2,7 @@
 
 #include "IClientAppManagerMap.hpp"
 #include "IClientAppsMap.hpp"
+#include "IClientConfigStoreMap.hpp"
 #include "IClientFriendsMap.hpp"
 #include "IClientRemoteStorage.hpp"
 #include "IClientUserMap.hpp"
@@ -57,7 +58,7 @@ public:
 	virtual void __unk41() = 0;
 	virtual void __unk42() = 0;
 	virtual IClientAppManagerMap* getAppManager(const HSteamUser user, const HSteamPipe pipe) = 0;
-	virtual void __unk44() = 0;
+	virtual IClientConfigStoreMap* getConfigStore(const HSteamUser user, const HSteamPipe pipe) = 0;
 	virtual void __unk45() = 0;
 	virtual void __unk46() = 0;
 	virtual void __unk47() = 0;

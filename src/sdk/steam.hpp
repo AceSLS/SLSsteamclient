@@ -3,6 +3,7 @@
 #include "CSteamClient.hpp"
 #include "IClientAppManagerMap.hpp"
 #include "IClientAppsMap.hpp"
+#include "IClientConfigStoreMap.hpp"
 #include "IClientFriendsMap.hpp"
 #include "IClientRemoteStorage.hpp"
 #include "IClientUserMap.hpp"
@@ -32,6 +33,7 @@ namespace Steam
 
 	extern IClientAppManagerMap* appMan;
 	extern IClientAppsMap* apps;
+	extern IClientConfigStoreMap* configStore;
 	extern IClientFriendsMap* friends;
 	extern IClientRemoteStorage* storage;
 	extern IClientUserMap* user;
