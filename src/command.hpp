@@ -16,6 +16,7 @@ enum class ECommandArgument
 	//Apps
 	InstalledApp,
 	App,
+	Library,
 
 	//Cloud
 	CloudDirection,
@@ -34,8 +35,14 @@ struct Argument_t
 
 	Argument_t(const ECommandArgument type, const bool optional = false);
 
+	//Apps
 	bool parseApp(const std::string& arg, App_t& out, std::string& err) const;
+	bool parseLibrary(const std::string& arg, Library_t& out, std::string& err) const;
+
+	//Cloud
 	bool parseCloudDirection(const std::string& arg, ERemoteStorageSyncDirection& out, std::string& err) const;
+
+	//Friends
 	bool parsePersonaState(const std::string& arg, EPersonaState& out, std::string& err) const;
 
 	template<typename T> constexpr bool parseNumber(const std::string& arg, T& out, std::string& err) const

@@ -21,6 +21,7 @@ const std::unordered_map<ECommandArgument, const char*> ECommandArgumentStrings
 
 	std::make_pair(ECommandArgument::InstalledApp, "app"),
 	std::make_pair(ECommandArgument::App, "app"),
+	std::make_pair(ECommandArgument::Library, "library"),
 
 	std::make_pair(ECommandArgument::CloudDirection, "up/down"),
 
@@ -49,7 +50,7 @@ bool Argument_t::parseApp(const std::string& arg, App_t& out, std::string& err) 
 
 	for (const auto& app : apps)
 	{
-		if (isAppId && app.gameId == appId || app.name == arg)
+		if ((isAppId && app.gameId == appId) || app.name == arg)
 		{
 			out = app;
 			return true;
@@ -57,6 +58,23 @@ bool Argument_t::parseApp(const std::string& arg, App_t& out, std::string& err) 
 	}
 
 	err = Utils::format("App %s not found!\n", arg.c_str());
+	return false;
+}
+
+bool Argument_t::parseLibrary(const std::string& arg, Library_t& out, std::string& err) const
+{
+	const auto libraries = Apps::getLibraries();
+
+	for (const auto& library : libraries)
+	{
+		if (library.path.compare(0, arg.size(), arg) == 0)
+		{
+			out = library;
+			return true;
+		}
+	}
+
+	err = Utils::format("Library %s not found!\n", arg.c_str());
 	return false;
 }
 
@@ -135,7 +153,26 @@ std::vector<std::string> CCommand::autocomplete(const std::string& input, const 
 			const auto gameIdStr = std::to_string(app.gameId);
 			if (gameIdStr.compare(0, input.size(), input) == 0)
 			{
-				suggestions.emplace_back(app.name);
+				suggestions.emplace_back(gameIdStr);
+			}
+		}
+	}
+	else if (arg.type == ECommandArgument::Library)
+	{
+		const auto libraries = Apps::getLibraries();
+
+		for (const auto& library : libraries)
+		{
+			if (library.path.compare(0, input.size(), input) == 0)
+			{
+				suggestions.emplace_back(library.path);
+				continue;
+			}
+
+			const auto indexStr = std::to_string(library.index);
+			if (indexStr.compare(0, input.size(), input) == 0)
+			{
+				suggestions.emplace_back(indexStr);
 			}
 		}
 	}
@@ -235,21 +272,44 @@ static std::string apps_name(const CCommand& cmd, const std::vector<std::string>
 	return Utils::format("%s\n", app.name.c_str());
 }
 
-static std::string am_list_installed(const CCommand& cmd, const std::vector<std::string>& args)
+static std::string am_install(const CCommand& cmd, const std::vector<std::string>& args)
 {
-	//TODO: Fix unowned stuff not launching
-	//TODO: Add installation of apps
-	const auto apps = Apps::getApps(true);
-
-	std::ostringstream out;
-
-	for (const auto& app : apps)
+	if (args.size() < 1)
 	{
-		const auto str = Utils::format("%s -> %lu\n", app.name.c_str(), app.gameId);
-		out << str;
+		const auto apps = Apps::getApps(true);
+
+		std::ostringstream out;
+
+		for (const auto& app : apps)
+		{
+			const auto str = Utils::format("%s -> %lu\n", app.name.c_str(), app.gameId);
+			out << str;
+		}
+
+		return out.str();
 	}
 
-	return out.str();
+	if (args.size() < 2)
+	{
+		return cmd.getHelp();
+	}
+
+	App_t app;
+	Library_t library;
+	std::string err;
+
+	if (!cmd.args[0].parseApp(args[0], app, err) || !cmd.args[1].parseLibrary(args[1], library, err))
+	{
+		return err;
+	}
+
+	const auto installErr = Steam::appMan->installApp(app.gameId, library.index, false);
+	if (installErr == EAppUpdateError::NoError)
+	{
+		return Utils::format("Installing %s into %s\n", app.name.c_str(), library.path.c_str());
+	}
+
+	return Utils::format("Failed installing %s, %s!\n", app.name.c_str(), EAppUpdateError_ToString(installErr));
 }
 
 static std::string am_launch(const CCommand& cmd, const std::vector<std::string>& args)
@@ -276,6 +336,29 @@ static std::string am_launch(const CCommand& cmd, const std::vector<std::string>
 
 	Apps::launchApp(app.gameId);
 	return Utils::format("Queued applaunch for %s %i\n", app.name.c_str(), launchOption);
+}
+
+static std::string am_uninstall(const CCommand& cmd, const std::vector<std::string>& args)
+{
+	if (args.size() < 1)
+	{
+		return cmd.getHelp();
+	}
+
+	App_t app;
+	std::string err;
+	if (!cmd.args[0].parseApp(args[0], app, err))
+	{
+		return err;
+	}
+
+	const auto uninstallErr = Steam::appMan->uninstallApp(app.gameId);
+	if (uninstallErr == EAppUpdateError::NoError)
+	{
+		return Utils::format("Uninstalling %s...\n", app.name.c_str());
+	}
+
+	return Utils::format("Failed uninstalling %s, %s!\n", app.name.c_str(), EAppUpdateError_ToString(uninstallErr));
 }
 
 static std::string am_launch_args(const CCommand& cmd, const std::vector<std::string>& args)
@@ -414,9 +497,10 @@ void Commands::init()
 		"ami",
 		"List installed apps or install app",
 		{
-			Argument_t(ECommandArgument::App, true)
+			Argument_t(ECommandArgument::App, true),
+			Argument_t(ECommandArgument::Library, true)
 		},
-		am_list_installed
+		am_install
 	);
 
 	addCommand
@@ -438,6 +522,16 @@ void Commands::init()
 			Argument_t(ECommandArgument::String, true)
 		},
 		am_launch_args
+	);
+
+	addCommand
+	(
+		"amu",
+		"Uninstall app",
+		{
+			Argument_t(ECommandArgument::InstalledApp)
+		},
+		am_uninstall
 	);
 
 	addCommand

@@ -4,7 +4,6 @@
 #include "../utils.hpp"
 
 #include <algorithm>
-#include <cctype>
 
 
 CTaskSyncCloud::CTaskSyncCloud(const AppId_t appId, const ERemoteStorageSyncDirection direction) : appId(appId), direction(direction) {}
@@ -230,7 +229,7 @@ std::vector<App_t> Apps::getApps(const bool installedOnly)
 	for (const auto& appId : appIds)
 	{
 		const auto title = getName(appId);
-		apps.emplace_back(App_t { title, appId });
+		apps.emplace_back(title, appId);
 	}
 
 	std::sort(apps.begin(), apps.end(), [](const App_t& lhs, const App_t& rhs)
@@ -261,6 +260,24 @@ std::vector<LaunchOption_t> Apps::getLaunchOptions(const AppId_t appId)
 	}
 
 	return options;
+}
+
+std::vector<Library_t> Apps::getLibraries()
+{
+	auto libraries = std::vector<Library_t>();
+
+	for (auto i = 0u; i < Steam::appMan->getNumLibraryFolders(); i++)
+	{
+		char name[256];
+		char path[4096];
+
+		const auto nameSize = Steam::appMan->getLibraryFolderLabel(i, name, sizeof(name));
+		const auto pathSize = Steam::appMan->getLibraryFolderPath(i, path, sizeof(path));
+
+		libraries.emplace_back(name, path, i);
+	}
+
+	return libraries;
 }
 
 std::string Apps::getName(const AppId_t appId)

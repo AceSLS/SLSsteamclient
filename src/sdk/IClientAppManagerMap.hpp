@@ -68,6 +68,7 @@ enum class EAppUpdateError
 };
 
 extern const std::unordered_map<EAppUpdateError, const char*> EAppUpdateErrorStrings;
+const char* EAppUpdateError_ToString(const EAppUpdateError error);
 
 class IClientAppManagerMap
 {

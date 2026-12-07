@@ -1,7 +1,7 @@
 #include "IClientAppManagerMap.hpp"
 
 
-const std::unordered_map<EAppUpdateError, const char*> EAppUpdateErrorMap
+const std::unordered_map<EAppUpdateError, const char*> EAppUpdateErrorStrings
 {
 	std::make_pair(EAppUpdateError::NoError, "No Error"),
 	std::make_pair(EAppUpdateError::UnspecifiedError, "Unspecified Error"),
@@ -62,3 +62,13 @@ const std::unordered_map<EAppUpdateError, const char*> EAppUpdateErrorMap
 	std::make_pair(EAppUpdateError::AllowedPlaytimeExceeded, "Allowed playtime exceeded"),
 	std::make_pair(EAppUpdateError::BlockedArguments, "Blocked arguments"),
 };
+
+const char* EAppUpdateError_ToString(const EAppUpdateError error)
+{
+	if (EAppUpdateErrorStrings.contains(error))
+	{
+		return EAppUpdateErrorStrings.at(error);
+	}
+
+	return "Unknown";
+}
