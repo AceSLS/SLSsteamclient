@@ -40,7 +40,7 @@ namespace Steam
 	extern bool serverMode;
 
 	bool init(const bool server);
-	bool login(const char* username, const CSteamId steamId);
+	bool login(const char* username, const char* password);
 	void processCallbacks();
 	void shutdown();
 }

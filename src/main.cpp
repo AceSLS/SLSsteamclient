@@ -9,7 +9,6 @@
 #include <atomic>
 #include <cctype>
 #include <csignal>
-#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <dlfcn.h>
@@ -32,6 +31,15 @@ int main(int nArgs, const char** ppChArgs)
 		server = false;
 	}
 
+	const char* username = getenv("USERNAME");
+	const char* password = getenv("PASSWORD");
+
+	if (server && !username)
+	{
+		Input::print("No username specified! Please set the USERNAME environment variable\n");
+		return 1;
+	}
+
 	const char* workingDir = getenv("PWD");
 	Input::print("Starting in %s\n", workingDir);
 
@@ -43,7 +51,7 @@ int main(int nArgs, const char** ppChArgs)
 		return 1;
 	}
 
-	Steam::login(username, id);
+	Steam::login(username, password);
 
 	if (!Steam::serverMode && !Input::init())
 	{

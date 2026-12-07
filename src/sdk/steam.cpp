@@ -102,26 +102,32 @@ bool Steam::init(const bool server)
 	return true;
 }
 
-bool Steam::login(const char *username, const CSteamId steamId)
+bool Steam::login(const char* username, const char* password)
 {
 	if (!serverMode)
 	{
 		return true;
 	}
 
-	if (!user->hasCachedCredentails(username))
+	if (user->hasCachedCredentails(username))
 	{
-		Input::print("No credentials cached for %s!\n", username);
+		if (!user->setAccountNameForCachedCredentialLogin(username, false))
+		{
+			Input::print("Failed to set account name for cached credential login!\n");
+			return false;
+		}
+	}
+	else if (password)
+	{
+		user->setLoginInformation(username, password, true);
+	}
+	else
+	{
+		Input::print("No credentials cached for %s and no password provided!\n");
 		return false;
 	}
 
-	if (!user->setAccountNameForCachedCredentialLogin(username, false))
-	{
-		Input::print("Failed to set account name for cached credential login!\n");
-		return false;
-	}
-
-	const auto loginRes = user->logOn(steamId);
+	const auto loginRes = user->logOn(user->getSteamId());
 	if (loginRes != ELogonResult::Success)
 	{
 		Input::print("Login failed (%u)!\n", loginRes);

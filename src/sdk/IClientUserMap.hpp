@@ -53,7 +53,7 @@ class IClientUserMap
 {
 public:
 
-	virtual void __unk0() = 0;
+	virtual HSteamUser getUserHandle() = 0;
 	virtual ELogonResult logOn(const CSteamId steamId) = 0;
 	virtual void __unk2() = 0;
 	virtual void logOff() = 0;
