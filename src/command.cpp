@@ -229,6 +229,12 @@ CCommand* Commands::getCmd(const std::string& input, std::vector<std::string>& a
 		split.emplace_back(buf);
 	}
 
+	//Hack for autocompletion to work properly when new arg begins yet has no characters
+	if (input.ends_with(" "))
+	{
+		split.emplace_back("");
+	}
+
 	for (auto cmd : commands)
 	{
 		if (split[0] == cmd->command)
