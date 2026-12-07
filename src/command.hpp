@@ -4,10 +4,11 @@
 #include "utils.hpp"
 
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 
-enum class EArgument
+enum class ECommandArgument
 {
 	Number,
 	String,
@@ -23,14 +24,15 @@ enum class EArgument
 	PersonaState
 };
 
-const char* EArgument_ToString(const EArgument type);
+extern const std::unordered_map<ECommandArgument, const char*> ECommandArgumentStrings;
+const char* ECommandArgument_ToString(const ECommandArgument type);
 
 struct Argument_t
 {
-	const EArgument type;
+	const ECommandArgument type;
 	const bool optional;
 
-	Argument_t(const EArgument type, const bool optional = false);
+	Argument_t(const ECommandArgument type, const bool optional = false);
 
 	bool parseApp(const std::string& arg, App_t& out, std::string& err) const;
 	bool parseCloudDirection(const std::string& arg, ERemoteStorageSyncDirection& out, std::string& err) const;

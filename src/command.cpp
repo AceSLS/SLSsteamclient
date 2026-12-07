@@ -10,37 +10,38 @@
 #include <iomanip>
 #include <sstream>
 #include <unistd.h>
+#include <utility>
 #include <vector>
 
 
-const char* EArgument_ToString(const EArgument type)
+const std::unordered_map<ECommandArgument, const char*> ECommandArgumentStrings
 {
-	switch (type)
+	std::make_pair(ECommandArgument::Number, "number"),
+	std::make_pair(ECommandArgument::String, "string"),
+
+	std::make_pair(ECommandArgument::InstalledApp, "app"),
+	std::make_pair(ECommandArgument::App, "app"),
+
+	std::make_pair(ECommandArgument::CloudDirection, "up/down"),
+
+	std::make_pair(ECommandArgument::PersonaState, "state")
+};
+
+const char* ECommandArgument_ToString(const ECommandArgument type)
+{
+	if (ECommandArgumentStrings.contains(type))
 	{
-		case EArgument::Number:
-			return "number";
-
-		case EArgument::String:
-			return "string";
-
-		case EArgument::InstalledApp:
-			return "app";
-
-		case EArgument::App:
-			return "app";
-
-		case EArgument::CloudDirection:
-			return "up/down";
+		return ECommandArgumentStrings.at(type);
 	}
 
 	return "Unknown";
 }
 
-Argument_t::Argument_t(const EArgument type, const bool optional) : type(type), optional(optional) { }
+Argument_t::Argument_t(const ECommandArgument type, const bool optional) : type(type), optional(optional) { }
 
 bool Argument_t::parseApp(const std::string& arg, App_t& out, std::string& err) const
 {
-	const auto installedOnly = type == EArgument::InstalledApp;
+	const auto installedOnly = type == ECommandArgument::InstalledApp;
 	const auto apps = Apps::getApps(installedOnly);
 
 	AppId_t appId;
@@ -98,10 +99,10 @@ std::string Argument_t::toString() const
 {
 	if (optional)
 	{
-		return Utils::format("[%s]", EArgument_ToString(type));
+		return Utils::format("[%s]", ECommandArgument_ToString(type));
 	}
 
-	return Utils::format("%s", EArgument_ToString(type));
+	return Utils::format("%s", ECommandArgument_ToString(type));
 }
 
 CCommand::CCommand(const std::string& cmd, const std::string& description, const std::vector<Argument_t>& args, const RunFn_t runFn)
@@ -118,9 +119,9 @@ std::vector<std::string> CCommand::autocomplete(const std::string& input, const 
 
 	const auto& arg = args.at(index);
 
-	if (arg.type == EArgument::App || arg.type == EArgument::InstalledApp)
+	if (arg.type == ECommandArgument::App || arg.type == ECommandArgument::InstalledApp)
 	{
-		const bool installedOnly = arg.type == EArgument::InstalledApp;
+		const bool installedOnly = arg.type == ECommandArgument::InstalledApp;
 		const auto apps = Apps::getApps(installedOnly);
 
 		for (const auto& app : apps)
@@ -138,7 +139,7 @@ std::vector<std::string> CCommand::autocomplete(const std::string& input, const 
 			}
 		}
 	}
-	else if (arg.type == EArgument::CloudDirection)
+	else if (arg.type == ECommandArgument::CloudDirection)
 	{
 		const auto dirs = std::vector<std::string> { "up", "down" };
 		for (const auto& dir : dirs)
@@ -149,7 +150,7 @@ std::vector<std::string> CCommand::autocomplete(const std::string& input, const 
 			}
 		}
 	}
-	else if (arg.type == EArgument::PersonaState)
+	else if (arg.type == ECommandArgument::PersonaState)
 	{
 		for (const auto& state : EPersonaStateStrings)
 		{
@@ -403,7 +404,7 @@ void Commands::init()
 		"an",
 		"Get app name",
 		{
-			Argument_t(EArgument::App)
+			Argument_t(ECommandArgument::App)
 		},
 		apps_name
 	);
@@ -413,7 +414,7 @@ void Commands::init()
 		"ami",
 		"List installed apps or install app",
 		{
-			Argument_t(EArgument::App, true)
+			Argument_t(ECommandArgument::App, true)
 		},
 		am_list_installed
 	);
@@ -423,7 +424,7 @@ void Commands::init()
 		"aml",
 		"Launch app",
 		{
-			Argument_t(EArgument::InstalledApp)
+			Argument_t(ECommandArgument::InstalledApp)
 		},
 		am_launch
 	);
@@ -433,8 +434,8 @@ void Commands::init()
 		"amla",
 		"Get or set app launch options",
 		{
-			Argument_t(EArgument::App, true),
-			Argument_t(EArgument::String, true)
+			Argument_t(ECommandArgument::App, true),
+			Argument_t(ECommandArgument::String, true)
 		},
 		am_launch_args
 	);
@@ -444,8 +445,8 @@ void Commands::init()
 		"cs",
 		"Synchronize cloud for app",
 		{
-			Argument_t(EArgument::CloudDirection),
-			Argument_t(EArgument::InstalledApp)
+			Argument_t(ECommandArgument::CloudDirection),
+			Argument_t(ECommandArgument::InstalledApp)
 		},
 		cloud_sync
 	);
@@ -455,7 +456,7 @@ void Commands::init()
 		"fp",
 		"Get or set own persona state",
 		{
-			Argument_t(EArgument::PersonaState, true)
+			Argument_t(ECommandArgument::PersonaState, true)
 		},
 		friends_persona
 	);
