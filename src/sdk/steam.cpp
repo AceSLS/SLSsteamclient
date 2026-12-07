@@ -3,12 +3,16 @@
 #include "../input.hpp"
 #include "../task.hpp"
 
+#include <unistd.h>
+
 
 namespace Steam
 {
 	CreateInterface_t CreateInterface;
 	FreeLastCallback_t FreeLastCallback;
 	GetCallback_t GetCallback;
+
+	SteamService_StartThread_t SteamService_StartThread;
 
 	CSteamClient* client;
 
@@ -30,8 +34,9 @@ bool Steam::init(const bool server)
 	serverMode = server;
 
 	const auto steamclient = dlopen("steamclient.so", RTLD_NOW);
+	const auto steamService = dlopen("steamservice.so", RTLD_NOW);
 
-	if (!steamclient)
+	if (!steamclient || !steamService)
 	{
 		Input::print("Failed to open steamclient.so!\n");
 		return 1;
@@ -42,7 +47,9 @@ bool Steam::init(const bool server)
 	FreeLastCallback = reinterpret_cast<FreeLastCallback_t>(dlsym(steamclient, "Steam_FreeLastCallback"));
 	GetCallback = reinterpret_cast<GetCallback_t>(dlsym(steamclient, "Steam_BGetCallback"));
 
-	if (!CreateInterface || !FreeLastCallback || !GetCallback)
+	SteamService_StartThread = reinterpret_cast<SteamService_StartThread_t>(dlsym(steamService, "SteamService_StartThread"));
+
+	if (!CreateInterface || !FreeLastCallback || !GetCallback || !SteamService_StartThread)
 	{
 		Input::print("Failed to find all of steam's exports!\n");
 		return false;
@@ -107,6 +114,15 @@ bool Steam::login(const char *username, const CSteamId steamId)
 	if (!serverMode)
 	{
 		return true;
+	}
+
+	char serviceThreadName[32];
+	snprintf(serviceThreadName, sizeof(serviceThreadName), "SteamClientService_%d", gettid());
+
+	if (!SteamService_StartThread(serviceThreadName))
+	{
+		printf("Failed to start steam service!\n");
+		return false;
 	}
 
 	if (!user->hasCachedCredentails(username))
