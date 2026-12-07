@@ -12,6 +12,7 @@ namespace Utils
 	bool isNumber(const std::string& str);
 	std::string hexdump(const void* address, const size_t size);
 	std::vector<std::string> strsplit(const std::string& str, const std::string& delimeter);
+	std::string tolower(const std::string& str);
 
 	template<typename T>
 	bool tryConvertToNumber(const std::string& str, T& out)

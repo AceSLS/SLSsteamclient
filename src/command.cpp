@@ -79,6 +79,21 @@ bool Argument_t::parseCloudDirection(const std::string& arg, ERemoteStorageSyncD
 	return true;
 }
 
+bool Argument_t::parsePersonaState(const std::string& arg, EPersonaState& out, std::string& err) const
+{
+	for (const auto& state : EPersonaStateStrings)
+	{
+		if (arg == state.second)
+		{
+			out = state.first;
+			return true;
+		}
+	}
+
+	err = Utils::format("No persona state %s!\n", arg.c_str());
+	return false;
+}
+
 std::string Argument_t::toString() const
 {
 	if (optional)
@@ -131,6 +146,16 @@ std::vector<std::string> CCommand::autocomplete(const std::string& input, const 
 			if (dir.compare(0, input.size(), input) == 0)
 			{
 				suggestions.emplace_back(dir);
+			}
+		}
+	}
+	else if (arg.type == EArgument::PersonaState)
+	{
+		for (const auto& state : EPersonaStateStrings)
+		{
+			if (strncmp(state.second, input.c_str(), input.size()) == 0)
+			{
+				suggestions.emplace_back(state.second);
 			}
 		}
 	}
@@ -330,24 +355,27 @@ static std::string friends_persona(const CCommand& cmd, const std::vector<std::s
 {
 	if (args.size() < 1)
 	{
+		const auto steamId = Steam::user->getSteamId();
+		const auto state = Steam::friends->getFriendPersonaState(steamId);
+
 		return Utils::format
 		(
 			"%s persona state %s\n",
 			Steam::friends->getPersonaName(),
-			EPersonaState_ToString(Steam::friends->getFriendPersonaState(Steam::user->getSteamId()))
+			EPersonaState_ToString(state)
 		);
 	}
 
-	uint32_t state;
+	EPersonaState state;
 	std::string err;
 
-	if (!cmd.args[0].parseNumber(args[0], state, err))
+	if (!cmd.args[0].parsePersonaState(args[0], state, err))
 	{
 		return err;
 	}
 
-	Steam::friends->setPersonaState(static_cast<EPersonaState>(state));
-	return "Set persona state!";
+	Steam::friends->setPersonaState(state);
+	return Utils::format("Set persona state to %s\n", args[0].c_str());
 }
 
 std::vector<CCommand> Commands::commands = std::vector<CCommand>();
@@ -427,7 +455,7 @@ void Commands::init()
 		"fp",
 		"Get or set own persona state",
 		{
-			Argument_t(EArgument::Number, true)
+			Argument_t(EArgument::PersonaState, true)
 		},
 		friends_persona
 	);

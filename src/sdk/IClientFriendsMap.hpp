@@ -3,6 +3,7 @@
 #include "types.hpp"
 
 #include <cstdint>
+#include <unordered_map>
 
 
 enum class EPersonaState : uint32_t
@@ -17,6 +18,7 @@ enum class EPersonaState : uint32_t
 	Invisible
 };
 
+extern const std::unordered_map<EPersonaState, const char*> EPersonaStateStrings;
 const char* EPersonaState_ToString(const EPersonaState state);
 
 struct PersonaStateChange_t

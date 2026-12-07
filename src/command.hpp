@@ -12,10 +12,15 @@ enum class EArgument
 	Number,
 	String,
 
+	//Apps
 	InstalledApp,
 	App,
 
-	CloudDirection
+	//Cloud
+	CloudDirection,
+
+	//Friends
+	PersonaState
 };
 
 const char* EArgument_ToString(const EArgument type);
@@ -29,6 +34,7 @@ struct Argument_t
 
 	bool parseApp(const std::string& arg, App_t& out, std::string& err) const;
 	bool parseCloudDirection(const std::string& arg, ERemoteStorageSyncDirection& out, std::string& err) const;
+	bool parsePersonaState(const std::string& arg, EPersonaState& out, std::string& err) const;
 
 	template<typename T> constexpr bool parseNumber(const std::string& arg, T& out, std::string& err) const
 	{

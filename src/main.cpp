@@ -88,8 +88,6 @@ int main(int nArgs, const char** ppChArgs)
 
 		for (const auto& input : inputs)
 		{
-			Input::print("Processing %s\n", input.c_str());
-
 			const auto split = Utils::strsplit(input, "~");
 
 			std::vector<std::string> args;
@@ -104,11 +102,7 @@ int main(int nArgs, const char** ppChArgs)
 			auto filter = std::string();
 			if (split.size() > 1)
 			{
-				filter = split.at(1);
-				std::transform(filter.begin(), filter.end(), filter.begin(), [](const auto& ch)
-				{
-					return tolower(ch);
-				});
+				filter = Utils::tolower(split.at(1));
 			}
 
 			const auto lines = Utils::strsplit(cmd->run(args), "\n");
@@ -121,12 +115,7 @@ int main(int nArgs, const char** ppChArgs)
 
 				if (filter.size() > 0)
 				{
-					auto lowerLine = line;
-					std::transform(lowerLine.begin(), lowerLine.end(), lowerLine.begin(), [](const auto& ch)
-					{
-						return tolower(ch);
-					});
-
+					const auto lowerLine = Utils::tolower(line);
 					if (!strstr(lowerLine.c_str(), filter.c_str()))
 					{
 						continue;

@@ -112,3 +112,11 @@ std::vector<std::string> Utils::strsplit(const std::string& str, const std::stri
 
 	return splits;
 }
+
+std::string Utils::tolower(const std::string& str)
+{
+	auto ret = str;
+	std::transform(ret.begin(), ret.end(), ret.begin(), [](const auto& ch) { return std::tolower(ch); });
+
+	return ret;
+}

@@ -235,17 +235,8 @@ std::vector<App_t> Apps::getApps(const bool installedOnly)
 
 	std::sort(apps.begin(), apps.end(), [](const App_t& lhs, const App_t& rhs)
 	{
-		std::string lname = lhs.name;
-		std::string rname = rhs.name;
-
-		std::transform(lname.begin(), lname.end(), lname.begin(), [](const auto& ch)
-		{
-			return std::tolower(ch);
-		});
-		std::transform(rname.begin(), rname.end(), rname.begin(), [](const auto& ch)
-		{
-			return std::tolower(ch);
-		});
+		const auto lname = Utils::tolower(lhs.name);
+		const auto rname = Utils::tolower(rhs.name);
 
 		return lname < rname;
 	});
