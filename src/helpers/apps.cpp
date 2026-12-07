@@ -301,27 +301,3 @@ bool Apps::syncCloud(const AppId_t appId, const ERemoteStorageSyncDirection dire
 	Tasks::addTask(std::make_shared<CTaskSyncCloud>(appId, direction));
 	return true;
 }
-
-bool Apps::getApp(App_t& app, const std::string& identifier, const bool installedOnly)
-{
-	AppId_t appId;
-
-	if (Utils::tryConvertToNumber<AppId_t>(identifier, appId))
-	{
-		app = { getName(appId), appId };
-		return true;
-	}
-
-	const auto apps = getApps(installedOnly);
-
-	for (const auto& ownedApp : apps)
-	{
-		if (ownedApp.name == identifier)
-		{
-			app = ownedApp;
-			return true;
-		}
-	}
-
-	return false;
-}
