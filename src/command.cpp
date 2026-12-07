@@ -43,9 +43,12 @@ bool Argument_t::parseApp(const std::string& arg, App_t& out, std::string& err) 
 	const auto installedOnly = type == EArgument::InstalledApp;
 	const auto apps = Apps::getApps(installedOnly);
 
+	AppId_t appId;
+	const bool isAppId = parseNumber(arg, appId, err);
+
 	for (const auto& app : apps)
 	{
-		if (app.name == arg)
+		if (isAppId && app.gameId == appId || app.name == arg)
 		{
 			out = app;
 			return true;
@@ -107,8 +110,14 @@ std::vector<std::string> CCommand::autocomplete(const std::string& input, const 
 
 		for (const auto& app : apps)
 		{
-			//TODO: Add support for appId completion
 			if (app.name.compare(0, input.size(), input) == 0)
+			{
+				suggestions.emplace_back(app.name);
+				continue;
+			}
+
+			const auto gameIdStr = std::to_string(app.gameId);
+			if (gameIdStr.compare(0, input.size(), input) == 0)
 			{
 				suggestions.emplace_back(app.name);
 			}
