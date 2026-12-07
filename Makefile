@@ -1,4 +1,4 @@
-CXXFLAGS := -g -O3 -std=c++20 $(shell pkg-config --cflags --libs readline)
+CXXFLAGS := -g -O3 -std=c++20 -Wall -Wpedantic $(shell pkg-config --cflags --libs readline)
 
 srcs := $(shell fd "\.(c|h)pp" -t f src/)
 objs := $(srcs:src/%.cpp=obj/%.o)
