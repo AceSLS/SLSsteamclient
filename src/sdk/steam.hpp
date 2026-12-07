@@ -20,13 +20,10 @@ namespace Steam
 	typedef void* (*CreateInterface_t)(const char*, int*);
 	typedef bool* (*FreeLastCallback_t)(const HSteamPipe);
 	typedef bool* (*GetCallback_t)(const HSteamPipe, void*);
-	typedef void* (*SteamService_StartThread_t)(const char*);
 
 	extern CreateInterface_t CreateInterface;
 	extern FreeLastCallback_t FreeLastCallback;
 	extern GetCallback_t GetCallback;
-
-	extern SteamService_StartThread_t SteamService_StartThread;
 
 	extern CSteamClient* client;
 
