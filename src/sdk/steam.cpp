@@ -154,15 +154,15 @@ void Steam::processCallbacks()
 			//case ECallback::LicensesUpdated:
 			//	Input::printf("Licenses updated!\n");
 			//	break;
-
+			
 			case ECallback::AccountInformationUpdated:
 			{
-				Input::print("Account info received! Logged in as %s -> %s\n", friends->getPersonaName(), EPersonaState_ToString(friends->getPersonaState()));
-
-				//user->setSelfAsChatDestination(false);
-				//TODO: Investigate why ClientChangeStatus never gets sent
-				//friends->setPersonaState(EPersonaState::Online);
-
+				Input::print
+				(
+					"Account info received! Logged in as %s -> %s\n",
+					friends->getPersonaName(),
+					EPersonaState_ToString(friends->getFriendPersonaState(user->getSteamId()))
+				);
 				break;
 			}
 

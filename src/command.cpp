@@ -197,6 +197,28 @@ std::string CCommand_Cloud_Sync::run(const std::vector<std::string>& args)
 	return "";
 }
 
+std::string CCommand_Friends_Persona::run(const std::vector<std::string>& args)
+{
+	if (args.size() < 1)
+	{
+		return Utils::format
+		(
+			"%s persona state %s\n",
+			Steam::friends->getPersonaName(),
+			EPersonaState_ToString(Steam::friends->getFriendPersonaState(Steam::user->getSteamId()))
+		);
+	}
+
+	uint32_t state;
+	if (!Utils::tryConvertToNumber<uint32_t>(args[0], state))
+	{
+		return Utils::format("Failed to parse persona state %s!\n", args[0].c_str());
+	}
+
+	Steam::friends->setPersonaState(static_cast<EPersonaState>(state));
+	return "Set persona state!";
+}
+
 namespace Commands
 {
 	CCommand_Help help;
@@ -208,6 +230,8 @@ namespace Commands
 	CCommand_AppManager_Launch appManager_Launch;
 
 	CCommand_Cloud_Sync cloud_Sync;
+
+	CCommand_Friends_Persona friends_SetPersona;
 
 	std::vector<CCommand*> commands = std::vector<CCommand*>();
 }

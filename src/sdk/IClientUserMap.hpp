@@ -63,7 +63,7 @@ public:
 	virtual void __unk7() = 0;
 	virtual void __unk8() = 0;
 	virtual void __unk9() = 0;
-	virtual void __unk10() = 0;
+	virtual CSteamId getSteamId() = 0;
 	virtual void __unk11() = 0;
 	virtual void __unk12() = 0;
 	virtual void __unk13() = 0;
@@ -107,7 +107,7 @@ public:
 	virtual void __unk51() = 0;
 	virtual void __unk52() = 0;
 	virtual void __unk53() = 0;
-	virtual void __unk54() = 0;
+	virtual void setLoginInformation(const char* username, const char* password, const bool remember) = 0;
 	virtual void __unk55() = 0;
 	virtual void __unk56() = 0;
 	virtual void __unk57() = 0;

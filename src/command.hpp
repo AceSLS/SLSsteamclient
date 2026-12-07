@@ -69,6 +69,15 @@ public:
 	std::string run(const std::vector<std::string>& args) override;
 };
 
+class CCommand_Friends_Persona : CCommand
+{
+public:
+
+	CCommand_Friends_Persona() : CCommand("fp", "state", "Get or set own persona state") { }
+
+	std::string run(const std::vector<std::string>& args) override;
+};
+
 namespace Commands
 {
 	extern CCommand_Help help;
@@ -80,6 +89,8 @@ namespace Commands
 	extern CCommand_AppManager_Launch appManager_Launch;
 
 	extern CCommand_Cloud_Sync cloud_Sync;
+
+	extern CCommand_Friends_Persona friends_SetPersona;
 
 	extern std::vector<CCommand*> commands;
 

@@ -33,7 +33,7 @@ public:
 	virtual void __unk1() = 0;
 	virtual void __unk2() = 0;
 	virtual void __unk3() = 0;
-	virtual EPersonaState getPersonaState() = 0;
+	virtual EPersonaState getPersonaState() = 0; //Always returns online?
 	virtual void setPersonaState(const EPersonaState state) = 0;
 	virtual void __unk6() = 0;
 	virtual void __unk7() = 0;
@@ -42,7 +42,7 @@ public:
 	virtual void __unk10() = 0;
 	virtual void __unk11() = 0;
 	virtual void __unk12() = 0;
-	virtual void __unk13() = 0;
+	virtual EPersonaState getFriendPersonaState(const CSteamId steamId) = 0;
 	virtual const char* getFriendPersonaName(const CSteamId steamId) = 0;
 	virtual void __unk15() = 0;
 	virtual void __unk16() = 0;
