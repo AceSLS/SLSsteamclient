@@ -1,5 +1,8 @@
 #pragma once
 
+#include "helpers/apps.hpp"
+#include "utils.hpp"
+
 #include <string>
 #include <vector>
 
@@ -23,6 +26,20 @@ struct Argument_t
 	const bool optional;
 
 	Argument_t(const EArgument type, const bool optional = false);
+
+	bool parseApp(const std::string& arg, App_t& out, std::string& err) const;
+	bool parseCloudDirection(const std::string& arg, ERemoteStorageSyncDirection& out, std::string& err) const;
+
+	template<typename T> constexpr bool parseNumber(const std::string& arg, T& out, std::string& err) const
+	{
+		if (!Utils::tryConvertToNumber(arg, out))
+		{
+			err = Utils::format("%s is not a number!\n", arg.c_str());
+			return false;
+		}
+
+		return true;
+	}
 
 	std::string toString() const;
 };

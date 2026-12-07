@@ -38,6 +38,44 @@ const char* EArgument_ToString(const EArgument type)
 
 Argument_t::Argument_t(const EArgument type, const bool optional) : type(type), optional(optional) { }
 
+bool Argument_t::parseApp(const std::string& arg, App_t& out, std::string& err) const
+{
+	const auto installedOnly = type == EArgument::InstalledApp;
+	const auto apps = Apps::getApps(installedOnly);
+
+	for (const auto& app : apps)
+	{
+		if (app.name == arg)
+		{
+			out = app;
+			return true;
+		}
+	}
+
+	err = Utils::format("App %s not found!\n", arg.c_str());
+	return false;
+}
+
+bool Argument_t::parseCloudDirection(const std::string& arg, ERemoteStorageSyncDirection& out, std::string& err) const
+{
+	if (arg == "up")
+	{
+		out = ERemoteStorageSyncDirection::Up;
+	}
+	else if (arg == "down")
+	{
+		out = ERemoteStorageSyncDirection::Down;
+	}
+	else
+	{
+		err = Utils::format("Invalid cloud sync direction %s!\n", arg.c_str());
+		return false;
+	}
+
+
+	return true;
+}
+
 std::string Argument_t::toString() const
 {
 	if (optional)
@@ -151,19 +189,21 @@ static std::string apps_name(const CCommand& cmd, const std::vector<std::string>
 		return cmd.getHelp();
 	}
 
-	AppId_t appId;
-	if (!Utils::tryConvertToNumber<AppId_t>(args[0], appId))
+	App_t app;
+	std::string err;
+
+	if (!cmd.args[0].parseApp(args[0], app, err))
 	{
-		return Utils::format("Invalid appId %s!\n", args[0].c_str());
+		return err;
 	}
 
-	const auto name = Apps::getName(appId);
-	return Utils::format("%s\n", name.c_str());
+	return Utils::format("%s\n", app.name.c_str());
 }
 
 static std::string am_list_installed(const CCommand& cmd, const std::vector<std::string>& args)
 {
 	//TODO: Fix unowned stuff not launching
+	//TODO: Add installation of apps
 	const auto apps = Apps::getApps(true);
 
 	std::ostringstream out;
@@ -185,10 +225,11 @@ static std::string am_launch(const CCommand& cmd, const std::vector<std::string>
 	}
 
 	App_t app;
+	std::string err;
 
-	if (!Apps::getApp(app, args[0], true))
+	if (!cmd.args[0].parseApp(args[0], app, err))
 	{
-		return Utils::format("App %s not found!\n", args[0].c_str());
+		return err;
 	}
 
 	int32_t launchOption = -1;
@@ -205,6 +246,7 @@ static std::string am_launch(const CCommand& cmd, const std::vector<std::string>
 static std::string am_launch_args(const CCommand& cmd, const std::vector<std::string>& args)
 {
 	auto apps = std::vector<App_t>();
+	std::string err;
 
 	if (args.size() < 1)
 	{
@@ -213,9 +255,9 @@ static std::string am_launch_args(const CCommand& cmd, const std::vector<std::st
 	else
 	{
 		App_t app;
-		if (!Apps::getApp(app, args[0], true))
+		if (!cmd.args[0].parseApp(args[0], app, err))
 		{
-			return Utils::format("App %s not found!\n", args[0].c_str());
+			return err;
 		}
 
 		apps.emplace_back(app);
@@ -259,28 +301,19 @@ static std::string cloud_sync(const CCommand& cmd, const std::vector<std::string
 	}
 
 	ERemoteStorageSyncDirection direction;
-
-	if (args[0] == "up")
-	{
-		direction = ERemoteStorageSyncDirection::Up;
-	}
-	else if (args[0] == "down")
-	{
-		direction = ERemoteStorageSyncDirection::Down;
-	}
-	else
-	{
-		return Utils::format("Unknown cloud sync direction %s!\n", args[0].c_str());
-	}
-
 	App_t app;
-	if (!Apps::getApp(app, args[1], true))
+	std::string err;
+
+	if (!cmd.args[0].parseCloudDirection(args[0], direction, err))
 	{
-		return Utils::format("App %s not found!\n", args[1].c_str());
+		return err;
+	}
+	else if (!cmd.args[1].parseApp(args[1], app, err))
+	{
+		return err;
 	}
 
 	Apps::syncCloud(app.gameId, direction);
-
 	return "";
 }
 
@@ -297,19 +330,18 @@ static std::string friends_persona(const CCommand& cmd, const std::vector<std::s
 	}
 
 	uint32_t state;
-	if (!Utils::tryConvertToNumber<uint32_t>(args[0], state))
+	std::string err;
+
+	if (!cmd.args[0].parseNumber(args[0], state, err))
 	{
-		return Utils::format("Failed to parse persona state %s!\n", args[0].c_str());
+		return err;
 	}
 
 	Steam::friends->setPersonaState(static_cast<EPersonaState>(state));
 	return "Set persona state!";
 }
 
-namespace Commands
-{
-	std::vector<CCommand> commands = std::vector<CCommand>();
-}
+std::vector<CCommand> Commands::commands = std::vector<CCommand>();
 
 void Commands::init()
 {
