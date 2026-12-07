@@ -48,12 +48,10 @@ std::string Argument_t::toString() const
 	return Utils::format("%s", EArgument_ToString(type));
 }
 
-CCommand::CCommand(const std::string& cmd, const std::vector<Argument_t>& args, const std::string& description) : command(cmd), args(args), description(description)
-{
-	Commands::commands.emplace_back(this);
-}
+CCommand::CCommand(const std::string& cmd, const std::string& description, const std::vector<Argument_t>& args, const RunFn_t runFn)
+: command(cmd), description(description), args(args), runFn(runFn) { }
 
-std::vector<std::string> CCommand::autocomplete(const std::string& input, const size_t index)
+std::vector<std::string> CCommand::autocomplete(const std::string& input, const size_t index) const
 {
 	auto suggestions = std::vector<std::string>();
 
@@ -93,7 +91,7 @@ std::vector<std::string> CCommand::autocomplete(const std::string& input, const 
 	return suggestions;
 }
 
-std::string CCommand::getHelp()
+std::string CCommand::getHelp() const
 {
 	auto argsSS = std::ostringstream();
 
@@ -114,22 +112,26 @@ std::string CCommand::getHelp()
 	}
 
 	return Utils::format("%s: %s\n", command.c_str(), description.c_str());
-
 }
 
-std::string CCommand_Help::run(const std::vector<std::string>& args)
+std::string CCommand::run(const std::vector<std::string>& args) const
+{
+	return runFn(*this, args);
+}
+
+static std::string help(const CCommand& cmd, const std::vector<std::string>& args)
 {
 	std::ostringstream ss;
 
 	for (const auto& cmd : Commands::commands)
 	{
-		ss << cmd->getHelp();
+		ss << cmd.getHelp();
 	}
 
 	return ss.str();
 }
 
-std::string CCommand_Apps_List::run(const std::vector<std::string>& args)
+static std::string apps_list(const CCommand& cmd, const std::vector<std::string>& args)
 {
 	const auto apps = Apps::getApps();
 	auto ss = std::ostringstream();
@@ -142,11 +144,11 @@ std::string CCommand_Apps_List::run(const std::vector<std::string>& args)
 	return ss.str();
 }
 
-std::string CCommand_Apps_Name::run(const std::vector<std::string>& args)
+static std::string apps_name(const CCommand& cmd, const std::vector<std::string>& args)
 {
 	if (args.size() < 1)
 	{
-		return Utils::format("%s appId: Print app name", command.c_str());
+		return cmd.getHelp();
 	}
 
 	AppId_t appId;
@@ -159,7 +161,7 @@ std::string CCommand_Apps_Name::run(const std::vector<std::string>& args)
 	return Utils::format("%s\n", name.c_str());
 }
 
-std::string CCommand_AppManager_Installed_List::run(const std::vector<std::string>& args)
+static std::string am_list_installed(const CCommand& cmd, const std::vector<std::string>& args)
 {
 	//TODO: Fix unowned stuff not launching
 	const auto apps = Apps::getApps(true);
@@ -175,11 +177,11 @@ std::string CCommand_AppManager_Installed_List::run(const std::vector<std::strin
 	return out.str();
 }
 
-std::string CCommand_AppManager_Launch::run(const std::vector<std::string>& args)
+static std::string am_launch(const CCommand& cmd, const std::vector<std::string>& args)
 {
 	if (args.size() < 1)
 	{
-		return Utils::format("%s name/appId [launchOption]: Start game\n", command.c_str());
+		return cmd.getHelp();
 	}
 
 	App_t app;
@@ -200,7 +202,7 @@ std::string CCommand_AppManager_Launch::run(const std::vector<std::string>& args
 	return Utils::format("Queued applaunch for %s %i\n", app.name.c_str(), launchOption);
 }
 
-std::string CCommand_AppManager_LaunchArguments::run(const std::vector<std::string>& args)
+static std::string am_launch_args(const CCommand& cmd, const std::vector<std::string>& args)
 {
 	auto apps = std::vector<App_t>();
 
@@ -249,11 +251,11 @@ std::string CCommand_AppManager_LaunchArguments::run(const std::vector<std::stri
 	return out.str();
 }
 
-std::string CCommand_Cloud_Sync::run(const std::vector<std::string>& args)
+static std::string cloud_sync(const CCommand& cmd, const std::vector<std::string>& args)
 {
 	if (args.size() < 2)
 	{
-		return Utils::format("%s up/down appId: Synchronize cloud", command.c_str());
+		return cmd.getHelp();
 	}
 
 	ERemoteStorageSyncDirection direction;
@@ -282,7 +284,7 @@ std::string CCommand_Cloud_Sync::run(const std::vector<std::string>& args)
 	return "";
 }
 
-std::string CCommand_Friends_Persona::run(const std::vector<std::string>& args)
+static std::string friends_persona(const CCommand& cmd, const std::vector<std::string>& args)
 {
 	if (args.size() < 1)
 	{
@@ -306,23 +308,96 @@ std::string CCommand_Friends_Persona::run(const std::vector<std::string>& args)
 
 namespace Commands
 {
-	CCommand_Help help;
-
-	CCommand_Apps_List apps_List;
-	CCommand_Apps_Name apps_Name;
-
-	CCommand_AppManager_Installed_List appManager_Installed_List;
-	CCommand_AppManager_Launch appManager_Launch;
-	CCommand_AppManager_LaunchArguments appManager_LaunchArguments;
-
-	CCommand_Cloud_Sync cloud_Sync;
-
-	CCommand_Friends_Persona friends_SetPersona;
-
-	std::vector<CCommand*> commands = std::vector<CCommand*>();
+	std::vector<CCommand> commands = std::vector<CCommand>();
 }
 
-CCommand* Commands::getCmd(const std::string& input, std::vector<std::string>& argsOut)
+void Commands::init()
+{
+	addCommand
+	(
+		"help",
+		"List all commands",
+		{ },
+		help
+	);
+
+	addCommand
+	(
+		"al",
+		"List all apps the logged in account owns",
+		{ },
+		apps_list
+	);
+
+	addCommand
+	(
+		"an",
+		"Get app name",
+		{
+			Argument_t(EArgument::App)
+		},
+		apps_name
+	);
+
+	addCommand
+	(
+		"ami",
+		"List installed apps or install app",
+		{
+			Argument_t(EArgument::App, true)
+		},
+		am_list_installed
+	);
+
+	addCommand
+	(
+		"aml",
+		"Launch app",
+		{
+			Argument_t(EArgument::InstalledApp)
+		},
+		am_launch
+	);
+
+	addCommand
+	(
+		"amla",
+		"Get or set app launch options",
+		{
+			Argument_t(EArgument::App, true),
+			Argument_t(EArgument::String, true)
+		},
+		am_launch_args
+	);
+
+	addCommand
+	(
+		"cs",
+		"Synchronize cloud for app",
+		{
+			Argument_t(EArgument::CloudDirection),
+			Argument_t(EArgument::InstalledApp)
+		},
+		cloud_sync
+	);
+
+	addCommand
+	(
+		"fp",
+		"Get or set own persona state",
+		{
+			Argument_t(EArgument::Number, true)
+		},
+		friends_persona
+	);
+}
+
+void Commands::addCommand(const std::string& cmd, const std::string& desc, const std::vector<Argument_t>& args, const CCommand::RunFn_t run)
+{
+	commands.emplace_back(cmd, desc, args, run);
+}
+
+const CCommand* Commands::getCmd(const std::string& input, std::vector<std::string>& argsOut)
 {
 	if (input.size() < 1)
 	{
@@ -345,14 +420,14 @@ CCommand* Commands::getCmd(const std::string& input, std::vector<std::string>& a
 		split.emplace_back("");
 	}
 
-	for (auto cmd : commands)
+	for (const auto& cmd : commands)
 	{
-		if (split[0] == cmd->command)
+		if (split[0] == cmd.command)
 		{
 			split.erase(split.begin());
 			argsOut = split;
 
-			return cmd;
+			return &cmd;
 		}
 	}
 

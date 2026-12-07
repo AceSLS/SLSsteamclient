@@ -37,9 +37,9 @@ static char* completeCommand(const char* text, int state)
 
 			for (const auto& cmd : Commands::commands)
 			{
-				if (strncmp(text, cmd->command.c_str(), len) == 0)
+				if (strncmp(text, cmd.command.c_str(), len) == 0)
 				{
-					matches.emplace_back(cmd->command);
+					matches.emplace_back(cmd.command);
 				}
 			}
 		}

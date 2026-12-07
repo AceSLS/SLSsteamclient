@@ -53,10 +53,15 @@ int main(int nArgs, const char** ppChArgs)
 
 	Steam::login(username, password);
 
-	if (!Steam::serverMode && !Input::init())
+	if (!Steam::serverMode)
 	{
-		Input::print("Failed to initialize input!\n");
-		return 1;
+		if (!Input::init())
+		{
+			Input::print("Failed to initialize input!\n");
+			return 1;
+		}
+
+		Commands::init();
 	}
 
 	static std::atomic_bool exit = false;
