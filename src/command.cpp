@@ -112,27 +112,9 @@ std::string CCommand_AppManager_Launch::run(const std::vector<std::string>& args
 		return Utils::format("%s name/appId [launchOption]: Start game\n", command.c_str());
 	}
 
-	App_t launchApp { };
+	App_t app;
 
-	if (Utils::tryConvertToNumber<GameId_t>(args[0], launchApp.gameId))
-	{
-		launchApp.name = Apps::getName(launchApp.gameId);
-	}
-	else
-	{
-		const auto apps = Apps::getApps(true);
-
-		for (const auto& app : apps)
-		{
-			if (app.name == args[0])
-			{
-				launchApp = app;
-				break;
-			}
-		}
-	}
-
-	if (!launchApp.gameId)
+	if (!Apps::getApp(app, args[0], true))
 	{
 		return Utils::format("App %s not found!\n", args[0].c_str());
 	}
@@ -144,8 +126,8 @@ std::string CCommand_AppManager_Launch::run(const std::vector<std::string>& args
 		return Utils::format("Launch option %s not a number!\n", args[1].c_str());
 	}
 
-	Apps::launchApp(launchApp.gameId);
-	return Utils::format("Queued applaunch for %s %i\n", launchApp.name.c_str(), launchOption);
+	Apps::launchApp(app.gameId);
+	return Utils::format("Queued applaunch for %s %i\n", app.name.c_str(), launchOption);
 }
 
 std::vector<std::string> CCommand_Cloud_Sync::autocomplete(const std::string& input, const size_t index)
@@ -164,6 +146,18 @@ std::vector<std::string> CCommand_Cloud_Sync::autocomplete(const std::string& in
 		else if(down.starts_with(input))
 		{
 			suggestions.emplace_back(down);
+		}
+	}
+	else if (index == 1)
+	{
+		const auto apps = Apps::getApps(true);
+
+		for (const auto& app : apps)
+		{
+			if (app.name.compare(0, input.size(), input) == 0)
+			{
+				suggestions.emplace_back(app.name);
+			}
 		}
 	}
 

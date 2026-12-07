@@ -74,4 +74,7 @@ namespace Apps
 	std::string getName(const AppId_t appId);
 	bool launchApp(const GameId_t gameId, const int32_t launchOption = -1);
 	bool syncCloud(const AppId_t appId, const ERemoteStorageSyncDirection direction);
+
+	//Command helpers
+	bool getApp(App_t& app, const std::string& identifier, const bool installedOnly = false);
 }
