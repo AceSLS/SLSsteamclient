@@ -11,8 +11,8 @@ enum class ERemoteStorageSyncDirection : uint32_t
 
 enum class ERemoteStorageSyncFlags : uint32_t
 {
-	ACLaunch = 2,
-	ACExit = 4
+	ACLaunch = 1 << 1,
+	ACExit = 1 << 2
 };
 
 enum class ERemoteStorageSyncState : uint32_t

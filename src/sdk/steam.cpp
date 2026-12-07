@@ -125,14 +125,14 @@ bool Steam::login(const char* username, const char* password)
 	}
 	else
 	{
-		Input::print("No credentials cached for %s and no password provided!\n");
+		Input::print("No credentials cached for %s and no password provided!\n", username);
 		return false;
 	}
 
 	const auto loginRes = user->logOn(user->getSteamId());
 	if (loginRes != ELogonResult::Success)
 	{
-		Input::print("Login failed (%u)!\n", loginRes);
+		Input::print("Login failed %s (%u)!\n", ELogonResult_ToString(loginRes), loginRes);
 		return false;
 	}
 

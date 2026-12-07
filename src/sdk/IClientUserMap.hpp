@@ -3,6 +3,7 @@
 #include "types.hpp"
 
 #include <cstdint>
+#include <unordered_map>
 
 
 enum class ELauncherType : uint32_t
@@ -27,6 +28,9 @@ enum class ELogonResult : uint32_t
 	InvalidCredentials = 5,
 	AlreadyLoggedIn = 11
 };
+
+extern const std::unordered_map<ELogonResult, const char*> ELogonResultStrings;
+const char* ELogonResult_ToString(const ELogonResult logonResult);
 
 enum class ELogonState : uint32_t
 {

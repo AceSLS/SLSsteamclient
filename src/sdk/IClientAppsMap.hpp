@@ -3,9 +3,10 @@
 #include "types.hpp"
 
 #include <cstdint>
+#include <unordered_map>
 
 
-enum class EAppType : uint32_t
+enum class EAppType
 {
 	Invalid = 0,
 	Game = 1 << 0,
@@ -26,6 +27,8 @@ enum class EAppType : uint32_t
 	Comic = 1 << 15,
 	Beta = 1 << 16,
 };
+
+extern const std::unordered_map<EAppType, const char*> EAppTypeStrings;
 
 class IClientAppsMap
 {
