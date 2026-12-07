@@ -109,6 +109,11 @@ int main(int nArgs, const char** ppChArgs)
 			const auto lines = Utils::strsplit(cmd->run(args), "\n");
 			for (const auto& line : lines)
 			{
+				if (line.size() < 1)
+				{
+					continue;
+				}
+
 				if (filter.size() > 0)
 				{
 					auto lowerLine = line;

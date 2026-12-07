@@ -136,16 +136,18 @@ std::vector<std::string> CCommand_Cloud_Sync::autocomplete(const std::string& in
 
 	if (index == 0)
 	{
-		const std::string up = "up";
-		const std::string down = "down";
+		const auto directions = std::vector<std::string>
+		{
+			"up",
+			"down"
+		};
 
-		if (up.starts_with(input))
+		for (const auto& dir : directions)
 		{
-			suggestions.emplace_back(up);
-		}
-		else if(down.starts_with(input))
-		{
-			suggestions.emplace_back(down);
+			if (dir.compare(0, input.size(), input) == 0)
+			{
+				suggestions.emplace_back(dir);
+			}
 		}
 	}
 	else if (index == 1)
