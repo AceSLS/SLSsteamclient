@@ -1,5 +1,7 @@
 #pragma once
 
+#include "types.hpp"
+
 #include <cstdint>
 
 
@@ -12,7 +14,7 @@ enum class EConfigStore : uint32_t
 	MachineUser
 };
 
-class IClientConfigStoreMap
+SDK_Class IClientConfigStoreMap
 {
 public:
 

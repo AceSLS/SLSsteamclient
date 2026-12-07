@@ -1,5 +1,6 @@
 #include "utils.hpp"
 
+#include <cmath>
 #include <cstdarg>
 #include <cstdint>
 #include <cstring>
@@ -94,6 +95,29 @@ std::string Utils::hexdump(const void* address, const size_t size)
 	}
 
 	return ss.str();
+}
+
+std::string Utils::bytesToString(const uint64_t num)
+{
+	constexpr auto UNIT_SIZE = 1000;
+	const auto UNITS = std::vector<std::string>{ "B", "KB", "MB", "GB", "TB", "PT" };
+
+	auto i = 0u;
+	while (i < UNITS.size())
+	{
+		const auto unitSize = num / pow(UNIT_SIZE, i);
+		if (unitSize < UNIT_SIZE)
+		{
+			break;
+		}
+
+		i++;
+	}
+
+	const auto unitSize = num / pow(1024, i);
+	char format[32];
+	snprintf(format, sizeof(format), "%.2f%s", unitSize, UNITS[i].c_str());
+	return format;
 }
 
 std::vector<std::string> Utils::strsplit(const std::string& str, const std::string& delimeter)

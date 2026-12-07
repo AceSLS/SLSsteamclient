@@ -11,6 +11,7 @@ namespace Utils
 	std::string format(const char* format, ...);
 	bool isNumber(const std::string& str);
 	std::string hexdump(const void* address, const size_t size);
+	std::string bytesToString(const uint64_t num);
 	std::vector<std::string> strsplit(const std::string& str, const std::string& delimeter);
 	std::string tolower(const std::string& str);
 

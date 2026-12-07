@@ -3,6 +3,9 @@
 #include <cstdint>
 
 
+#define SDK_Class class __attribute__((packed))
+#define SDK_Struct struct __attribute__((packed))
+
 constexpr const char* CLIENT_ENGINE_INTERFACE_VERSION = "CLIENTENGINE_INTERFACE_VERSION005";
 constexpr uint32_t ACCOUNT_TYPE = 1; //Global
 

@@ -5,7 +5,34 @@
 #include <cstdint>
 #include <unordered_map>
 
-enum class EAppUpdateError
+
+enum class EAppState : uint32_t
+{
+	Uninstalled = 1 << 0,
+	UpdateRequired = 1 << 1,
+	FullyInstalled = 1 << 2,
+	UpdateQueued = 1 << 3,
+	UpdateOptional = 1 << 4,
+	FilesMissing = 1 << 5,
+	SharedOnly = 1 << 6,
+	FilesCorrupt = 1 << 7,
+	UpdateRunning = 1 << 8,
+	UpdatePaused = 1 << 9,
+	UpdateStarted = 1 << 10,
+	Uninstalling = 1 << 11,
+	BackupRunning = 1 << 12,
+	AppRunning = 1 << 13,
+	ComponentInUse = 1 << 14,
+	MovingFolder = 1 << 15,
+	Terminating = 1 << 16,
+	PrefetchingInfo = 1 << 17,
+	PeerServer = 1 << 18,
+	UpdatedDisabledByApp = 1 << 19,
+};
+
+extern const std::unordered_map<EAppState, const char*> EAppStateStrings;
+
+enum class EAppUpdateError : uint32_t
 {
 	NoError = 0,
 	UnspecifiedError = 1,
@@ -70,7 +97,17 @@ enum class EAppUpdateError
 extern const std::unordered_map<EAppUpdateError, const char*> EAppUpdateErrorStrings;
 const char* EAppUpdateError_ToString(const EAppUpdateError error);
 
-class IClientAppManagerMap
+SDK_Struct DownloadStats_t
+{
+	uint32_t connections;
+    uint32_t bytesPerSecond;
+    uint64_t totalBytesDownloaded;
+    uint32_t dword10;
+    uint64_t qword14;
+    char char1C[512]; //Gets filled in with a string from one of m_pRemoteClientManager's virtual function calls
+};
+
+SDK_Class IClientAppManagerMap
 {
 public:
 
@@ -80,7 +117,7 @@ public:
 	virtual EAppUpdateError uninstallApp(const AppId_t appId) = 0;
 	virtual HAPICall launchApp(const CGameId* gameId, const uint32_t launchOption, const uint32_t arg3, const char* args) = 0;
 	virtual void __unk3() = 0;
-	virtual void __unk4() = 0;
+	virtual EAppState getAppInstallState(const AppId_t appId) = 0;
 	virtual void __unk5() = 0;
 	virtual void __unk6() = 0;
 	virtual void __unk7() = 0;
@@ -117,7 +154,7 @@ public:
 	virtual void __unk38() = 0;
 	virtual void __unk39() = 0;
 	virtual void __unk40() = 0;
-	virtual void __unk41() = 0;
+	virtual bool getDownloadStats(DownloadStats_t* stats) = 0; //Expects zeroed memory!
 	virtual void __unk42() = 0;
 	virtual void __unk43() = 0;
 	virtual void __unk44() = 0;
@@ -134,9 +171,9 @@ public:
 	virtual void __unk55() = 0;
 	virtual void __unk56() = 0;
 	virtual void __unk57() = 0;
-	virtual void __unk58() = 0;
+	virtual int32_t getAppDownloadQueueIndex(const AppId_t appId) = 0; //-1 when not queued
 	virtual void __unk59() = 0;
-	virtual void __unk60() = 0;
+	virtual uint32_t getNumAppsInDownloadQueue() = 0;
 	virtual void __unk61() = 0;
 	virtual void __unk62() = 0;
 	virtual void __unk63() = 0;

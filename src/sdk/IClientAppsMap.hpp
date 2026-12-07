@@ -30,7 +30,7 @@ enum class EAppType
 
 extern const std::unordered_map<EAppType, const char*> EAppTypeStrings;
 
-class IClientAppsMap
+SDK_Class IClientAppsMap
 {
 public:
 

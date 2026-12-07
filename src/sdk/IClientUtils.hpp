@@ -7,7 +7,7 @@ enum class EAPICallFailureReason : uint32_t
 
 };
 
-class IClientUtilsMap
+SDK_Class IClientUtilsMap
 {
 public:
 

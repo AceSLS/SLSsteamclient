@@ -28,14 +28,14 @@ enum class ERemoteStorageSyncState : uint32_t
 	NotInitialized
 };
 
-struct RemoteStorageSynced_t
+SDK_Struct RemoteStorageSynced_t
 {
 	const AppId_t appId;			//0x0
 	const EResult result;			//0x4
 	const uint32_t __field0x8;	//0x8
 };	//0xC
 
-class IClientRemoteStorage
+SDK_Class IClientRemoteStorage
 {
 public:
 

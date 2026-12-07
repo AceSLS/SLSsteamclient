@@ -1,6 +1,30 @@
 #include "IClientAppManagerMap.hpp"
 
 
+const std::unordered_map<EAppState, const char*> EAppStateStrings
+{
+	std::make_pair(EAppState::Uninstalled, "Uninstalled"),
+	std::make_pair(EAppState::UpdateRequired, "Update Required"),
+	std::make_pair(EAppState::FullyInstalled, "Fully Installed"),
+	std::make_pair(EAppState::UpdateQueued, "Update Queued"),
+	std::make_pair(EAppState::UpdateOptional, "Update Optional"),
+	std::make_pair(EAppState::FilesMissing, "Files Missing"),
+	std::make_pair(EAppState::SharedOnly, "Shared Only"),
+	std::make_pair(EAppState::FilesCorrupt, "Files Corrupt"),
+	std::make_pair(EAppState::UpdateRunning, "Update Running"),
+	std::make_pair(EAppState::UpdatePaused, "Update Paused"),
+	std::make_pair(EAppState::UpdateStarted, "Update Started"),
+	std::make_pair(EAppState::Uninstalling, "Uninstalling"),
+	std::make_pair(EAppState::BackupRunning, "Backup Running"),
+	std::make_pair(EAppState::AppRunning, "App Running"),
+	std::make_pair(EAppState::ComponentInUse, "Component In Use"),
+	std::make_pair(EAppState::MovingFolder, "Moving Folder"),
+	std::make_pair(EAppState::Terminating, "Terminating"),
+	std::make_pair(EAppState::PrefetchingInfo, "Prefetching Info"),
+	std::make_pair(EAppState::PeerServer, "Peer Server"),
+	std::make_pair(EAppState::UpdatedDisabledByApp, "Updated Disabled by app"),
+};
+
 const std::unordered_map<EAppUpdateError, const char*> EAppUpdateErrorStrings
 {
 	std::make_pair(EAppUpdateError::NoError, "No Error"),

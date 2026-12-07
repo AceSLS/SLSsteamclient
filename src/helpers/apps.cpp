@@ -229,7 +229,10 @@ std::vector<App_t> Apps::getApps(const bool installedOnly)
 	for (const auto& appId : appIds)
 	{
 		const auto title = getName(appId);
-		apps.emplace_back(title, appId);
+		const auto downloadIndex = Steam::appMan->getAppDownloadQueueIndex(appId);
+		const auto state = Steam::appMan->getAppInstallState(appId);
+
+		apps.emplace_back(title, appId, downloadIndex, state);
 	}
 
 	std::sort(apps.begin(), apps.end(), [](const App_t& lhs, const App_t& rhs)

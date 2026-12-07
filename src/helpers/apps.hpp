@@ -54,6 +54,8 @@ struct App_t
 {
 	std::string name;
 	GameId_t gameId;
+	int32_t downloadQueueIndex;
+	EAppState stateFlags;
 };
 
 struct LaunchOption_t

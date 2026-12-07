@@ -42,18 +42,18 @@ enum class ELogonState : uint32_t
 	LoggingOff
 };
 
-struct AppOwnershipTicketReceived_t
+SDK_Struct AppOwnershipTicketReceived_t
 {
 	const EResult result;
 	const AppId_t appId;
 };
 
-struct GameProcessListChanged_t
+SDK_Struct GameProcessListChanged_t
 {
 	const GameId_t gameId;
 };
 
-class IClientUserMap
+SDK_Class IClientUserMap
 {
 public:
 

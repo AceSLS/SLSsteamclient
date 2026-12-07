@@ -6,6 +6,7 @@
 
 #include "utils.hpp"
 
+#include <algorithm>
 #include <cstring>
 #include <iomanip>
 #include <sstream>
@@ -35,7 +36,7 @@ const char* ECommandArgument_ToString(const ECommandArgument type)
 		return ECommandArgumentStrings.at(type);
 	}
 
-	return "Unknown";
+	return "unknown";
 }
 
 Argument_t::Argument_t(const ECommandArgument type, const bool optional) : type(type), optional(optional) { }
@@ -45,12 +46,9 @@ bool Argument_t::parseApp(const std::string& arg, App_t& out, std::string& err) 
 	const auto installedOnly = type == ECommandArgument::InstalledApp;
 	const auto apps = Apps::getApps(installedOnly);
 
-	AppId_t appId;
-	const bool isAppId = parseNumber(arg, appId, err);
-
 	for (const auto& app : apps)
 	{
-		if ((isAppId && app.gameId == appId) || app.name == arg)
+		if (app.name == arg || arg == std::to_string(app.gameId))
 		{
 			out = app;
 			return true;
@@ -67,11 +65,12 @@ bool Argument_t::parseLibrary(const std::string& arg, Library_t& out, std::strin
 
 	for (const auto& library : libraries)
 	{
-		if (library.path.compare(0, arg.size(), arg) == 0)
+		if (library.path == arg || arg == std::to_string(library.index))
 		{
 			out = library;
 			return true;
 		}
+
 	}
 
 	err = Utils::format("Library %s not found!\n", arg.c_str());
@@ -134,6 +133,8 @@ std::vector<std::string> CCommand::autocomplete(const std::string& input, const 
 	{
 		return { };
 	}
+
+	//TODO: Use fuzzy matching for suggestions
 
 	const auto& arg = args.at(index);
 
@@ -270,6 +271,65 @@ static std::string apps_name(const CCommand& cmd, const std::vector<std::string>
 	}
 
 	return Utils::format("%s\n", app.name.c_str());
+}
+
+static std::string am_downloads(const CCommand& cmd, const std::vector<std::string>& args)
+{
+	DownloadStats_t stats { };
+
+	if (!Steam::appMan->getDownloadStats(&stats))
+	{
+		return "Failed to get download stats!\n";
+	}
+
+	constexpr const char* format =
+R"(
+Connections %u
+Speed: %s/s
+Total: %s
+Field10: %u 
+Field14: %lu
+Field1C: %s
+)";
+
+	auto out = std::ostringstream();
+
+	out << Utils::format
+	(
+		format,
+		stats.connections,
+		Utils::bytesToString(stats.bytesPerSecond).c_str(),
+		Utils::bytesToString(stats.totalBytesDownloaded).c_str(),
+		stats.dword10,
+		stats.qword14,
+		stats.char1C
+	);
+
+	auto apps = Apps::getApps();
+
+	apps.erase(std::remove_if(apps.begin(), apps.end(), [](const App_t& app)
+	{
+		return app.downloadQueueIndex == -1;
+	}), apps.end());
+
+	std::sort(apps.begin(), apps.end(), [](const App_t& lhs, const App_t& rhs)
+	{
+		return lhs.downloadQueueIndex < rhs.downloadQueueIndex;
+	});
+
+	if (apps.size() > 0)
+	{
+		out << " \nQueue:";
+	}
+
+	for (const auto& app : apps)
+	{
+		out << "\n" << app.name;
+	}
+
+	out << "\n";
+
+	return out.str();
 }
 
 static std::string am_install(const CCommand& cmd, const std::vector<std::string>& args)
@@ -501,6 +561,14 @@ void Commands::init()
 			Argument_t(ECommandArgument::Library, true)
 		},
 		am_install
+	);
+
+	addCommand
+	(
+		"amd",
+		"Display downloads stats",
+		{ },
+		am_downloads
 	);
 
 	addCommand

@@ -21,13 +21,13 @@ enum class EPersonaState : uint32_t
 extern const std::unordered_map<EPersonaState, const char*> EPersonaStateStrings;
 const char* EPersonaState_ToString(const EPersonaState state);
 
-struct PersonaStateChange_t
+SDK_Struct PersonaStateChange_t
 {
 	CSteamId steamId;
 	uint32_t flags;
 };
 
-class IClientFriendsMap
+SDK_Class IClientFriendsMap
 {
 public:
 
