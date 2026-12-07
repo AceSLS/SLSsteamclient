@@ -13,19 +13,108 @@
 #include <vector>
 
 
-CCommand::CCommand(const std::string& cmd, const std::string& args, const std::string& description) : command(cmd), args(args), description(description)
+const char* EArgument_ToString(const EArgument type)
+{
+	switch (type)
+	{
+		case EArgument::Number:
+			return "number";
+
+		case EArgument::String:
+			return "string";
+
+		case EArgument::InstalledApp:
+			return "app";
+
+		case EArgument::App:
+			return "app";
+
+		case EArgument::CloudDirection:
+			return "up/down";
+	}
+
+	return "Unknown";
+}
+
+Argument_t::Argument_t(const EArgument type, const bool optional) : type(type), optional(optional) { }
+
+std::string Argument_t::toString() const
+{
+	if (optional)
+	{
+		return Utils::format("[%s]", EArgument_ToString(type));
+	}
+
+	return Utils::format("%s", EArgument_ToString(type));
+}
+
+CCommand::CCommand(const std::string& cmd, const std::vector<Argument_t>& args, const std::string& description) : command(cmd), args(args), description(description)
 {
 	Commands::commands.emplace_back(this);
 }
 
-std::string CCommand::getHelp()
+std::vector<std::string> CCommand::autocomplete(const std::string& input, const size_t index)
 {
-	if (args.size() < 1)
+	auto suggestions = std::vector<std::string>();
+
+	if (args.size() <= index)
 	{
-		return Utils::format("%s: %s\n", command.c_str(), description.c_str());
+		return { };
 	}
 
-	return Utils::format("%s %s: %s\n", command.c_str(), args.c_str(), description.c_str());
+	const auto& arg = args.at(index);
+
+	if (arg.type == EArgument::App || arg.type == EArgument::InstalledApp)
+	{
+		const bool installedOnly = arg.type == EArgument::InstalledApp;
+		const auto apps = Apps::getApps(installedOnly);
+
+		for (const auto& app : apps)
+		{
+			//TODO: Add support for appId completion
+			if (app.name.compare(0, input.size(), input) == 0)
+			{
+				suggestions.emplace_back(app.name);
+			}
+		}
+	}
+	else if (arg.type == EArgument::CloudDirection)
+	{
+		const auto dirs = std::vector<std::string> { "up", "down" };
+		for (const auto& dir : dirs)
+		{
+			if (dir.compare(0, input.size(), input) == 0)
+			{
+				suggestions.emplace_back(dir);
+			}
+		}
+	}
+
+	return suggestions;
+}
+
+std::string CCommand::getHelp()
+{
+	auto argsSS = std::ostringstream();
+
+	for (const auto& arg : args)
+	{
+		if (argsSS.str().size() > 0)
+		{
+			argsSS << " ";
+		}
+
+		argsSS << arg.toString();
+	}
+
+	auto argsStr = argsSS.str();
+	if (argsStr.size() > 0)
+	{
+		return Utils::format("%s %s: %s\n", command.c_str(), argsStr.c_str(), description.c_str());
+	}
+
+	return Utils::format("%s: %s\n", command.c_str(), description.c_str());
+
 }
 
 std::string CCommand_Help::run(const std::vector<std::string>& args)
@@ -86,26 +175,6 @@ std::string CCommand_AppManager_Installed_List::run(const std::vector<std::strin
 	return out.str();
 }
 
-std::vector<std::string> CCommand_AppManager_Launch::autocomplete(const std::string& input, const size_t index)
-{
-	auto suggestions = std::vector<std::string>();
-
-	if (index == 0)
-	{
-		const auto apps = Apps::getApps(true);
-
-		for (const auto& app : apps)
-		{
-			if (app.name.compare(0, input.size(), input) == 0)
-			{
-				suggestions.emplace_back(app.name);
-			}
-		}
-	}
-
-	return suggestions;
-}
-
 std::string CCommand_AppManager_Launch::run(const std::vector<std::string>& args)
 {
 	if (args.size() < 1)
@@ -129,13 +198,6 @@ std::string CCommand_AppManager_Launch::run(const std::vector<std::string>& args
 
 	Apps::launchApp(app.gameId);
 	return Utils::format("Queued applaunch for %s %i\n", app.name.c_str(), launchOption);
-}
-
-std::vector<std::string> CCommand_AppManager_LaunchArguments::autocomplete(const std::string& input, const size_t index)
-{
-	auto suggestions = std::vector<std::string>();
-
-	return suggestions;
 }
 
 std::string CCommand_AppManager_LaunchArguments::run(const std::vector<std::string>& args)
@@ -185,42 +247,6 @@ std::string CCommand_AppManager_LaunchArguments::run(const std::vector<std::stri
 	}
 
 	return out.str();
-}
-
-std::vector<std::string> CCommand_Cloud_Sync::autocomplete(const std::string& input, const size_t index)
-{
-	auto suggestions = std::vector<std::string>();
-
-	if (index == 0)
-	{
-		const auto directions = std::vector<std::string>
-		{
-			"up",
-			"down"
-		};
-
-		for (const auto& dir : directions)
-		{
-			if (dir.compare(0, input.size(), input) == 0)
-			{
-				suggestions.emplace_back(dir);
-			}
-		}
-	}
-	else if (index == 1)
-	{
-		const auto apps = Apps::getApps(true);
-
-		for (const auto& app : apps)
-		{
-			if (app.name.compare(0, input.size(), input) == 0)
-			{
-				suggestions.emplace_back(app.name);
-			}
-		}
-	}
-
-	return suggestions;
 }
 
 std::string CCommand_Cloud_Sync::run(const std::vector<std::string>& args)
