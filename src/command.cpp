@@ -186,14 +186,13 @@ std::string CCommand_Cloud_Sync::run(const std::vector<std::string>& args)
 		return Utils::format("Unknown cloud sync direction %s!\n", args[0].c_str());
 	}
 
-	AppId_t appId;
-
-	if (!Utils::tryConvertToNumber<AppId_t>(args[1], appId))
+	App_t app;
+	if (!Apps::getApp(app, args[1], true))
 	{
-		return Utils::format("Failed to parse appId %s!\n", args[1].c_str());
+		return Utils::format("App %s not found!\n", args[1].c_str());
 	}
 
-	Apps::syncCloud(appId, direction);
+	Apps::syncCloud(app.gameId, direction);
 
 	return "";
 }
