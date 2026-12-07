@@ -4,7 +4,6 @@
 
 #include "helpers/apps.hpp"
 
-#include "input.hpp"
 #include "utils.hpp"
 
 #include <iomanip>
@@ -13,10 +12,31 @@
 #include <vector>
 
 
-CCommand::CCommand(const std::string& cmd) : command(cmd)
+CCommand::CCommand(const std::string& cmd, const std::string& args, const std::string& description) : command(cmd), args(args), description(description)
 {
 	Commands::commands.emplace_back(this);
-	Input::print("Registered new command %s\n", cmd.c_str());
+}
+
+std::string CCommand::getHelp()
+{
+	if (args.size() < 1)
+	{
+		return Utils::format("%s: %s\n", command.c_str(), description.c_str());
+	}
+
+	return Utils::format("%s %s: %s\n", command.c_str(), args.c_str(), description.c_str());
+}
+
+std::string CCommand_Help::run(const std::vector<std::string>& args)
+{
+	std::ostringstream ss;
+
+	for (const auto& cmd : Commands::commands)
+	{
+		ss << cmd->getHelp();
+	}
+
+	return ss.str();
 }
 
 std::string CCommand_Apps_List::run(const std::vector<std::string>& args)
@@ -186,6 +206,8 @@ std::string CCommand_Cloud_Sync::run(const std::vector<std::string>& args)
 
 namespace Commands
 {
+	CCommand_Help help;
+
 	CCommand_Apps_List apps_List;
 	CCommand_Apps_Name apps_Name;
 
