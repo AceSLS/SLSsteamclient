@@ -28,7 +28,7 @@ public:
 	virtual void __unk14() = 0;
 	virtual void __unk15() = 0;
 	virtual void __unk16() = 0;
-	virtual void __unk17() = 0;
+	virtual bool getOfflineMode() = 0;
 	virtual AppId_t setAppIdForCurrentPipe(const AppId_t appId, const bool a2) = 0;
 	virtual void __unk19() = 0;
 	virtual void __unk20() = 0;

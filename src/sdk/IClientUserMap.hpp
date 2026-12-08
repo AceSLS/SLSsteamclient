@@ -21,26 +21,18 @@ enum class ELauncherType : uint32_t
 	UnkownType
 };
 
-enum class ELogonResult : uint32_t
+enum class ELogonState
 {
-	Success = 1,
-	UserInOfflineMode = 3,
-	InvalidCredentials = 5,
-	AlreadyLoggedIn = 11
+	LoggedOff = 0,
+	Connecting = 1,
+	Connected = 2,
+	LoggingOn = 3,
+	LoggedOn = 4,
+	LoggingOff = 5,
 };
 
-extern const std::unordered_map<ELogonResult, const char*> ELogonResultStrings;
-const char* ELogonResult_ToString(const ELogonResult logonResult);
-
-enum class ELogonState : uint32_t
-{
-	LoggedOff,
-	Connecting,
-	Connected,
-	LoggingOn,
-	LoggedOn,
-	LoggingOff
-};
+extern const std::unordered_map<ELogonState, const char*> ELogonStateStrings;
+const char* ELogonState_ToString(const ELogonState state);
 
 SDK_Struct AppOwnershipTicketReceived_t
 {
@@ -58,7 +50,7 @@ SDK_Class IClientUserMap
 public:
 
 	virtual HSteamUser getUserHandle() = 0;
-	virtual ELogonResult logOn(const CSteamId steamId) = 0;
+	virtual EResult logOn(const CSteamId steamId) = 0;
 	virtual void __unk2() = 0;
 	virtual void logOff() = 0;
 	virtual bool loggedOn() = 0;
@@ -151,7 +143,7 @@ public:
 	virtual void __unk91() = 0;
 	virtual void __unk92() = 0;
 	virtual void __unk93() = 0;
-	virtual void __unk94() = 0;
+	virtual void getSteamGuardDetails() = 0;
 	virtual void __unk95() = 0;
 	virtual void __unk96() = 0;
 	virtual void __unk97() = 0;
@@ -317,4 +309,3 @@ public:
 	virtual void __unk257() = 0;
 	virtual void __unk258() = 0;
 };
-

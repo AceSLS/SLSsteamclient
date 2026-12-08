@@ -132,11 +132,14 @@ bool Steam::login(const char* username, const char* password)
 	}
 
 	const auto loginRes = user->logOn(user->getSteamId());
-	if (loginRes != ELogonResult::Success)
+	if (loginRes != EResult::OK)
 	{
-		Input::print("Login failed %s (%u)!\n", ELogonResult_ToString(loginRes), loginRes);
+		Input::print("Login failed %s!\n", EResult_ToString(loginRes));
 		return false;
 	}
+
+	//TODO: Handle callback
+	user->getSteamGuardDetails();
 
 	return true;
 }
@@ -180,16 +183,6 @@ void Steam::processCallbacks()
 				break;
 			}
 			
-			case ECallback::AccountInformationUpdated:
-			{
-				Input::print
-				(
-					"Account info received! Logged in as %s -> %s\n",
-					friends->getPersonaName(),
-					EPersonaState_ToString(friends->getFriendPersonaState(user->getSteamId()))
-				);
-				break;
-			}
 
 			default:
 				break;
