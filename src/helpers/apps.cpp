@@ -72,7 +72,7 @@ bool CTaskSyncCloud::onCallback(const CCallback& cb)
 		__failed = true;
 	}
 
-	Input::print("Cloud sync for %u %s\n", appId, __failed ? "failed!" : "succeeded");
+	Input::print("Cloud sync for %u %s\n", appId, EResult_ToString(syncCb->result));
 
 	CTask::run();
 	return true;
@@ -196,6 +196,8 @@ bool CTaskUpdateTicket::onCallback(const CCallback& cb)
 	{
 		__failed = true;
 	}
+
+	Input::print("Update AppOwnershipTicket for %u %s\n", ticketCb->appId, EResult_ToString(ticketCb->result));
 
 	return true;
 }
