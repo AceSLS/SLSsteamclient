@@ -88,10 +88,11 @@ int main(int nArgs, const char** ppChArgs)
 
 		for (const auto& input : inputs)
 		{
-			const auto split = Utils::strsplit(input, "~");
+			auto split = Utils::strsplit(input, "~");
 
 			std::vector<std::string> args;
 			auto cmd = Commands::getCmd(split.at(0), args);
+			split.erase(split.begin());
 
 			if (!cmd)
 			{
@@ -99,27 +100,32 @@ int main(int nArgs, const char** ppChArgs)
 				continue;
 			}
 
-			auto filter = std::string();
-			if (split.size() > 1)
+			std::transform(split.begin(), split.end(), split.begin(), [](const auto& filter)
 			{
-				filter = Utils::tolower(split.at(1));
-			}
+				return Utils::tolower(filter);
+			});
 
-			const auto lines = Utils::strsplit(cmd->run(args), "\n");
+			auto lines = Utils::strsplit(cmd->run(args), "\n");
+			lines.erase(std::remove_if(lines.begin(), lines.end(), [&split](const auto& line)
+			 {
+				const auto lowerline = Utils::tolower(line);
+
+				for (const auto& filter : split)
+				{
+					if (!strstr(lowerline.c_str(), filter.c_str()))
+					{
+						return true;
+					}
+				}
+
+				return false;
+			 }), lines.end());
+
 			for (const auto& line : lines)
 			{
 				if (line.size() < 1)
 				{
 					continue;
-				}
-
-				if (filter.size() > 0)
-				{
-					const auto lowerLine = Utils::tolower(line);
-					if (!strstr(lowerLine.c_str(), filter.c_str()))
-					{
-						continue;
-					}
 				}
 
 				Input::print("%s\n", line.c_str());
