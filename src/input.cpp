@@ -16,7 +16,7 @@ static char* completeCommand(const char* text, int state)
 	static int index;
 
 	auto args = std::vector<std::string>();
-	const auto cmd = Commands::getCmd(rl_line_buffer, args);
+	const auto cmd = Commands::getCmd(rl_line_buffer, args, true);
 
 	if (!state)
 	{

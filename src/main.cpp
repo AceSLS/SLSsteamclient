@@ -91,7 +91,7 @@ int main(int nArgs, const char** ppChArgs)
 			auto split = Utils::strsplit(input, "~");
 
 			std::vector<std::string> args;
-			auto cmd = Commands::getCmd(split.at(0), args);
+			const auto cmd = Commands::getCmd(split.at(0), args);
 			split.erase(split.begin());
 
 			if (!cmd)

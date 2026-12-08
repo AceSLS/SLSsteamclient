@@ -87,5 +87,5 @@ namespace Commands
 	void init();
 
 	void addCommand(const std::string& cmd, const std::string& desc, const std::vector<Argument_t>& args, const CCommand::RunFn_t run);
-	const CCommand* getCmd(const std::string& input, std::vector<std::string>& argsOut);
+	const CCommand* getCmd(const std::string& input, std::vector<std::string>& argsOut, const bool includePadding = false);
 }

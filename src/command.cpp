@@ -825,7 +825,7 @@ void Commands::addCommand(const std::string& cmd, const std::string& desc, const
 	commands.emplace_back(cmd, desc, args, run);
 }
 
-const CCommand* Commands::getCmd(const std::string& input, std::vector<std::string>& argsOut)
+const CCommand* Commands::getCmd(const std::string& input, std::vector<std::string>& argsOut, const bool includePadding)
 {
 	if (input.size() < 1)
 	{
@@ -843,7 +843,7 @@ const CCommand* Commands::getCmd(const std::string& input, std::vector<std::stri
 	}
 
 	//Hack for autocompletion to work properly when new arg begins yet has no characters
-	if (input.ends_with(" "))
+	if (includePadding && input.ends_with(" "))
 	{
 		split.emplace_back("");
 	}
