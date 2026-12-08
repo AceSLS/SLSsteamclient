@@ -169,11 +169,11 @@ void Steam::processCallbacks()
 			{
 				const auto aeCb = reinterpret_cast<const AppEventStateChange_t*>(cb.callback);
 
-				if (!static_cast<uint64_t>(aeCb->oldState & EAppState::FullyInstalled) && static_cast<uint64_t>(aeCb->newState & EAppState::FullyInstalled))
+				if (!static_cast<bool>(aeCb->oldState & EAppState::FullyInstalled) && static_cast<bool>(aeCb->newState & EAppState::FullyInstalled))
 				{
 					Input::print("App %s installed!\n", Apps::getName(aeCb->appId).c_str());
 				}
-				else if (static_cast<uint64_t>(aeCb->oldState & EAppState::FullyInstalled) && !static_cast<uint64_t>(aeCb->newState & EAppState::FullyInstalled))
+				else if (static_cast<bool>(aeCb->oldState & EAppState::FullyInstalled) && !static_cast<bool>(aeCb->newState & EAppState::FullyInstalled))
 				{
 					Input::print("App %s uninstalled!\n", Apps::getName(aeCb->appId).c_str());
 				}

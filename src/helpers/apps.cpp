@@ -83,9 +83,9 @@ CTaskLaunchApp::CTaskLaunchApp(const AppId_t appId, const int32_t launchOption) 
 bool CTaskLaunchApp::run()
 {
 	const auto gameId = CGameId(appId);
-	uint32_t option = launchOption;
+	uint32_t option = 0;
 
-	if (option == -1)
+	if (launchOption == -1)
 	{
 		uint32_t options[Apps::MAX_LAUNCH_OPTIONS];
 		const steamsize_t num = Steam::apps->getAvailableLaunchOptions(appId, options, Apps::MAX_LAUNCH_OPTIONS);
@@ -97,6 +97,10 @@ bool CTaskLaunchApp::run()
 		}
 
 		option = options[0];
+	}
+	else
+	{
+		option = launchOption;
 	}
 
 	if (!Steam::appMan->launchApp(&gameId, option, 100, ""))
