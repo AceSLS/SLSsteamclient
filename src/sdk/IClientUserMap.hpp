@@ -126,7 +126,7 @@ public:
 	virtual void __unk74() = 0;
 	virtual void __unk75() = 0;
 	virtual void __unk76() = 0;
-	virtual void __unk77() = 0;
+	virtual bool getAccountName(char* name, const steamsize_t nameSize) = 0;
 	virtual void __unk78() = 0;
 	virtual void __unk79() = 0;
 	virtual void __unk80() = 0;

@@ -679,6 +679,14 @@ static std::string friends_persona(const CCommand& cmd, const std::vector<std::s
 	return Utils::format("Set persona state to %s\n", args[0].c_str());
 }
 
+static std::string status(const CCommand& cmd, const std::vector<std::string>& args)
+{
+	char name[128];
+	Steam::user->getAccountName(name, sizeof(name));
+
+	return Utils::format("%s is %s", name, ELogonState_ToString(Steam::user->getLogonState()));
+}
+
 std::vector<CCommand> Commands::commands = std::vector<CCommand>();
 
 void Commands::init()
@@ -817,6 +825,14 @@ void Commands::init()
 			Argument_t(ECommandArgument::PersonaState, true)
 		},
 		friends_persona
+	);
+
+	addCommand
+	(
+		"status",
+		"Display status",
+		{ },
+		status
 	);
 }
 
