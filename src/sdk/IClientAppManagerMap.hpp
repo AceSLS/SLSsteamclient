@@ -200,7 +200,7 @@ public:
 	virtual void __unk17() = 0;
 	virtual void __unk18() = 0;
 	virtual void __unk19() = 0;
-	virtual bool getAppUpdateInfo(const AppId_t appId) = 0;
+	virtual bool getAppUpdateInfo(const AppId_t appId, AppUpdateInfo_t* info) = 0;
 	virtual void __unk21() = 0;
 	virtual void __unk22() = 0;
 	virtual void __unk23() = 0;
