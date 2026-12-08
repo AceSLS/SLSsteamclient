@@ -97,12 +97,42 @@ enum class EAppUpdateError : uint32_t
 extern const std::unordered_map<EAppUpdateError, const char*> EAppUpdateErrorStrings;
 const char* EAppUpdateError_ToString(const EAppUpdateError error);
 
+enum class EAppUpdateProgressType
+{
+	VerifyingInstalled = 0,
+	Preallocating = 1,
+	Downloading = 2,
+	Staging = 3,
+	VerifyingStaged = 4,
+	Copying = 5,
+	Committing = 6,
+};
+
+extern const std::unordered_map<EAppUpdateProgressType, const char*> EAppUpdateProgressTypeStrings;
+const char* EAppUpdateProgressType_ToString(const EAppUpdateProgressType type);
+
+enum class EAppUpdateState
+{
+	RunningUpdate = 1 << 0,
+	Reconfiguring = 1 << 1,
+	VerifyingInstalled = 1 << 2,
+	Preallocating = 1 << 4,
+	Downloading = 1 << 5,
+	Staging = 1 << 6,
+	VerifyingStaged = 1 << 7,
+	Committing = 1 << 8,
+	RunningScript = 1 << 9,
+	Stopping = 1 << 10,
+};
+
+extern const std::unordered_map<EAppUpdateState, const char*> EAppUpdateStateStrings;
+
 SDK_Struct AppEventStateChange_t
 {
-	const AppId_t appId;
-	const EAppState oldState;
-	const EAppState newState;
-	const EAppUpdateError error;
+	AppId_t appId;
+	EAppState oldState;
+	EAppState newState;
+	EAppUpdateError error;
 };
 
 SDK_Struct DownloadStats_t
@@ -114,6 +144,35 @@ SDK_Struct DownloadStats_t
     uint64_t qword14;
     char char1C[512]; //Gets filled in with a string from one of m_pRemoteClientManager's virtual function calls
 };
+
+SDK_Struct AppUpdateInfo_t
+{
+	SDK_Struct Progress_t
+	{
+		uint64_t bytesDownloaded;
+		uint64_t bytesTotal;
+		uint64_t field0x10;
+	}; //0x18
+
+	uint8_t __pad0x0[4];			//0x0
+	EAppUpdateState stateFlags;		//0x4
+	uint8_t __pad0x8[24];			//0x8
+	uint32_t currentBuildId;		//0x20
+	uint32_t targetBuildID;			//0x24
+	uint8_t __pad0x28[8];			//0x28
+	uint32_t networkUse;			//0x30
+	uint32_t cpuUse;				//0x34
+	uint32_t diskUse;				//0x38
+	EAppUpdateError updateError;	//0x3C
+	uint8_t __pad0x40[16];			//0x40
+	Progress_t verify;				//0x50
+	Progress_t prealloc;			//0x68
+	Progress_t download;			//0x80
+	Progress_t stage;				//0x98
+	Progress_t verifyingstage;		//0xB0
+	Progress_t copy;				//0xC8
+	Progress_t commit;				//0xE0
+};	//0xF8
 
 SDK_Class IClientAppManagerMap
 {
@@ -141,7 +200,7 @@ public:
 	virtual void __unk17() = 0;
 	virtual void __unk18() = 0;
 	virtual void __unk19() = 0;
-	virtual void __unk20() = 0;
+	virtual bool getAppUpdateInfo(const AppId_t appId) = 0;
 	virtual void __unk21() = 0;
 	virtual void __unk22() = 0;
 	virtual void __unk23() = 0;
@@ -163,7 +222,7 @@ public:
 	virtual void __unk39() = 0;
 	virtual void __unk40() = 0;
 	virtual bool getDownloadStats(DownloadStats_t* stats) = 0; //Expects zeroed memory!
-	virtual void __unk42() = 0;
+	virtual AppId_t getDownloadingAppId() = 0;
 	virtual void __unk43() = 0;
 	virtual void __unk44() = 0;
 	virtual void __unk45() = 0;

@@ -96,3 +96,38 @@ const char* EAppUpdateError_ToString(const EAppUpdateError error)
 
 	return "Unknown";
 }
+
+const std::unordered_map<EAppUpdateProgressType, const char*> EAppUpdateProgressTypeStrings
+{
+	std::make_pair(EAppUpdateProgressType::VerifyingInstalled, "Verifying Installed"),
+	std::make_pair(EAppUpdateProgressType::Preallocating, "Preallocating"),
+	std::make_pair(EAppUpdateProgressType::Downloading, "Downloading"),
+	std::make_pair(EAppUpdateProgressType::Staging, "Staging"),
+	std::make_pair(EAppUpdateProgressType::VerifyingStaged, "Verifying Staged"),
+	std::make_pair(EAppUpdateProgressType::Copying, "Copying"),
+	std::make_pair(EAppUpdateProgressType::Committing, "Committing"),
+};
+
+const char* EAppUpdateProgressType_ToString(const EAppUpdateProgressType type)
+{
+	if (EAppUpdateProgressTypeStrings.contains(type))
+	{
+		return EAppUpdateProgressTypeStrings.at(type);
+	}
+
+	return "Unknown";
+}
+
+const std::unordered_map<EAppUpdateState, const char*> EAppUpdateStateStrings
+{
+	std::make_pair(EAppUpdateState::RunningUpdate, "Running Update"),
+	std::make_pair(EAppUpdateState::Reconfiguring, "Reconfiguring"),
+	std::make_pair(EAppUpdateState::VerifyingInstalled, "Verifying Installed"),
+	std::make_pair(EAppUpdateState::Preallocating, "Preallocating"),
+	std::make_pair(EAppUpdateState::Downloading, "Downloading"),
+	std::make_pair(EAppUpdateState::Staging, "Staging"),
+	std::make_pair(EAppUpdateState::VerifyingStaged, "Verifying Staged"),
+	std::make_pair(EAppUpdateState::Committing, "Committing"),
+	std::make_pair(EAppUpdateState::RunningScript, "Running Script"),
+	std::make_pair(EAppUpdateState::Stopping, "Stopping"),
+};
