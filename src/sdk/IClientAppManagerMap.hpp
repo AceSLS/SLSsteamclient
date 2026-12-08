@@ -97,6 +97,14 @@ enum class EAppUpdateError : uint32_t
 extern const std::unordered_map<EAppUpdateError, const char*> EAppUpdateErrorStrings;
 const char* EAppUpdateError_ToString(const EAppUpdateError error);
 
+SDK_Struct AppEventStateChange_t
+{
+	const AppId_t appId;
+	const EAppState oldState;
+	const EAppState newState;
+	const EAppUpdateError error;
+};
+
 SDK_Struct DownloadStats_t
 {
 	uint32_t connections;

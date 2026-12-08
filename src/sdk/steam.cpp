@@ -1,5 +1,7 @@
 #include "steam.hpp"
 
+#include "../helpers/apps.hpp"
+
 #include "../input.hpp"
 #include "../task.hpp"
 
@@ -162,6 +164,21 @@ void Steam::processCallbacks()
 			//case ECallback::LicensesUpdated:
 			//	Input::printf("Licenses updated!\n");
 			//	break;
+			
+			case ECallback::AppEventStateChange:
+			{
+				const auto aeCb = reinterpret_cast<AppEventStateChange_t*>(cb.callback);
+
+				if (!static_cast<uint64_t>(aeCb->oldState & EAppState::FullyInstalled) && static_cast<uint64_t>(aeCb->newState & EAppState::FullyInstalled))
+				{
+					Input::print("App %s installed!\n", Apps::getName(aeCb->appId).c_str());
+				}
+				else if (static_cast<uint64_t>(aeCb->oldState & EAppState::FullyInstalled) && !static_cast<uint64_t>(aeCb->newState & EAppState::FullyInstalled))
+				{
+					Input::print("App %s uninstalled!\n", Apps::getName(aeCb->appId).c_str());
+				}
+				break;
+			}
 			
 			case ECallback::AccountInformationUpdated:
 			{
