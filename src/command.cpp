@@ -3,6 +3,7 @@
 #include "sdk/sdk.hpp"
 
 #include "helpers/apps.hpp"
+#include "helpers/friends.hpp"
 
 #include "utils.hpp"
 
@@ -17,6 +18,7 @@
 
 const std::unordered_map<ECommandArgument, const char*> ECommandArgumentStrings
 {
+	std::make_pair(ECommandArgument::Boolean, "boolean"),
 	std::make_pair(ECommandArgument::Number, "number"),
 	std::make_pair(ECommandArgument::String, "string"),
 
@@ -112,6 +114,25 @@ bool Argument_t::parsePersonaState(const std::string& arg, EPersonaState& out, s
 	return false;
 }
 
+bool Argument_t::parseBoolean(const std::string& arg, bool& out, std::string& err) const
+{
+	if (arg == "true" || arg == "yes")
+	{
+		out = true;
+	}
+	else if (arg == "false" || arg == "no")
+	{
+		out = false;
+	}
+	else
+	{
+		err = Utils::format("%s is not a boolean!\n", arg.c_str());
+		return false;
+	}
+
+	return true;
+}
+
 std::string Argument_t::toString() const
 {
 	if (optional)
@@ -138,7 +159,18 @@ std::vector<std::string> CCommand::autocomplete(const std::string& input, const 
 
 	const auto& arg = args.at(index);
 
-	if (arg.type == ECommandArgument::App || arg.type == ECommandArgument::InstalledApp)
+	if (arg.type == ECommandArgument::Boolean)
+	{
+		const auto options = std::vector<std::string> { "true", "yes", "false", "no" };
+		for (const auto& option : options)
+		{
+			if (option.compare(0, input.size(), input) == 0)
+			{
+				suggestions.emplace_back(option);
+			}
+		}
+	}
+	else if (arg.type == ECommandArgument::App || arg.type == ECommandArgument::InstalledApp)
 	{
 		const bool installedOnly = arg.type == ECommandArgument::InstalledApp;
 		const auto apps = Apps::getApps(installedOnly);
@@ -595,6 +627,31 @@ static std::string cloud_sync(const CCommand& cmd, const std::vector<std::string
 	return "";
 }
 
+static std::string friends_list(const CCommand& cmd, const std::vector<std::string>& args)
+{
+	bool includeOffline = false;
+
+	if (args.size() > 0)
+	{
+		std::string err;
+
+		if (!cmd.args[0].parseBoolean(args[0], includeOffline, err))
+		{
+			return err;
+		}
+	}
+
+	const auto friends = Friends::getFriends(includeOffline);
+	auto out = std::ostringstream();
+
+	for (const auto& frnd : friends)
+	{
+		out << frnd.name << " " << EPersonaState_ToString(frnd.personaState) << " -> " << frnd.steamId.id64 << "\n";
+	}
+
+	return out.str();
+}
+
 static std::string friends_persona(const CCommand& cmd, const std::vector<std::string>& args)
 {
 	if (args.size() < 1)
@@ -740,6 +797,16 @@ void Commands::init()
 			Argument_t(ECommandArgument::InstalledApp)
 		},
 		cloud_sync
+	);
+
+	addCommand
+	(
+		"fl",
+		"List friends",
+		{
+			Argument_t { ECommandArgument::Boolean, true }
+		},
+		friends_list
 	);
 
 	addCommand

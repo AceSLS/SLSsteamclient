@@ -267,6 +267,7 @@ std::vector<LaunchOption_t> Apps::getLaunchOptions(const AppId_t appId)
 
 	for (auto i = 0u; i < num; i++)
 	{
+		//TODO: Fill in from AppInfo, use for autocomplete in launch app
 		char name[MAX_TITLE_LENGTH];
 		char type[32];
 		char description[64];

@@ -10,6 +10,7 @@
 
 enum class ECommandArgument
 {
+	Boolean,
 	Number,
 	String,
 
@@ -45,6 +46,7 @@ struct Argument_t
 	//Friends
 	bool parsePersonaState(const std::string& arg, EPersonaState& out, std::string& err) const;
 
+	bool parseBoolean(const std::string& arg, bool& out, std::string& err) const;
 	template<typename T> constexpr bool parseNumber(const std::string& arg, T& out, std::string& err) const
 	{
 		if (!Utils::tryConvertToNumber(arg, out))

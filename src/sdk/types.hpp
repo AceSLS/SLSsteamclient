@@ -11,6 +11,7 @@ constexpr const char* CLIENT_ENGINE_INTERFACE_VERSION = "CLIENTENGINE_INTERFACE_
 constexpr uint32_t ACCOUNT_TYPE = 1; //Global
 
 constexpr uint32_t MAX_PATH_SIZE = 4096; //Spitballed
+constexpr uint32_t MAX_FRIENDS_NUM = 2048; //Spitballed
 
 typedef uint32_t steamsize_t;
 

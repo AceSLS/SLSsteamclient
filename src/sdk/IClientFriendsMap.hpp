@@ -6,6 +6,13 @@
 #include <unordered_map>
 
 
+enum class EFriendFlags : uint32_t
+{
+	Friend = 1 << 2,
+	Pending = 1 << 7,
+	Blocked = 1 << 9
+};
+
 enum class EPersonaState : uint32_t
 {
 	Offline,
@@ -39,7 +46,7 @@ public:
 	virtual void setPersonaState(const EPersonaState state) = 0;
 	virtual void __unk6() = 0;
 	virtual void __unk7() = 0;
-	virtual void __unk8() = 0;
+	virtual int32_t getFriendsArray(CSteamId* steamIds, uint8_t* a3, const steamsize_t steamIdsSize, const EFriendFlags flags) = 0; //Returns -1 when some state isn't set yet
 	virtual void __unk9() = 0;
 	virtual void __unk10() = 0;
 	virtual void __unk11() = 0;
