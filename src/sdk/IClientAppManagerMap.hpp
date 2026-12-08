@@ -182,7 +182,7 @@ public:
 	//or the CUserAppManager itself (false)
 	virtual EAppUpdateError installApp(const AppId_t appId, const uint32_t libraryIndex, const bool useAppForInstall) = 0;
 	virtual EAppUpdateError uninstallApp(const AppId_t appId) = 0;
-	virtual HAPICall launchApp(const CGameId* gameId, const uint32_t launchOption, const uint32_t arg3, const char* args) = 0;
+	virtual void* launchApp(const CGameId* gameId, const uint32_t launchOption, const uint32_t arg3, const char* args) = 0;
 	virtual void __unk3() = 0;
 	virtual EAppState getAppInstallState(const AppId_t appId) = 0;
 	virtual void __unk5() = 0;
@@ -237,7 +237,7 @@ public:
 	virtual void __unk54() = 0;
 	virtual void __unk55() = 0;
 	virtual void __unk56() = 0;
-	virtual void __unk57() = 0;
+	virtual bool setAppDownloadQueueIndex(const AppId_t appId, const int32_t index) = 0; //All code paths return false
 	virtual int32_t getAppDownloadQueueIndex(const AppId_t appId) = 0; //-1 when not queued
 	virtual void __unk59() = 0;
 	virtual uint32_t getNumAppsInDownloadQueue() = 0;

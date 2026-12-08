@@ -324,7 +324,7 @@ Field1C: %s
 
 	for (const auto& app : apps)
 	{
-		out << "\n" << app.name;
+		out << "\n" << app.downloadQueueIndex << ": " << app.name;
 
 		DownloadInfo_t info;
 		if (!Apps::getDownloadInfo(app.gameId, info))
@@ -335,6 +335,11 @@ Field1C: %s
 		//TODO: Print state flags
 		out << " " << Utils::bytesToString(info.info.download.bytesDownloaded)
 			<< "/" << Utils::bytesToString(info.info.download.bytesTotal);
+
+		if (info.info.updateError != EAppUpdateError::NoError)
+		{
+			out << " " << EAppUpdateError_ToString(info.info.updateError);
+		}
 	}
 
 	out << "\n";
@@ -342,7 +347,27 @@ Field1C: %s
 	return out.str();
 }
 
-static std::string am_downloads_pause(const CCommand& cmd, const std::vector<std::string>& args)
+static std::string am_downloads_priority(const CCommand& cmd, const std::vector<std::string>& args)
+{
+	if (args.size() < 2)
+	{
+		return cmd.getHelp();
+	}
+
+	App_t app;
+	int32_t queueIndex;
+	std::string err;
+
+	if (!cmd.args[0].parseApp(args[0], app, err) || !cmd.args[1].parseNumber(args[1], queueIndex, err))
+	{
+		return err;
+	}
+
+	Steam::appMan->setAppDownloadQueueIndex(app.gameId, queueIndex);
+	return Utils::format("Set download queue index for %s to %i\n", app.name.c_str(), queueIndex);
+}
+
+static std::string am_downloads_start_stop(const CCommand& cmd, const std::vector<std::string>& args)
 {
 	const bool newState = !Steam::appMan->isDownloadingEnabled();
 	Steam::appMan->setDownloadingEnabled(newState);
@@ -591,10 +616,21 @@ void Commands::init()
 
 	addCommand
 	(
+		"amdp",
+		"Set downloading app's queue index",
+		{
+			Argument_t { ECommandArgument::App },
+			Argument_t { ECommandArgument::Number }
+		},
+		am_downloads_priority
+	);
+
+	addCommand
+	(
 		"amds",
 		"Start/stop downloading",
 		{ },
-		am_downloads_pause
+		am_downloads_start_stop
 	);
 
 	addCommand
