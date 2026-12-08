@@ -51,7 +51,11 @@ int main(int nArgs, const char** ppChArgs)
 		return 1;
 	}
 
-	Steam::login(username, password);
+	if (!Steam::login(username, password))
+	{
+		Input::print("Login failed!\n");
+		return 1;
+	}
 
 	if (!Steam::serverMode)
 	{
