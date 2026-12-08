@@ -10,6 +10,8 @@
 constexpr const char* CLIENT_ENGINE_INTERFACE_VERSION = "CLIENTENGINE_INTERFACE_VERSION005";
 constexpr uint32_t ACCOUNT_TYPE = 1; //Global
 
+constexpr uint32_t MAX_PATH_SIZE = 4096; //Spitballed
+
 typedef uint32_t steamsize_t;
 
 typedef uint32_t HSteamPipe;

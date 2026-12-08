@@ -299,24 +299,31 @@ Total Downloaded: %s
 		Utils::bytesToString(stats.totalBytesDownloaded).c_str()
 	);
 
-	auto apps = Apps::getApps();
+	auto queue = Apps::getApps();
+	auto needsUpdate = queue;
 
-	apps.erase(std::remove_if(apps.begin(), apps.end(), [](const App_t& app)
+	queue.erase(std::remove_if(queue.begin(), queue.end(), [](const App_t& app)
 	{
 		return app.downloadQueueIndex == -1;
-	}), apps.end());
+	}), queue.end());
+	needsUpdate.erase(std::remove_if(needsUpdate.begin(), needsUpdate.end(), [](const App_t& app)
+	{
+		return !static_cast<bool>(app.stateFlags & EAppState::UpdateRequired);
+	}), needsUpdate.end());
 
-	std::sort(apps.begin(), apps.end(), [](const App_t& lhs, const App_t& rhs)
+	std::sort(queue.begin(), queue.end(), [](const App_t& lhs, const App_t& rhs)
 	{
 		return lhs.downloadQueueIndex < rhs.downloadQueueIndex;
 	});
 
-	if (apps.size() > 0)
+	if (queue.size() > 0)
 	{
 		out << " \nQueue:";
 	}
 
-	for (const auto& app : apps)
+	uint64_t totalBytes = 0;
+
+	for (const auto& app : queue)
 	{
 		out << "\n" << app.downloadQueueIndex << ": " << app.name;
 
@@ -334,10 +341,26 @@ Total Downloaded: %s
 		{
 			out << " " << EAppUpdateError_ToString(info.info.updateError);
 		}
+		
+		totalBytes += info.info.download.bytesTotal;
 	}
 
-	out << "\n";
+	if (totalBytes)
+	{
+		out << "\n \nTotal bytes to download: " << Utils::bytesToString(totalBytes);
+	}
 
+	if (needsUpdate.size() > 0)
+	{
+		out << "\n \nUpdate required:";
+	}
+
+	for (const auto& app : needsUpdate)
+	{
+		out << "\n" << app.name.c_str();
+	}
+
+	out <<  "\n";
 	return out.str();
 }
 
@@ -369,18 +392,58 @@ static std::string am_downloads_start_stop(const CCommand& cmd, const std::vecto
 	return Utils::format("Downloads %s\n", newState ? "enabled" : "disabled");
 }
 
+static std::string am_downloads_update(const CCommand& cmd, const std::vector<std::string>& args)
+{
+	auto apps = std::vector<App_t>();
+
+	if (args.size() < 1)
+	{
+		apps = Apps::getApps(true);
+		apps.erase(std::remove_if(apps.begin(), apps.end(), [](const App_t& app)
+		{
+			return !static_cast<bool>(app.stateFlags & EAppState::UpdateRequired);
+		}), apps.end());
+	}
+	else
+	{
+		App_t app;
+		std::string err;
+
+		if (!cmd.args[0].parseApp(args[0], app, err))
+		{
+			return err;
+		}
+
+		apps.emplace_back(app);
+	}
+
+	auto out = std::ostringstream();
+
+	for (const auto& app : apps)
+	{
+		const auto library = Steam::appMan->getAppLibraryFolder(app.gameId);
+		Steam::appMan->installApp(app.gameId, library, false);
+		out << "Updating " << app.name;
+	}
+
+	return out.str();
+}
+
 static std::string am_install(const CCommand& cmd, const std::vector<std::string>& args)
 {
 	if (args.size() < 1)
 	{
 		const auto apps = Apps::getApps(true);
+		const auto libs = Apps::getLibraries();
 
 		std::ostringstream out;
 
 		for (const auto& app : apps)
 		{
-			const auto str = Utils::format("%s -> %lu\n", app.name.c_str(), app.gameId);
-			out << str;
+			char installDir[MAX_PATH_SIZE];
+			Steam::appMan->getAppInstallDir(app.gameId, installDir, sizeof(installDir));
+
+			out << Utils::format("%s -> %s\n", app.name.c_str(), installDir);
 		}
 
 		return out.str();
@@ -617,6 +680,16 @@ void Commands::init()
 			Argument_t { ECommandArgument::Number }
 		},
 		am_downloads_priority
+	);
+
+	addCommand
+	(
+		"amdu",
+		"Update app(s)",
+		{
+			Argument_t { ECommandArgument::InstalledApp, true }
+		},
+		am_downloads_update
 	);
 
 	addCommand

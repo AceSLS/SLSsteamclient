@@ -280,7 +280,7 @@ std::vector<Library_t> Apps::getLibraries()
 	for (auto i = 0u; i < Steam::appMan->getNumLibraryFolders(); i++)
 	{
 		char name[256];
-		char path[4096];
+		char path[MAX_PATH_SIZE];
 
 		const auto nameSize = Steam::appMan->getLibraryFolderLabel(i, name, sizeof(name));
 		const auto pathSize = Steam::appMan->getLibraryFolderPath(i, path, sizeof(path));

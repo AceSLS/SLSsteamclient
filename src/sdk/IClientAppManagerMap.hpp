@@ -185,7 +185,7 @@ public:
 	virtual void* launchApp(const CGameId* gameId, const uint32_t launchOption, const uint32_t arg3, const char* args) = 0;
 	virtual void __unk3() = 0;
 	virtual EAppState getAppInstallState(const AppId_t appId) = 0;
-	virtual void __unk5() = 0;
+	virtual steamsize_t getAppInstallDir(const AppId_t appId, char* dir, const steamsize_t dirSize) = 0;
 	virtual void __unk6() = 0;
 	virtual void __unk7() = 0;
 	virtual void __unk8() = 0;
@@ -262,7 +262,7 @@ public:
 	virtual steamsize_t getLibraryFolderLabel(const uint32_t index, char* path, const steamsize_t labelSize) = 0;
 	virtual void __unk80() = 0;
 	virtual void __unk81() = 0;
-	virtual void __unk82() = 0;
+	virtual uint32_t getAppLibraryFolder(const AppId_t appId) = 0;
 	virtual void __unk83() = 0;
 	virtual void __unk84() = 0;
 	virtual void __unk85() = 0;
