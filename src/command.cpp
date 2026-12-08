@@ -286,10 +286,7 @@ static std::string am_downloads(const CCommand& cmd, const std::vector<std::stri
 R"(
 Connections %u
 Speed: %s/s
-Total: %s
-Field10: %u 
-Field14: %lu
-Field1C: %s
+Total Downloaded: %s
 )";
 
 	auto out = std::ostringstream();
@@ -299,10 +296,7 @@ Field1C: %s
 		format,
 		stats.connections,
 		Utils::bytesToString(stats.bytesPerSecond).c_str(),
-		Utils::bytesToString(stats.totalBytesDownloaded).c_str(),
-		stats.dword10,
-		stats.qword14,
-		stats.char1C
+		Utils::bytesToString(stats.totalBytesDownloaded).c_str()
 	);
 
 	auto apps = Apps::getApps();
