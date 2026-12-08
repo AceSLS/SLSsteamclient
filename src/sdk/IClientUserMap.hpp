@@ -54,7 +54,7 @@ public:
 	virtual void __unk2() = 0;
 	virtual void logOff() = 0;
 	virtual bool loggedOn() = 0;
-	virtual void __unk5() = 0;
+	virtual ELogonState getLogonState() = 0;
 	virtual void __unk6() = 0;
 	virtual void __unk7() = 0;
 	virtual void __unk8() = 0;
@@ -95,7 +95,7 @@ public:
 	virtual void __unk43() = 0;
 	virtual bool setLanguage(const char* language) = 0;
 	virtual void __unk45() = 0;
-	virtual ELogonState getLogonState() = 0;
+	virtual void __unk46() = 0;
 	virtual void __unk47() = 0;
 	virtual void __unk48() = 0;
 	virtual bool hasCachedCredentails(const char* username) = 0;
