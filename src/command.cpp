@@ -325,6 +325,16 @@ Field1C: %s
 	for (const auto& app : apps)
 	{
 		out << "\n" << app.name;
+
+		DownloadInfo_t info;
+		if (!Apps::getDownloadInfo(app.gameId, info))
+		{
+			continue;
+		}
+
+		//TODO: Print state flags
+		out << " " << Utils::bytesToString(info.info.download.bytesDownloaded)
+			<< "/" << Utils::bytesToString(info.info.download.bytesTotal);
 	}
 
 	out << "\n";
