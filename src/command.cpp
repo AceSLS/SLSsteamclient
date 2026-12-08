@@ -342,6 +342,14 @@ Field1C: %s
 	return out.str();
 }
 
+static std::string am_downloads_pause(const CCommand& cmd, const std::vector<std::string>& args)
+{
+	const bool newState = !Steam::appMan->isDownloadingEnabled();
+	Steam::appMan->setDownloadingEnabled(newState);
+
+	return Utils::format("Downloads %s\n", newState ? "enabled" : "disabled");
+}
+
 static std::string am_install(const CCommand& cmd, const std::vector<std::string>& args)
 {
 	if (args.size() < 1)
@@ -579,6 +587,14 @@ void Commands::init()
 		"Display downloads stats",
 		{ },
 		am_downloads
+	);
+
+	addCommand
+	(
+		"amds",
+		"Start/stop downloading",
+		{ },
+		am_downloads_pause
 	);
 
 	addCommand

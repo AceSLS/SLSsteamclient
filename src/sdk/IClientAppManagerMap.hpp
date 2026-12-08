@@ -219,8 +219,8 @@ public:
 	virtual void __unk36() = 0;
 	virtual void __unk37() = 0;
 	virtual void __unk38() = 0;
-	virtual void __unk39() = 0;
-	virtual void __unk40() = 0;
+	virtual bool setDownloadingEnabled(const bool enabled) = 0;
+	virtual bool isDownloadingEnabled() = 0;
 	virtual bool getDownloadStats(DownloadStats_t* stats) = 0; //Expects zeroed memory!
 	virtual AppId_t getDownloadingAppId() = 0;
 	virtual void __unk43() = 0;
