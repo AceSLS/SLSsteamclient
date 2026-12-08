@@ -57,7 +57,7 @@ bool CTaskSyncCloud::onCallback(const CCallback& cb)
 		return false;
 	}
 
-	const auto syncCb = reinterpret_cast<RemoteStorageSynced_t*>(cb.callback);
+	const auto syncCb = reinterpret_cast<const RemoteStorageSynced_t*>(cb.callback);
 	if (syncCb->appId != appId)
 	{
 		return false;
@@ -119,12 +119,12 @@ done:
 
 bool CTaskLaunchApp::onCallback(const CCallback& cb)
 {
-	if (cb.type != ECallback::GameProcessListChanged)
+	if (cb.type != ECallback::GameProcessListChange)
 	{
 		return false;
 	}
 
-	const auto gpcCb = reinterpret_cast<GameProcessListChanged_t*>(cb.callback);
+	const auto gpcCb = reinterpret_cast<const GameProcessListChanged_t*>(cb.callback);
 	if (gpcCb->gameId != appId)
 	{
 		return false;
@@ -182,7 +182,7 @@ bool CTaskUpdateTicket::onCallback(const CCallback& cb)
 		return false;
 	}
 
-	const auto ticketCb = reinterpret_cast<AppOwnershipTicketReceived_t*>(cb.callback);
+	const auto ticketCb = reinterpret_cast<const AppOwnershipTicketReceived_t*>(cb.callback);
 	if (ticketCb->appId != appId)
 	{
 		return false;

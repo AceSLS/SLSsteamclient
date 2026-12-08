@@ -167,7 +167,7 @@ void Steam::processCallbacks()
 			
 			case ECallback::AppEventStateChange:
 			{
-				const auto aeCb = reinterpret_cast<AppEventStateChange_t*>(cb.callback);
+				const auto aeCb = reinterpret_cast<const AppEventStateChange_t*>(cb.callback);
 
 				if (!static_cast<uint64_t>(aeCb->oldState & EAppState::FullyInstalled) && static_cast<uint64_t>(aeCb->newState & EAppState::FullyInstalled))
 				{
