@@ -1,6 +1,6 @@
 CXXFLAGS := -g -O3 -std=c++20 -Wall -Wpedantic $(shell pkg-config --cflags --libs readline)
 
-srcs := $(shell fd "\.(c|h)pp" -t f src/)
+srcs := $(shell fd "\.cpp" -t f src/)
 objs := $(srcs:src/%.cpp=obj/%.o)
 
 binary := SLSsteamclient
