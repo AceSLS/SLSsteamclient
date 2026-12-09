@@ -6,7 +6,13 @@
 #include <vector>
 
 
+struct ConfigStoreSetting_t
+{
+	std::string key;
+	std::string value;
+};
+
 namespace Config
 {
-	std::vector<std::string> getSettings(const EConfigStore store, const std::string key);
+	std::vector<ConfigStoreSetting_t> getSettings(const EConfigStore store, const std::string key);
 }
