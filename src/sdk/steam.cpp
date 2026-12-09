@@ -6,6 +6,11 @@
 #include "../task.hpp"
 
 
+extern "C" __attribute__((visibility("default"))) int GetClientLauncherType()
+{
+	return static_cast<int>(ELauncherType::UnkownType); //Everything below GameServer messes with
+}
+
 namespace Steam
 {
 	CreateInterface_t CreateInterface;
@@ -93,7 +98,7 @@ bool Steam::init(const bool server)
 	user = client->getUser(hUser, hPipe);
 	utils = client->getUtils(hUser, hPipe);
 
-	user->setLauncherType(ELauncherType::ClientUI);
+	user->setLauncherType(ELauncherType::UnkownType);
 	utils->setAppIdForCurrentPipe(0, true);
 
 	//TODO: Add launch arg to change
