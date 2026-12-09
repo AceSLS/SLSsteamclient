@@ -455,7 +455,7 @@ static std::string am_downloads_update(const CCommand& cmd, const std::vector<st
 	{
 		const auto library = Steam::appMan->getAppLibraryFolder(app.gameId);
 		Steam::appMan->installApp(app.gameId, library, false);
-		out << "Updating " << app.name;
+		out << "Updating " << app.name << "\n";
 	}
 
 	return out.str();
