@@ -609,12 +609,12 @@ static std::string am_launch_args(const CCommand& cmd, const std::vector<std::st
 		auto keySS = std::ostringstream();
 		keySS << "Software\\Valve\\Steam\\Apps\\" << app.gameId << "\\LaunchOptions";
 
-		const auto storedArgs = Steam::configStore->getString(EConfigStore::UserLocal, keySS.str().c_str(), "");
+		const auto storedArgs = Steam::config->getString(EConfigStore::UserLocal, keySS.str().c_str(), "");
 
 		if (singleApp && args.size() > 1)
 		{
-			Steam::configStore->setString(EConfigStore::UserLocal, keySS.str().c_str(), args[1].c_str());
-			Steam::configStore->flushToDisk(false);
+			Steam::config->setString(EConfigStore::UserLocal, keySS.str().c_str(), args[1].c_str());
+			Steam::config->flushToDisk(false);
 
 			out << Utils::format("Set launch arguments for %s to %s\n", app.name.c_str(), args[1].c_str());
 
@@ -653,6 +653,64 @@ static std::string cloud_sync(const CCommand& cmd, const std::vector<std::string
 
 	Apps::syncCloud(app.gameId, direction);
 	return "";
+}
+
+static std::string compat_tool(const CCommand& cmd, const std::vector<std::string>& args)
+{
+	if (!Steam::compat->isCompatLayerEnabled())
+	{
+		return "Compatibility layer is disabled!\n";
+	}
+
+	auto apps = std::vector<App_t>();
+
+	if (args.size() < 1)
+	{
+		apps = Apps::getApps(true);
+		apps.emplace_back("Default", 0);
+	}
+	else
+	{
+		App_t app;
+		std::string err;
+		if (!cmd.args[0].parseApp(args[0], app, err))
+		{
+			return err;
+		}
+
+		apps.emplace_back(app);
+	}
+
+	if (args.size() < 2)
+	{
+		auto out = std::ostringstream();
+
+		for (const auto& app : apps)
+		{
+			const auto tool = Steam::compat->getCompatToolName(app.gameId);
+			if (!tool)
+			{
+				continue;
+			}
+
+			const auto name = Steam::compat->getDisplayName(tool);
+
+			out << app.name << ": " << name << " (" << name << ")\n";
+		}
+
+		return out.str();
+	}
+
+	Steam::compat->specifyCompatTool(apps[0].gameId, args[1].c_str(), "", 250);
+
+	const auto tool = Steam::compat->getCompatToolName(apps[0].gameId);
+	if (!tool)
+	{
+		return Utils::format("Cleared compat tool for %s\n", apps[0].name.c_str());
+	}
+
+	const auto name = Steam::compat->getDisplayName(tool);
+	return Utils::format("Set compat tool for %s to %s\n", apps[0].name.c_str(), name);
 }
 
 static std::string friends_list(const CCommand& cmd, const std::vector<std::string>& args)
@@ -748,7 +806,7 @@ static std::string store(const CCommand& cmd, const std::vector<std::string>& ar
 		return Utils::format("%s has %lu children! Not setting\n", args[1].c_str(), settings.size());
 	}
 
-	if (!Steam::configStore->setString(store, args[1].c_str(), args[2].c_str()))
+	if (!Steam::config->setString(store, args[1].c_str(), args[2].c_str()))
 	{
 		return Utils::format("Failed to set %s to %s!\n", args[1].c_str(), args[2].c_str());
 	}
@@ -874,6 +932,17 @@ void Commands::init()
 			Argument_t(ECommandArgument::InstalledApp)
 		},
 		cloud_sync
+	);
+
+	addCommand
+	(
+		"ct",
+		"List, get or set compatibility tools",
+		{
+			Argument_t(ECommandArgument::InstalledApp, true),
+			Argument_t(ECommandArgument::String, true)
+		},
+		compat_tool
 	);
 
 	addCommand

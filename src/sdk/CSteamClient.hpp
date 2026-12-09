@@ -2,6 +2,7 @@
 
 #include "IClientAppManagerMap.hpp"
 #include "IClientAppsMap.hpp"
+#include "IClientCompatMap.hpp"
 #include "IClientConfigStoreMap.hpp"
 #include "IClientFriendsMap.hpp"
 #include "IClientRemoteStorage.hpp"
@@ -86,7 +87,7 @@ public:
 	virtual void __unk69() = 0;
 	virtual void __unk70() = 0;
 	virtual void __unk71() = 0;
-	virtual void __unk72() = 0;
+	virtual IClientCompatMap* getCompat(const HSteamUser user, const HSteamPipe pipe) = 0;
 	virtual void __unk73() = 0;
 	virtual void __unk74() = 0;
 	virtual void __unk75() = 0;

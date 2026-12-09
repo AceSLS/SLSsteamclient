@@ -33,7 +33,8 @@ namespace Steam
 
 	extern IClientAppManagerMap* appMan;
 	extern IClientAppsMap* apps;
-	extern IClientConfigStoreMap* configStore;
+	extern IClientCompatMap* compat;
+	extern IClientConfigStoreMap* config;
 	extern IClientFriendsMap* friends;
 	extern IClientRemoteStorage* storage;
 	extern IClientUserMap* user;
