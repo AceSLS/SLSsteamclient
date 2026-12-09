@@ -3,6 +3,7 @@
 #include "sdk/sdk.hpp"
 
 #include "helpers/apps.hpp"
+#include "helpers/config.hpp"
 #include "helpers/friends.hpp"
 
 #include "utils.hpp"
@@ -26,7 +27,9 @@ const std::unordered_map<ECommandArgument, const char*> ECommandArgumentStrings
 	std::make_pair(ECommandArgument::App, "app"),
 	std::make_pair(ECommandArgument::Library, "library"),
 
-	std::make_pair(ECommandArgument::CloudDirection, "up/down"),
+	std::make_pair(ECommandArgument::ConfigStore, "store"),
+
+	std::make_pair(ECommandArgument::CloudDirection, "direction"),
 
 	std::make_pair(ECommandArgument::PersonaState, "state")
 };
@@ -76,6 +79,21 @@ bool Argument_t::parseLibrary(const std::string& arg, Library_t& out, std::strin
 	}
 
 	err = Utils::format("Library %s not found!\n", arg.c_str());
+	return false;
+}
+
+bool Argument_t::parseConfigStore(const std::string& arg, EConfigStore& out, std::string& err) const
+{
+	for (const auto& store : EConfigStoreStrings)
+	{
+		if (store.second == arg)
+		{
+			out = store.first;
+			return true;
+		}
+	}
+
+	err = Utils::format("ConfigStore %s not found!\n", arg.c_str());
 	return false;
 }
 
@@ -206,6 +224,16 @@ std::vector<std::string> CCommand::autocomplete(const std::string& input, const 
 			if (indexStr.compare(0, input.size(), input) == 0)
 			{
 				suggestions.emplace_back(indexStr);
+			}
+		}
+	}
+	else if (arg.type == ECommandArgument::ConfigStore)
+	{
+		for (const auto& store : EConfigStoreStrings)
+		{
+			if (strncmp(store.second, input.c_str(), input.size()) == 0)
+			{
+				suggestions.emplace_back(store.second);
 			}
 		}
 	}
@@ -687,6 +715,211 @@ static std::string status(const CCommand& cmd, const std::vector<std::string>& a
 	return Utils::format("%s is %s", name, ELogonState_ToString(Steam::user->getLogonState()));
 }
 
+static std::string store(const CCommand& cmd, const std::vector<std::string>& args)
+{
+	if (args.size() < 2)
+	{
+		return cmd.getHelp();
+	}
+
+	EConfigStore store;
+	std::string err;
+	if (!cmd.args[0].parseConfigStore(args[0], store, err))
+	{
+		return err;
+	}
+
+	const auto settings = Config::getSettings(store, args[1]);
+	auto out = std::ostringstream();
+
+	for (const auto& setting : settings)
+	{
+		out << setting << "\n";
+	}
+
+	return out.str();
+}
+
+static std::string store_bool(const CCommand& cmd, const std::vector<std::string>& args)
+{
+	if (args.size() < 2)
+	{
+		return cmd.getHelp();
+	}
+
+	const auto& name = args[1];
+	EConfigStore store;
+	std::string err;
+
+	if (!cmd.args[0].parseConfigStore(args[0], store, err))
+	{
+		return err;
+	}
+
+	if (args.size() < 3)
+	{
+		return Utils::format("%s is %i\n", name.c_str(), Steam::configStore->getBool(store, name.c_str(), false));
+	}
+
+	uint32_t value;
+	if (!cmd.args[2].parseNumber(args[2], value, err))
+	{
+		return err;
+	}
+
+	if (!Steam::configStore->setBool(store, name.c_str(), value))
+	{
+		return Utils::format("Failed to set %s to %s!\n", name.c_str(), value ? "true" : "false");
+	}
+
+	Steam::configStore->flushToDisk(false);
+
+	return Utils::format("Set %s to %s\n", name.c_str(), value ? "true" : "false");
+}
+
+static std::string store_int(const CCommand& cmd, const std::vector<std::string>& args)
+{
+	if (args.size() < 2)
+	{
+		return cmd.getHelp();
+	}
+
+	const auto& name = args[1];
+	EConfigStore store;
+	std::string err;
+
+	if (!cmd.args[0].parseConfigStore(args[0], store, err))
+	{
+		return err;
+	}
+
+	if (args.size() < 3)
+	{
+		return Utils::format("%s is %i\n", name.c_str(), Steam::configStore->getInt(store, name.c_str(), 0));
+	}
+
+	int32_t value;
+	if (!cmd.args[2].parseNumber(args[2], value, err))
+	{
+		return err;
+	}
+
+	if (!Steam::configStore->setInt(store, name.c_str(), value))
+	{
+		return Utils::format("Failed to set %s to %i!\n", name.c_str(), value);
+	}
+
+	Steam::configStore->flushToDisk(false);
+
+	return Utils::format("Set %s to %i\n", name.c_str(), value);
+}
+
+static std::string store_uint(const CCommand& cmd, const std::vector<std::string>& args)
+{
+	if (args.size() < 2)
+	{
+		return cmd.getHelp();
+	}
+
+	const auto& name = args[1];
+	EConfigStore store;
+	std::string err;
+
+	if (!cmd.args[0].parseConfigStore(args[0], store, err))
+	{
+		return err;
+	}
+
+	if (args.size() < 3)
+	{
+		return Utils::format("%s is %lu\n", name.c_str(), Steam::configStore->getUInt64(store, name.c_str(), 0));
+	}
+
+	uint64_t value;
+	if (!cmd.args[2].parseNumber(args[2], value, err))
+	{
+		return err;
+	}
+
+	if (!Steam::configStore->setUInt64(store, name.c_str(), value))
+	{
+		return Utils::format("Failed to set %s to %lu!\n", name.c_str(), value);
+	}
+
+	Steam::configStore->flushToDisk(false);
+
+	return Utils::format("Set %s to %lu\n", name.c_str(), value);
+}
+
+static std::string store_float(const CCommand& cmd, const std::vector<std::string>& args)
+{
+	if (args.size() < 2)
+	{
+		return cmd.getHelp();
+	}
+
+	const auto& name = args[1];
+	EConfigStore store;
+	std::string err;
+
+	if (!cmd.args[0].parseConfigStore(args[0], store, err))
+	{
+		return err;
+	}
+
+	if (args.size() < 3)
+	{
+		return Utils::format("%s is %f\n", name.c_str(), Steam::configStore->getFloat(store, name.c_str(), 0));
+	}
+
+	float value;
+	if (!cmd.args[2].parseNumber(args[2], value, err))
+	{
+		return err;
+	}
+
+	if (!Steam::configStore->setFloat(store, name.c_str(), value))
+	{
+		return Utils::format("Failed to set %s to %f!\n", name.c_str(), value);
+	}
+
+	Steam::configStore->flushToDisk(false);
+
+	return Utils::format("Set %s to %f\n", name.c_str(), value);
+}
+
+static std::string store_string(const CCommand& cmd, const std::vector<std::string>& args)
+{
+	if (args.size() < 2)
+	{
+		return cmd.getHelp();
+	}
+
+	const auto& name = args[1];
+	const auto& value = args[2];
+	EConfigStore store;
+	std::string err;
+
+	if (!cmd.args[0].parseConfigStore(args[0], store, err))
+	{
+		return err;
+	}
+
+	if (args.size() < 3)
+	{
+		return Utils::format("%s is %s\n", name.c_str(), Steam::configStore->getString(store, name.c_str(), ""));
+	}
+
+	if (!Steam::configStore->setString(store, name.c_str(), value.c_str()))
+	{
+		return Utils::format("Failed to set %s to %s!\n", name.c_str(), value.c_str());
+	}
+
+	Steam::configStore->flushToDisk(false);
+
+	return Utils::format("Set %s to %s\n", name.c_str(), value.c_str());
+}
+
 std::vector<CCommand> Commands::commands = std::vector<CCommand>();
 
 void Commands::init()
@@ -825,6 +1058,72 @@ void Commands::init()
 			Argument_t(ECommandArgument::PersonaState, true)
 		},
 		friends_persona
+	);
+
+	addCommand
+	(
+		"s",
+		"Recursively list config store keys",
+		{
+			Argument_t { ECommandArgument::ConfigStore },
+			Argument_t { ECommandArgument::String }
+		},
+		store
+	);
+	addCommand
+	(
+		"sb",
+		"Get or set boolean value",
+		{
+			Argument_t { ECommandArgument::ConfigStore },
+			Argument_t { ECommandArgument::String },
+			Argument_t { ECommandArgument::Number, true }
+		},
+		store_bool
+	);
+	addCommand
+	(
+		"si",
+		"Get or set integer value",
+		{
+			Argument_t { ECommandArgument::ConfigStore },
+			Argument_t { ECommandArgument::String },
+			Argument_t { ECommandArgument::Number, true }
+		},
+		store_int
+	);
+	addCommand
+	(
+		"su",
+		"Get or set unsigned long value",
+		{
+			Argument_t { ECommandArgument::ConfigStore },
+			Argument_t { ECommandArgument::String },
+			Argument_t { ECommandArgument::Number, true }
+		},
+		store_uint
+	);
+	addCommand
+	(
+		"sf",
+		"Get or set floating point value",
+		{
+			Argument_t { ECommandArgument::ConfigStore },
+			Argument_t { ECommandArgument::String },
+			Argument_t { ECommandArgument::Number, true }
+		},
+		store_float
+	);
+	addCommand
+	(
+		"ss",
+		"Get or set string value",
+		{
+			Argument_t { ECommandArgument::ConfigStore },
+			Argument_t { ECommandArgument::String },
+			Argument_t { ECommandArgument::Number, true }
+		},
+		store_string
 	);
 
 	addCommand

@@ -19,6 +19,8 @@ enum class ECommandArgument
 	App,
 	Library,
 
+	ConfigStore,
+
 	//Cloud
 	CloudDirection,
 
@@ -42,6 +44,9 @@ struct Argument_t
 
 	//Cloud
 	bool parseCloudDirection(const std::string& arg, ERemoteStorageSyncDirection& out, std::string& err) const;
+
+	//ConfigStore
+	bool parseConfigStore(const std::string& arg, EConfigStore& out, std::string& err) const;
 
 	//Friends
 	bool parsePersonaState(const std::string& arg, EPersonaState& out, std::string& err) const;

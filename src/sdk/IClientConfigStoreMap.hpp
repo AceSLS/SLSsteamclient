@@ -43,5 +43,5 @@ public:
 	virtual void __unk17() = 0;
 	virtual bool flushToDisk(const bool isShutdown) = 0;
 	virtual uint32_t getSubKeyCount(const EConfigStore store, const char* name) = 0;
-	virtual void __unk20() = 0;
+	virtual const char* getSubKeyName(const EConfigStore store, const char* name, const uint32_t index) = 0;
 };

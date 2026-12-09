@@ -43,6 +43,11 @@ namespace Utils
 			out = std::stoull(str);
 		}
 
+		else if constexpr (std::is_same_v<T, float>)
+		{
+			out = std::stof(str);
+		}
+
 		else
 		{
 			return false;
