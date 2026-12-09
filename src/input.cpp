@@ -13,7 +13,7 @@
 static char* completeCommand(const char* text, int state)
 {
 	static std::vector<std::string> matches;
-	static int index;
+	static size_t index;
 
 	auto args = std::vector<std::string>();
 	const auto cmd = Commands::getCmd(rl_line_buffer, args, true);
