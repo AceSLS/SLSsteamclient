@@ -187,6 +187,14 @@ void Steam::processCallbacks()
 				{
 					Input::print("App %s uninstalled!\n", Apps::getName(aeCb->appId).c_str());
 				}
+				else if (!static_cast<bool>(aeCb->oldState & EAppState::UpdateRequired) && static_cast<bool>(aeCb->newState & EAppState::UpdateRequired))
+				{
+					Input::print("App %s requires forced update!\n", Apps::getName(aeCb->appId).c_str());
+				}
+				else if (static_cast<bool>(aeCb->oldState & EAppState::UpdateRequired) && !static_cast<bool>(aeCb->newState & EAppState::UpdateRequired))
+				{
+					Input::print("App %s finished it's required update!\n", Apps::getName(aeCb->appId).c_str());
+				}
 				break;
 			}
 			

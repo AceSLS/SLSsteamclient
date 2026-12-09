@@ -688,29 +688,31 @@ static std::string compat_tool(const CCommand& cmd, const std::vector<std::strin
 		for (const auto& app : apps)
 		{
 			const auto tool = Steam::compat->getCompatToolName(app.gameId);
+			out << app.name << ": ";
+
 			if (!tool)
 			{
+				out << "Default\n";
 				continue;
 			}
 
 			const auto name = Steam::compat->getDisplayName(tool);
-
-			out << app.name << ": " << name << " (" << name << ")\n";
+			out << name << "(" << tool << ")\n";
 		}
 
 		return out.str();
 	}
 
-	Steam::compat->specifyCompatTool(apps[0].gameId, args[1].c_str(), "", 250);
+	const auto& app = apps[0];
+	const auto& tool = args[1];
 
-	const auto tool = Steam::compat->getCompatToolName(apps[0].gameId);
-	if (!tool)
+	Steam::compat->specifyCompatTool(app.gameId, tool.c_str(), "", 250);
+	if (tool.size() < 1)
 	{
-		return Utils::format("Cleared compat tool for %s\n", apps[0].name.c_str());
+		return Utils::format("Cleared compat tool for %s\n", app.name.c_str());
 	}
 
-	const auto name = Steam::compat->getDisplayName(tool);
-	return Utils::format("Set compat tool for %s to %s\n", apps[0].name.c_str(), name);
+	return Utils::format("Set compat tool for %s to %s\n", app.name.c_str(), tool.c_str());
 }
 
 static std::string friends_list(const CCommand& cmd, const std::vector<std::string>& args)
