@@ -10,6 +10,8 @@
 #include <readline/history.h>
 
 
+static size_t currentEnd = 0;
+
 static char* completeCommand(const char* text, int state)
 {
 	static std::vector<std::string> matches;
@@ -21,7 +23,9 @@ static char* completeCommand(const char* text, int state)
 		index = 0;
 
 		auto args = std::vector<std::string>();
-		const auto cmd = Commands::getCmd(rl_line_buffer, args, true);
+		const auto buf = std::string(rl_line_buffer, currentEnd);
+		const auto cmd = Commands::getCmd(buf, args, true);
+
 		if (cmd)
 		{
 			const auto completions = cmd->autocomplete(text, args.size() - 1);
@@ -59,6 +63,8 @@ static char** completeCommand(const char* text, int start, int end)
 	rl_attempted_completion_over = 1;
 	rl_completer_quote_characters = "\"";
 	rl_filename_quoting_desired = 1;
+
+	currentEnd = end;
 
 	return rl_completion_matches(text, completeCommand);
 }
