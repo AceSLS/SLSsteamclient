@@ -2,6 +2,7 @@ CXXFLAGS := -g -O3 -std=c++20 -fvisibility=hidden -rdynamic -Wall -Wpedantic $(s
 
 srcs := $(shell fd "\.cpp" -t f src/)
 objs := $(srcs:src/%.cpp=obj/%.o)
+deps := $(objs:%.o=%.d)
 
 binary := SLSsteamclient
 
@@ -11,6 +12,7 @@ build:
 $(binary): $(objs)
 	ccache $(CXX) $(CXXFLAGS) $^ -o $@
 
+-include $(deps)
 obj/%.o: src/%.cpp
 	@mkdir -p $(dir $@)
 	ccache $(CXX) $(CXXFLAGS) -MMD -MP -c $< -o $@
