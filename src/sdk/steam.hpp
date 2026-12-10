@@ -5,6 +5,7 @@
 #include "IClientAppsMap.hpp"
 #include "IClientConfigStoreMap.hpp"
 #include "IClientFriendsMap.hpp"
+#include "IClientMatchmakingMap.hpp"
 #include "IClientRemoteStorage.hpp"
 #include "IClientUserMap.hpp"
 
@@ -36,6 +37,7 @@ namespace Steam
 	extern IClientCompatMap* compat;
 	extern IClientConfigStoreMap* config;
 	extern IClientFriendsMap* friends;
+	extern IClientMatchmakingMap* matchmaking;
 	extern IClientRemoteStorage* storage;
 	extern IClientUserMap* user;
 	extern IClientUtilsMap* utils;
@@ -46,4 +48,19 @@ namespace Steam
 	bool login(const char* username, const char* password);
 	void processCallbacks();
 	void shutdown();
+
+	template<typename T, typename ...Args>
+	bool runAsAppId(const AppId_t appId, const T& fn, Args&&... args)
+	{
+		if (!utils->setAppIdForCurrentPipe(appId, true))
+		{
+			return false;
+		}
+
+		fn(std::forward<Args>(args)...);
+
+		utils->setAppIdForCurrentPipe(0, true);
+
+		return true;
+	}
 }

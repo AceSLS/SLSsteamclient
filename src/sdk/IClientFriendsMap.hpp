@@ -28,6 +28,20 @@ enum class EPersonaState : uint32_t
 extern const std::unordered_map<EPersonaState, const char*> EPersonaStateStrings;
 const char* EPersonaState_ToString(const EPersonaState state);
 
+SDK_Struct ServerNetAddress_t
+{
+	uint32_t ip;
+	uint16_t port;
+	uint16_t queryPort;
+};
+
+SDK_Struct GamePlayed_t
+{
+	GameId_t gameId;
+	ServerNetAddress_t addr;
+	CSteamId lobby;
+};
+
 SDK_Struct PersonaStateChange_t
 {
 	CSteamId steamId;
@@ -61,7 +75,7 @@ public:
 	virtual void __unk20() = 0;
 	virtual void __unk21() = 0;
 	virtual void __unk22() = 0;
-	virtual void __unk23() = 0;
+	virtual bool getFriendGamePlayed(const CSteamId steamId, GamePlayed_t* gamePlayed) = 0;
 	virtual void __unk24() = 0;
 	virtual void __unk25() = 0;
 	virtual void __unk26() = 0;
@@ -253,7 +267,7 @@ public:
 	virtual void __unk212() = 0;
 	virtual void __unk213() = 0;
 	virtual void __unk214() = 0;
-	virtual void __unk215() = 0;
+	virtual bool inviteUserToGame(const AppId_t appId, const CSteamId user, const char* link) = 0;
 	virtual void __unk216() = 0;
 	virtual void __unk217() = 0;
 	virtual void __unk218() = 0;

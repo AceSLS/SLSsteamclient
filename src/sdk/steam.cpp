@@ -27,6 +27,7 @@ namespace Steam
 	IClientCompatMap* compat;
 	IClientConfigStoreMap* config;
 	IClientFriendsMap* friends;
+	IClientMatchmakingMap* matchmaking;
 	IClientRemoteStorage* storage;
 	IClientUserMap* user;
 	IClientUtilsMap* utils;
@@ -96,6 +97,7 @@ bool Steam::init(const bool server)
 	compat = client->getCompat(hUser, hPipe);
 	config = client->getConfigStore(hUser, hPipe);
 	friends = client->getFriends(hUser, hPipe);
+	matchmaking = client->getMatchmaking(hUser, hPipe);
 	storage = client->getRemoteStorage(hUser, hPipe);
 	user = client->getUser(hUser, hPipe);
 	utils = client->getUtils(hUser, hPipe);

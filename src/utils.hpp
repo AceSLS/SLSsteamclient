@@ -9,6 +9,7 @@ namespace Utils
 {
 	__attribute__((__format__(printf, 1, 2)))
 	std::string format(const char* format, ...);
+	std::string ipAddrToString(const uint32_t addr, const int32_t port = -1);
 	bool isNumber(const std::string& str);
 	std::string hexdump(const void* address, const size_t size);
 	std::string bytesToString(const uint64_t num);

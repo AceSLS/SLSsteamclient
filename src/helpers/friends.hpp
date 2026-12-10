@@ -16,4 +16,6 @@ struct Friend_t
 namespace Friends
 {
 	std::vector<Friend_t> getFriends(const bool includeOffline = false);
+	std::string getInviteLink(const GamePlayed_t& played);
+	bool invite(const CSteamId steamId, const GamePlayed_t& played);
 };

@@ -1,6 +1,8 @@
 #pragma once
 
 #include "helpers/apps.hpp"
+#include "helpers/friends.hpp"
+
 #include "utils.hpp"
 
 #include <string>
@@ -25,6 +27,7 @@ enum class ECommandArgument
 	CloudDirection,
 
 	//Friends
+	Friend,
 	PersonaState
 };
 
@@ -49,6 +52,7 @@ struct Argument_t
 	bool parseConfigStore(const std::string& arg, EConfigStore& out, std::string& err) const;
 
 	//Friends
+	bool parseFriend(const std::string& arg, Friend_t& out, std::string& err) const;
 	bool parsePersonaState(const std::string& arg, EPersonaState& out, std::string& err) const;
 
 	bool parseBoolean(const std::string& arg, bool& out, std::string& err) const;

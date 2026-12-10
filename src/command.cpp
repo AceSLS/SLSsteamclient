@@ -10,7 +10,6 @@
 
 #include <algorithm>
 #include <cstring>
-#include <iomanip>
 #include <sstream>
 #include <unistd.h>
 #include <utility>
@@ -31,6 +30,7 @@ const std::unordered_map<ECommandArgument, const char*> ECommandArgumentStrings
 
 	std::make_pair(ECommandArgument::CloudDirection, "direction"),
 
+	std::make_pair(ECommandArgument::Friend, "friend"),
 	std::make_pair(ECommandArgument::PersonaState, "state")
 };
 
@@ -115,6 +115,30 @@ bool Argument_t::parseCloudDirection(const std::string& arg, ERemoteStorageSyncD
 
 
 	return true;
+}
+
+bool Argument_t::parseFriend(const std::string& arg, Friend_t& out, std::string& err) const
+{
+	const auto friends = Friends::getFriends();
+
+	for (const auto& frnd : friends)
+	{
+		if (frnd.name == arg)
+		{
+			out = frnd;
+			return true;
+		}
+
+		const auto idStr = std::to_string(frnd.steamId.id64);
+		if (idStr == arg)
+		{
+			out = frnd;
+			return true;
+		}
+	}
+
+	err = Utils::format("Friend %s not found!\n", arg.c_str());
+	return false;
 }
 
 bool Argument_t::parsePersonaState(const std::string& arg, EPersonaState& out, std::string& err) const
@@ -225,6 +249,15 @@ std::vector<std::string> CCommand::autocomplete(const std::string& input, const 
 		for (const auto& dir : dirs)
 		{
 			collectArg(dir);
+		}
+	}
+	else if (arg.type == ECommandArgument::Friend)
+	{
+		const auto friends = Friends::getFriends();
+		for (const auto& frnd : friends)
+		{
+			collectArg(frnd.name);
+			collectArg(std::to_string(frnd.steamId.id64));
 		}
 	}
 	else if (arg.type == ECommandArgument::PersonaState)
@@ -716,6 +749,35 @@ static std::string friends_list(const CCommand& cmd, const std::vector<std::stri
 	return out.str();
 }
 
+static std::string friends_invite(const CCommand& cmd, const std::vector<std::string>& args)
+{
+	GamePlayed_t gamePlayed;
+	if (!Steam::friends->getFriendGamePlayed(Steam::user->getSteamId(), &gamePlayed))
+	{
+		return "Failed to get game played on self!\n";
+	}
+
+	if (args.size() < 1)
+	{
+		return Friends::getInviteLink(gamePlayed);
+	}
+
+	Friend_t frnd;
+	std::string err;
+
+	if (!cmd.args[0].parseFriend(args[0], frnd, err))
+	{
+		return err;
+	}
+
+	if (!Friends::invite(frnd.steamId, gamePlayed))
+	{
+		return Utils::format("Failed to invite %s to %lu!\n", frnd.name.c_str(), gamePlayed.gameId);
+	}
+
+	return Utils::format("Invited %s to %lu!\n", frnd.name.c_str(), gamePlayed.gameId);
+}
+
 static std::string friends_persona(const CCommand& cmd, const std::vector<std::string>& args)
 {
 	if (args.size() < 1)
@@ -931,6 +993,16 @@ void Commands::init()
 			Argument_t { ECommandArgument::Boolean, true }
 		},
 		friends_list
+	);
+
+	addCommand
+	(
+		"fi",
+		"Print invite link or invite friend",
+		{
+			Argument_t { ECommandArgument::Friend, true }
+		},
+		friends_invite
 	);
 
 	addCommand

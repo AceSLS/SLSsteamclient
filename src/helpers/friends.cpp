@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <map>
+#include <sstream>
 
 
 std::vector<Friend_t> Friends::getFriends(const bool includeOffline)
@@ -62,4 +63,59 @@ std::vector<Friend_t> Friends::getFriends(const bool includeOffline)
 	});
 
 	return friends;
+}
+
+std::string Friends::getInviteLink(const GamePlayed_t& played)
+{
+	auto out = std::ostringstream();
+	out << "steam://";
+
+	if (played.addr.ip)
+	{
+		out << "connect/" << Utils::ipAddrToString(played.addr.ip, played.addr.port);
+	}
+	else if (played.lobby.id64)
+	{
+		CSteamId owner;
+		Steam::runAsAppId(played.gameId, [](const auto& played, auto& owner)
+		{
+			owner = Steam::matchmaking->getLobbyOwner(played.lobby);
+			Input::print("Owner is %lu\n", owner.id64);
+		}, played, owner);
+
+		out << "joinlobby/" << played.lobby.id64 << "/" << owner.id64;
+	}
+	else
+	{
+		out << "Neither ip nor lobby are available! Can't create invite link";
+	}
+
+	return out.str();
+}
+
+bool Friends::invite(const CSteamId steamId, const GamePlayed_t& played)
+{
+	if (played.addr.ip)
+	{
+		auto link = std::ostringstream();
+		link << "+connect " << Utils::ipAddrToString(played.addr.ip, played.addr.port);
+
+		return Steam::friends->inviteUserToGame(played.gameId, steamId, link.str().c_str());
+	}
+	else if (played.lobby.id64)
+	{
+		//We have to do this little dance, since the steamclient.so will refuse sending invites
+		//from inside appId 0 pipes. Only way around it is to use the IClientSharedConnectionMap
+		//to send the CProtoBufMsg<CMsgClientMMSInviteToLobby> ourself
+		bool success;
+
+		Steam::runAsAppId(played.gameId, [&steamId, &played, &success]()
+		{
+			success = Steam::matchmaking->inviteUserToLobby(played.lobby, steamId);
+		});
+
+		return success;
+	}
+
+	return false;
 }

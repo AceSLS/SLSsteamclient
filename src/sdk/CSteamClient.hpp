@@ -5,6 +5,7 @@
 #include "IClientCompatMap.hpp"
 #include "IClientConfigStoreMap.hpp"
 #include "IClientFriendsMap.hpp"
+#include "IClientMatchmakingMap.hpp"
 #include "IClientRemoteStorage.hpp"
 #include "IClientUserMap.hpp"
 #include "IClientUtils.hpp"
@@ -31,7 +32,7 @@ public:
 	virtual IClientFriendsMap* getFriends(const HSteamUser user, const HSteamPipe pipe) = 0;
 	virtual IClientUtilsMap* getUtils(const HSteamUser user, const HSteamPipe pipe) = 0;
 	virtual void __unk15() = 0;
-	virtual void __unk16() = 0;
+	virtual IClientMatchmakingMap* getMatchmaking(const HSteamUser user, const HSteamPipe pipe) = 0;
 	virtual IClientAppsMap* getApps(const HSteamUser user, const HSteamPipe pipe) = 0;
 	virtual void __unk18() = 0;
 	virtual void __unk19() = 0;
@@ -103,4 +104,3 @@ public:
 	virtual void __unk85() = 0;
 	virtual void __unk86() = 0;
 };
-

@@ -26,6 +26,23 @@ std::string Utils::format(const char* format, ...)
 	return ret;
 }
 
+std::string Utils::ipAddrToString(const uint32_t addr, const int32_t port)
+{
+	std::ostringstream out;
+
+	out << ((addr << 24) & 0xFF) << "."
+		<< ((addr << 16) & 0xFF) << "."
+		<< ((addr << 8) & 0xFF) << "."
+		<< ((addr << 0) & 0xFF);
+
+	if (port > 0)
+	{
+		out << ":" << port;
+	}
+
+	return out.str();
+}
+
 bool Utils::isNumber(const std::string& str)
 {
 	if (str.size() < 1)
