@@ -166,14 +166,20 @@ CCommand::CCommand(const std::string& cmd, const std::string& description, const
 
 std::vector<std::string> CCommand::autocomplete(const std::string& input, const size_t index) const
 {
-	auto suggestions = std::vector<std::string>();
-
 	if (args.size() <= index)
 	{
 		return { };
 	}
 
-	//TODO: Use fuzzy matching for suggestions
+	auto matches = std::vector<std::string>();
+
+	const static auto collectArg = [&matches, &input](const std::string& arg)
+	{
+		if (arg.compare(0, input.size(), input) == 0)
+		{
+			matches.emplace_back(arg);
+		}
+	};
 
 	const auto& arg = args.at(index);
 
@@ -182,10 +188,7 @@ std::vector<std::string> CCommand::autocomplete(const std::string& input, const 
 		const auto options = std::vector<std::string> { "true", "yes", "false", "no" };
 		for (const auto& option : options)
 		{
-			if (option.compare(0, input.size(), input) == 0)
-			{
-				suggestions.emplace_back(option);
-			}
+			collectArg(option);
 		}
 	}
 	else if (arg.type == ECommandArgument::App || arg.type == ECommandArgument::InstalledApp)
@@ -195,17 +198,8 @@ std::vector<std::string> CCommand::autocomplete(const std::string& input, const 
 
 		for (const auto& app : apps)
 		{
-			if (app.name.compare(0, input.size(), input) == 0)
-			{
-				suggestions.emplace_back(app.name);
-				continue;
-			}
-
-			const auto gameIdStr = std::to_string(app.gameId);
-			if (gameIdStr.compare(0, input.size(), input) == 0)
-			{
-				suggestions.emplace_back(gameIdStr);
-			}
+			collectArg(app.name);
+			collectArg(std::to_string(app.gameId));
 		}
 	}
 	else if (arg.type == ECommandArgument::Library)
@@ -214,27 +208,15 @@ std::vector<std::string> CCommand::autocomplete(const std::string& input, const 
 
 		for (const auto& library : libraries)
 		{
-			if (library.path.compare(0, input.size(), input) == 0)
-			{
-				suggestions.emplace_back(library.path);
-				continue;
-			}
-
-			const auto indexStr = std::to_string(library.index);
-			if (indexStr.compare(0, input.size(), input) == 0)
-			{
-				suggestions.emplace_back(indexStr);
-			}
+			collectArg(library.path);
+			collectArg(std::to_string(library.index));
 		}
 	}
 	else if (arg.type == ECommandArgument::ConfigStore)
 	{
 		for (const auto& store : EConfigStoreStrings)
 		{
-			if (strncmp(store.second, input.c_str(), input.size()) == 0)
-			{
-				suggestions.emplace_back(store.second);
-			}
+			collectArg(store.second);
 		}
 	}
 	else if (arg.type == ECommandArgument::CloudDirection)
@@ -242,24 +224,18 @@ std::vector<std::string> CCommand::autocomplete(const std::string& input, const 
 		const auto dirs = std::vector<std::string> { "up", "down" };
 		for (const auto& dir : dirs)
 		{
-			if (dir.compare(0, input.size(), input) == 0)
-			{
-				suggestions.emplace_back(dir);
-			}
+			collectArg(dir);
 		}
 	}
 	else if (arg.type == ECommandArgument::PersonaState)
 	{
 		for (const auto& state : EPersonaStateStrings)
 		{
-			if (strncmp(state.second, input.c_str(), input.size()) == 0)
-			{
-				suggestions.emplace_back(state.second);
-			}
+			collectArg(state.second);
 		}
 	}
 
-	return suggestions;
+	return matches;
 }
 
 std::string CCommand::getHelp() const
@@ -1001,19 +977,44 @@ const CCommand* Commands::getCmd(const std::string& input, std::vector<std::stri
 	}
 
 	auto split = std::vector<std::string>();
+	auto in = std::istringstream(input);
+	auto seq = std::string();
+	auto out = std::ostringstream();
 
-	auto is = std::istringstream(input);
-	auto buf = std::string();
+	bool quoted = false;
 
-	while (is >> std::quoted(buf))
+	while(in >> seq)
 	{
-		split.emplace_back(buf);
+		if (seq.starts_with("\""))
+		{
+			quoted = true;
+			seq.erase(seq.begin());
+		}
+		if (seq.ends_with("\""))
+		{
+			quoted = false;
+			seq.erase(seq.end() - 1);
+		}
+
+		out << seq;
+
+		if (quoted)
+		{
+			out << " ";
+		}
+
+		if (!quoted)
+		{
+			split.emplace_back(out.str());
+			out.str("");
+			out.clear();
+		}
 	}
 
-	//Hack for autocompletion to work properly when new arg begins yet has no characters
-	if (includePadding && input.ends_with(" "))
+	const auto left = out.str();
+	if (left.size() > 0)
 	{
-		split.emplace_back("");
+		split.emplace_back(left);
 	}
 
 	for (const auto& cmd : commands)

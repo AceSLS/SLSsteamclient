@@ -15,14 +15,13 @@ static char* completeCommand(const char* text, int state)
 	static std::vector<std::string> matches;
 	static size_t index;
 
-	auto args = std::vector<std::string>();
-	const auto cmd = Commands::getCmd(rl_line_buffer, args, true);
-
 	if (!state)
 	{
 		matches.clear();
 		index = 0;
 
+		auto args = std::vector<std::string>();
+		const auto cmd = Commands::getCmd(rl_line_buffer, args, true);
 		if (cmd)
 		{
 			const auto completions = cmd->autocomplete(text, args.size() - 1);
