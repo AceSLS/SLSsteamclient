@@ -1053,19 +1053,33 @@ const CCommand* Commands::getCmd(const std::string& input, std::vector<std::stri
 	auto seq = std::string();
 	auto out = std::ostringstream();
 
-	bool quoted = false;
+	auto quoted = 0u;
+	constexpr auto quotes = "\"\'";
+	static const auto quotesSize = strlen(quotes);
 
 	while(in >> seq)
 	{
-		if (seq.starts_with("\""))
+		for (auto i = 0u; i < quotesSize; i++)
 		{
-			quoted = true;
-			seq.erase(seq.begin());
-		}
-		if (seq.ends_with("\""))
-		{
-			quoted = false;
-			seq.erase(seq.end() - 1);
+			const auto num = i + 1;
+			if (quoted && quoted != num)
+			{
+				continue;
+			}
+
+			const auto& quote = quotes[i];
+
+			//We don't use indexes to prevent out of bounds accesses
+			if (seq.starts_with(quote))
+			{
+				quoted = num;
+				seq.erase(seq.begin());
+			}
+			if (seq.ends_with(quote))
+			{
+				quoted = 0;
+				seq.erase(seq.end() - 1);
+			}
 		}
 
 		out << seq;
