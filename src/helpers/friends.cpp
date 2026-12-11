@@ -76,7 +76,7 @@ std::string Friends::getInviteLink(const GamePlayed_t& played)
 	}
 	else if (played.lobby.id64)
 	{
-		CSteamId owner;
+		CSteamId owner { };
 		Steam::runAsAppId(played.gameId, [](const auto& played, auto& owner)
 		{
 			owner = Steam::matchmaking->getLobbyOwner(played.lobby);
@@ -107,7 +107,7 @@ bool Friends::invite(const CSteamId steamId, const GamePlayed_t& played)
 		//We have to do this little dance, since the steamclient.so will refuse sending invites
 		//from inside appId 0 pipes. Only way around it is to use the IClientSharedConnectionMap
 		//to send the CProtoBufMsg<CMsgClientMMSInviteToLobby> ourself
-		bool success;
+		bool success = false;
 
 		Steam::runAsAppId(played.gameId, [&steamId, &played, &success]()
 		{
