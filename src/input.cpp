@@ -61,7 +61,7 @@ static char* completeCommand(const char* text, int state)
 static char** completeCommand(const char* text, int start, int end)
 {
 	rl_attempted_completion_over = 1;
-	rl_completer_quote_characters = "\"";
+	rl_completer_quote_characters = "\"'";
 	rl_filename_quoting_desired = 1;
 
 	currentEnd = end;
