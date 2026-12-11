@@ -520,23 +520,26 @@ public:
 };
 
 //Flag operators
-//TODO: Search for way to only allow for enums
-template<typename T> constexpr T operator ~ (const T& lhs)
+template<typename T> requires std::is_enum_v<T>
+constexpr T operator ~ (const T& lhs)
 {
 	return static_cast<T>(~static_cast<uint64_t>(lhs));
 }
 
-template<typename T> constexpr T operator | (const T& lhs, const T& rhs)
+template<typename T> requires std::is_enum_v<T>
+constexpr T operator | (const T& lhs, const T& rhs)
 {
 	return static_cast<T>(static_cast<uint64_t>(lhs) | static_cast<uint64_t>(rhs));
 }
 
-template<typename T> constexpr T operator & (const T& lhs, const T& rhs)
+template<typename T> requires std::is_enum_v<T>
+constexpr T operator & (const T& lhs, const T& rhs)
 {
 	return static_cast<T>(static_cast<uint64_t>(lhs) & static_cast<uint64_t>(rhs));
 }
 
-template<typename T> constexpr T operator ^ (const T& lhs, const T& rhs)
+template<typename T> requires std::is_enum_v<T>
+constexpr T operator ^ (const T& lhs, const T& rhs)
 {
 	return static_cast<T>(static_cast<uint64_t>(lhs) ^ static_cast<uint64_t>(rhs));
 }
