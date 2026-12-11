@@ -87,7 +87,7 @@ std::string Friends::getInviteLink(const GamePlayed_t& played)
 	}
 	else
 	{
-		out << "Neither ip nor lobby are available! Can't create invite link";
+		return "Neither ip nor lobby are available! Can't create invite link";
 	}
 
 	return out.str();
