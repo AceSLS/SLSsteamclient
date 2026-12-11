@@ -16,6 +16,7 @@ bool CTaskSyncCloud::run()
 
 	if (!Steam::storage->isCloudEnabledForAccount() || !Steam::storage->isCloudEnabledForApp(appId))
 	{
+		Input::print("Cloud disabled for %u. Skipping\n", appId);
 		__completed = true;
 		goto done;
 	}

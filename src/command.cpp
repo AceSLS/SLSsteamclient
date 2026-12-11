@@ -640,6 +640,72 @@ static std::string am_launch_args(const CCommand& cmd, const std::vector<std::st
 	return out.str();
 }
 
+static std::string cloud_enable(const CCommand& cmd, const std::vector<std::string>& args)
+{
+	auto apps = std::vector<App_t>();
+
+	if (args.size() < 1)
+	{
+		apps = Apps::getApps(true);
+	}
+	else
+	{
+		App_t app;
+		std::string err;
+		if (!cmd.args[0].parseApp(args[0], app, err))
+		{
+			return err;
+		}
+
+		apps.emplace_back(app);
+	}
+
+	if (args.size() < 2)
+	{
+		auto out = std::ostringstream();
+
+		for (const auto& app : apps)
+		{
+			out << app.name << ": " << (Steam::storage->isCloudEnabledForApp(app.gameId) ? "yes" : "no") << "\n";
+		}
+
+		return out.str();
+	}
+
+	bool enable;
+	std::string err;
+	if (!cmd.args[1].parseBoolean(args[1], enable, err))
+	{
+		return err;
+	}
+
+	const auto& app = apps[0];
+	Steam::storage->setCloudEnabledForApp(app.gameId, enable);
+
+	return Utils::format("%s cloud for %s\n", Steam::storage->isCloudEnabledForApp(app.gameId) ? "Enabled" : "Disabled", app.name.c_str());
+}
+
+static std::string cloud_enable_account(const CCommand& cmd, const std::vector<std::string>& args)
+{
+	bool enable;
+	std::string err;
+
+	if (args.size() < 1)
+	{
+		goto done;
+	}
+
+	if (!cmd.args[0].parseBoolean(args[0], enable, err))
+	{
+		return err;
+	}
+
+	Steam::storage->setCloudEnabledForAccount(enable);
+
+done:
+	return Utils::format("Cloud %s globally\n", Steam::storage->isCloudEnabledForAccount() ? "enabled" : "disabled");
+}
+
 static std::string cloud_sync(const CCommand& cmd, const std::vector<std::string>& args)
 {
 	if (args.size() < 2)
@@ -651,11 +717,7 @@ static std::string cloud_sync(const CCommand& cmd, const std::vector<std::string
 	App_t app;
 	std::string err;
 
-	if (!cmd.args[0].parseCloudDirection(args[0], direction, err))
-	{
-		return err;
-	}
-	else if (!cmd.args[1].parseApp(args[1], app, err))
+	if (!cmd.args[0].parseCloudDirection(args[0], direction, err) || !cmd.args[1].parseApp(args[1], app, err))
 	{
 		return err;
 	}
@@ -961,6 +1023,27 @@ void Commands::init()
 			Argument_t(ECommandArgument::InstalledApp)
 		},
 		am_uninstall
+	);
+
+	addCommand
+	(
+		"ce",
+		"Get or set cloud enabled for apps",
+		{
+			Argument_t(ECommandArgument::InstalledApp, true),
+			Argument_t(ECommandArgument::Boolean, true)
+		},
+		cloud_enable
+	);
+
+	addCommand
+	(
+		"cea",
+		"Get or set cloud enabled for the currently logged in account",
+		{
+			Argument_t(ECommandArgument::Boolean, true)
+		},
+		cloud_enable_account
 	);
 
 	addCommand
