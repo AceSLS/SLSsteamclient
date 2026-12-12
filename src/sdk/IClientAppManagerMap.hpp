@@ -183,7 +183,7 @@ public:
 	VFUNC(steamsize_t, getAppInstallDir(const AppId_t appId, char* dir, const steamsize_t dirSize), (this, appId, dir, dirSize), VFT::IClientAppManagerMap_GetAppInstallDir)
 	VFUNC(EAppState, getAppInstallState(const AppId_t appId), (this, appId), VFT::IClientAppManagerMap_GetAppInstallState)
 	VFUNC(uint32_t, getAppLibraryFolder(const AppId_t appId), (this, appId), VFT::IClientAppManagerMap_GetAppLibraryFolder)
-	VFUNC(bool, getAppUpdateInfo(const AppId_t appId, AppUpdateInfo_t* info), (this, appId, info), VFT::IClientAppManagerMap_GetUpdateInfo)
+	VFUNC(bool, getAppStateInfo(const AppId_t appId, AppStateInfo_t* info), (this, appId, info), VFT::IClientAppManagerMap_GetAppStateInfo)
 	VFUNC(bool, getDownloadStats(DownloadStats_t* stats), (this, stats), VFT::IClientAppManagerMap_GetDownloadStats)
 	VFUNC(AppId_t, getDownloadingAppId(), (this), VFT::IClientAppManagerMap_GetDownloadingAppID)
 	VFUNC(steamsize_t, getInstalledApps(AppId_t* appIds, const steamsize_t appIdSize), (this, appIds, appIdSize), VFT::IClientAppManagerMap_GetInstalledApps)

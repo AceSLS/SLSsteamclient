@@ -256,7 +256,7 @@ std::vector<App_t> Apps::getApps(const bool installedOnly)
 bool Apps::getDownloadInfo(const AppId_t appId, DownloadInfo_t& info)
 {
 	info.appId = appId;
-	return Steam::appMan->getAppUpdateInfo(appId, &info.info);
+	return Steam::appMan->getUpdateInfo(appId, &info.info);
 }
 
 std::vector<LaunchOption_t> Apps::getLaunchOptions(const AppId_t appId)
