@@ -1,9 +1,7 @@
 #pragma once
 
-#include "input.hpp"
+#include <cstddef>
 #include <cstdint>
-#include <stdexcept>
-#include <unordered_map>
 #include <utility>
 
 
@@ -54,8 +52,8 @@ namespace VFT
 	constexpr size_t IClientAppManagerMap_GetAutoUpdateTimeRestrictionHours = 45;
 	constexpr size_t IClientAppManagerMap_GetAvailableLanguages = 22;
 	constexpr size_t IClientAppManagerMap_GetBetaInfo = 34;
-	constexpr size_t IClientAppManagerMap_GetCurrentLanguage = 24;
-	constexpr size_t IClientAppManagerMap_GetCurrentLanguage2 = 23;
+	constexpr size_t IClientAppManagerMap_GetCurrentLanguage = 23;
+	constexpr size_t IClientAppManagerMap_GetCurrentLanguage2 = 24;
 	constexpr size_t IClientAppManagerMap_GetDependentApps = 19;
 	constexpr size_t IClientAppManagerMap_GetDlcDownloadProgress = 10;
 	constexpr size_t IClientAppManagerMap_GetDlcSizes = 14;
@@ -176,8 +174,8 @@ namespace VFT
 	constexpr size_t IClientCompatMap_SpecifyCompatTool = 1;
 	constexpr size_t IClientCompatMap_StartSession = 9;
 	constexpr size_t IClientConfigStoreMap_FlushToDisk = 18;
-	constexpr size_t IClientConfigStoreMap_GetBinary = 7;
-	constexpr size_t IClientConfigStoreMap_GetBinary2 = 6;
+	constexpr size_t IClientConfigStoreMap_GetBinary = 6;
+	constexpr size_t IClientConfigStoreMap_GetBinary2 = 7;
 	constexpr size_t IClientConfigStoreMap_GetBinaryWatermarked = 8;
 	constexpr size_t IClientConfigStoreMap_GetBool = 1;
 	constexpr size_t IClientConfigStoreMap_GetFloat = 4;
@@ -741,9 +739,9 @@ namespace VFT
 	constexpr size_t IClientInstallUtilsMap_RemoveFromFirewall = 5;
 	constexpr size_t IClientInstallUtilsMap_RemoveUninstallEntry = 3;
 	constexpr size_t IClientInstallUtilsMap_RunInstallScript = 8;
-	constexpr size_t IClientInstallUtilsMap_SetSteamID = 1;
-	constexpr size_t IClientInstallUtilsMap_SetSteamID2 = 10;
-	constexpr size_t IClientInstallUtilsMap_SetSteamID3 = 0;
+	constexpr size_t IClientInstallUtilsMap_SetSteamID = 0;
+	constexpr size_t IClientInstallUtilsMap_SetSteamID2 = 1;
+	constexpr size_t IClientInstallUtilsMap_SetSteamID3 = 10;
 	constexpr size_t IClientInstallUtilsMap_SetUniverse = 0;
 	constexpr size_t IClientInventoryMap_AddPromoItems = 11;
 	constexpr size_t IClientInventoryMap_CheckResultSteamID = 5;
@@ -1438,8 +1436,8 @@ namespace VFT
 	constexpr size_t IClientUGCMap_BInitWorkshopForGameServer = 88;
 	constexpr size_t IClientUGCMap_BNeedsSteamChinaWorkshop = 110;
 	constexpr size_t IClientUGCMap_CreateItem = 46;
-	constexpr size_t IClientUGCMap_CreateQueryAllUGCRequest = 2;
-	constexpr size_t IClientUGCMap_CreateQueryAllUGCRequest2 = 1;
+	constexpr size_t IClientUGCMap_CreateQueryAllUGCRequest = 1;
+	constexpr size_t IClientUGCMap_CreateQueryAllUGCRequest2 = 2;
 	constexpr size_t IClientUGCMap_CreateQueryUGCDetailsRequest = 3;
 	constexpr size_t IClientUGCMap_CreateQueryUserUGCRequest = 0;
 	constexpr size_t IClientUGCMap_DeleteItem = 99;
@@ -1461,8 +1459,8 @@ namespace VFT
 	constexpr size_t IClientUGCMap_GetQueryUGCContentDescriptors = 19;
 	constexpr size_t IClientUGCMap_GetQueryUGCImageURL = 10;
 	constexpr size_t IClientUGCMap_GetQueryUGCIsDepotBuild = 22;
-	constexpr size_t IClientUGCMap_GetQueryUGCKeyValueTag = 18;
-	constexpr size_t IClientUGCMap_GetQueryUGCKeyValueTag2 = 17;
+	constexpr size_t IClientUGCMap_GetQueryUGCKeyValueTag = 17;
+	constexpr size_t IClientUGCMap_GetQueryUGCKeyValueTag2 = 18;
 	constexpr size_t IClientUGCMap_GetQueryUGCMetadata = 11;
 	constexpr size_t IClientUGCMap_GetQueryUGCNumAdditionalPreviews = 14;
 	constexpr size_t IClientUGCMap_GetQueryUGCNumKeyValueTags = 16;
@@ -1518,8 +1516,8 @@ namespace VFT
 	constexpr size_t IClientUGCMap_SetReturnPlaytimeStats = 34;
 	constexpr size_t IClientUGCMap_SetReturnTotalOnly = 33;
 	constexpr size_t IClientUGCMap_SetSearchText = 40;
-	constexpr size_t IClientUGCMap_SetSubscriptionsLoadOrder = 104;
-	constexpr size_t IClientUGCMap_SetSubscriptionsLoadOrder2 = 81;
+	constexpr size_t IClientUGCMap_SetSubscriptionsLoadOrder = 81;
+	constexpr size_t IClientUGCMap_SetSubscriptionsLoadOrder2 = 104;
 	constexpr size_t IClientUGCMap_SetTimeCreatedDateRange = 42;
 	constexpr size_t IClientUGCMap_SetTimeUpdatedDateRange = 43;
 	constexpr size_t IClientUGCMap_SetUserItemVote = 71;
@@ -2046,7 +2044,21 @@ namespace VFT
 	constexpr size_t IClientVideoMap_WebRTCGetAnswer = 46;
 	constexpr size_t IClientVideoMap_WebRTCGetTURNAddress = 43;
 	constexpr size_t IClientVideoMap_WebRTCStartResult = 44;
-}
+	constexpr size_t IRegistryInterfaceMap_BDeleteKey = 10;
+	constexpr size_t IRegistryInterfaceMap_BDeleteValue = 9;
+	constexpr size_t IRegistryInterfaceMap_BEnumerateKey = 12;
+	constexpr size_t IRegistryInterfaceMap_BEnumerateValue = 13;
+	constexpr size_t IRegistryInterfaceMap_BGetValueBin = 4;
+	constexpr size_t IRegistryInterfaceMap_BGetValueStr = 0;
+	constexpr size_t IRegistryInterfaceMap_BGetValueStr2 = 1;
+	constexpr size_t IRegistryInterfaceMap_BGetValueUint = 2;
+	constexpr size_t IRegistryInterfaceMap_BGetValueUint64 = 3;
+	constexpr size_t IRegistryInterfaceMap_BKeyExists = 11;
+	constexpr size_t IRegistryInterfaceMap_BSetValueBin = 8;
+	constexpr size_t IRegistryInterfaceMap_BSetValueStr = 5;
+	constexpr size_t IRegistryInterfaceMap_BSetValueUint = 6;
+	constexpr size_t IRegistryInterfaceMap_BSetValueUint64 = 7;
+};
 
 template<const size_t index, typename T, typename ...Args>
 constexpr T call_vfunc(void* thisPtr, Args... args)
