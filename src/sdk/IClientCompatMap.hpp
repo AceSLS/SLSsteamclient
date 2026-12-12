@@ -2,25 +2,17 @@
 
 #include "types.hpp"
 
+#include "../vft.hpp"
 
-class IClientCompatMap
+
+SDK_Class IClientCompatMap
 {
 public:
 
-	virtual bool isCompatLayerEnabled() = 0;
-	virtual void specifyCompatTool(const AppId_t appId, const char* name, const char* config, const int32_t priority) = 0;
-	virtual void __unk2() = 0;
-	virtual bool isToolEnabled(const AppId_t appId) = 0;
-	virtual const char* getCompatToolName(const AppId_t appId) = 0;
-	virtual void __unk5() = 0;
-	virtual const char* getDisplayName(const char* name) = 0;
-	virtual void __unk7() = 0;
-	virtual void __unk8() = 0;
-	virtual void __unk9() = 0;
-	virtual void __unk10() = 0;
-	virtual void __unk11() = 0;
-	virtual void __unk12() = 0;
-	virtual void __unk13() = 0;
-	virtual void __unk14() = 0;
+	NAMED_VFUNC(const char*, getCompatToolName(const AppId_t appId), (this, appId), VFT::IClientCompatMap_GetCompatToolName)
+	NAMED_VFUNC(const char*, getDisplayName(const char* name), (this, name), VFT::IClientCompatMap_GetCompatToolDisplayName)
+	NAMED_VFUNC(bool, isCompatLayerEnabled(), (this), VFT::IClientCompatMap_BIsCompatLayerEnabled)
+	NAMED_VFUNC(bool, isToolEnabled(const AppId_t appId), (this, appId), VFT::IClientCompatMap_BIsCompatibilityToolEnabled)
+	NAMED_VFUNC(void, specifyCompatTool(const AppId_t appId, const char* name, const char* config, const int32_t priority), (this, appId, name, config, priority), VFT::IClientCompatMap_SpecifyCompatTool)
 
 };

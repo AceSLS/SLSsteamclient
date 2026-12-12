@@ -2,129 +2,38 @@
 
 #include "types.hpp"
 
+#include "../vft.hpp"
+
 enum class EAPICallFailureReason : uint32_t
 {
 
 };
 
+enum class ELauncherType : uint32_t
+{
+	Default,
+	PW_Dota2,
+	Nexon_Dota2,
+	SteamCMD,
+	PW_CSGO,
+	ClientUI,
+	SteamHDL,
+	SteamChina,
+	SingleApp,
+	GameServer,
+	UnkownType
+};
+
+
 SDK_Class IClientUtilsMap
 {
 public:
 
-	virtual void __unk0() = 0;
-	virtual void __unk1() = 0;
-	virtual void __unk2() = 0;
-	virtual void __unk3() = 0;
-	virtual void __unk4() = 0;
-	virtual void __unk5() = 0;
-	virtual void __unk6() = 0;
-	virtual void __unk7() = 0;
-	virtual void __unk8() = 0;
-	virtual void __unk9() = 0;
-	virtual void __unk10() = 0;
-	virtual void __unk11() = 0;
-	virtual void __unk12() = 0;
-	virtual uint32_t getNumRunningApps() = 0;
-	virtual void __unk14() = 0;
-	virtual void __unk15() = 0;
-	virtual void __unk16() = 0;
-	virtual bool getOfflineMode() = 0;
-	virtual AppId_t setAppIdForCurrentPipe(const AppId_t appId, const bool a2) = 0;
-	virtual void __unk19() = 0;
-	virtual void __unk20() = 0;
-	virtual void __unk21() = 0;
-	virtual bool isAPICallCompleted(const HAPICall handle, bool* failed) = 0;
-	virtual EAPICallFailureReason getAPICallFailureReason(const HAPICall handle) = 0;
-	virtual bool getAPIcallResult(const HAPICall handle, void* callback, const steamsize_t callbackSize, const ECallback type, bool* failed) = 0;
-	virtual void __unk25() = 0;
-	virtual void __unk26() = 0;
-	virtual void __unk27() = 0;
-	virtual void __unk28() = 0;
-	virtual void __unk29() = 0;
-	virtual void __unk30() = 0;
-	virtual void __unk31() = 0;
-	virtual void __unk32() = 0;
-	virtual void __unk33() = 0;
-	virtual void __unk34() = 0;
-	virtual void __unk35() = 0;
-	virtual void __unk36() = 0;
-	virtual void __unk37() = 0;
-	virtual void __unk38() = 0;
-	virtual void __unk39() = 0;
-	virtual void __unk40() = 0;
-	virtual void __unk41() = 0;
-	virtual void __unk42() = 0;
-	virtual void __unk43() = 0;
-	virtual void __unk44() = 0;
-	virtual void __unk45() = 0;
-	virtual void __unk46() = 0;
-	virtual void __unk47() = 0;
-	virtual void __unk48() = 0;
-	virtual void __unk49() = 0;
-	virtual void __unk50() = 0;
-	virtual void __unk51() = 0;
-	virtual void __unk52() = 0;
-	virtual void __unk53() = 0;
-	virtual void __unk54() = 0;
-	virtual void __unk55() = 0;
-	virtual void __unk56() = 0;
-	virtual void __unk57() = 0;
-	virtual void __unk58() = 0;
-	virtual void __unk59() = 0;
-	virtual void __unk60() = 0;
-	virtual void __unk61() = 0;
-	virtual void __unk62() = 0;
-	virtual void __unk63() = 0;
-	virtual void __unk64() = 0;
-	virtual void __unk65() = 0;
-	virtual void __unk66() = 0;
-	virtual void __unk67() = 0;
-	virtual void __unk68() = 0;
-	virtual void __unk69() = 0;
-	virtual void __unk70() = 0;
-	virtual void __unk71() = 0;
-	virtual void __unk72() = 0;
-	virtual void __unk73() = 0;
-	virtual void __unk74() = 0;
-	virtual void __unk75() = 0;
-	virtual void __unk76() = 0;
-	virtual void __unk77() = 0;
-	virtual void __unk78() = 0;
-	virtual void __unk79() = 0;
-	virtual void __unk80() = 0;
-	virtual void __unk81() = 0;
-	virtual void __unk82() = 0;
-	virtual void __unk83() = 0;
-	virtual void __unk84() = 0;
-	virtual void __unk85() = 0;
-	virtual void __unk86() = 0;
-	virtual void __unk87() = 0;
-	virtual void __unk88() = 0;
-	virtual void __unk89() = 0;
-	virtual void __unk90() = 0;
-	virtual void __unk91() = 0;
-	virtual void __unk92() = 0;
-	virtual void __unk93() = 0;
-	virtual void __unk94() = 0;
-	virtual void __unk95() = 0;
-	virtual void __unk96() = 0;
-	virtual void __unk97() = 0;
-	virtual void __unk98() = 0;
-	virtual void __unk99() = 0;
-	virtual void __unk100() = 0;
-	virtual void __unk101() = 0;
-	virtual void __unk102() = 0;
-	virtual void __unk103() = 0;
-	virtual void __unk104() = 0;
-	virtual void __unk105() = 0;
-	virtual void __unk106() = 0;
-	virtual void __unk107() = 0;
-	virtual void __unk108() = 0;
-	virtual void __unk109() = 0;
-	virtual void __unk110() = 0;
-	virtual void __unk111() = 0;
-	virtual void __unk112() = 0;
-	virtual void __unk113() = 0;
-	virtual void __unk114() = 0;
-	virtual void __unk115() = 0;
+	NAMED_VFUNC(EAPICallFailureReason, getAPICallFailureReason(const HAPICall handle), (this, handle), VFT::IClientUtilsMap_GetAPICallFailureReason)
+	NAMED_VFUNC(bool, getAPIcallResult(const HAPICall handle, void* callback, const steamsize_t callbackSize, const ECallback type, bool* failed), (this, handle, callback, callbackSize, type, failed), VFT::IClientUtilsMap_GetAPICallResult)
+	NAMED_VFUNC(uint32_t, getNumRunningApps(), (this), VFT::IClientUtilsMap_GetNumRunningApps)
+	NAMED_VFUNC(bool, getOfflineMode(), (this), VFT::IClientUtilsMap_GetOfflineMode)
+	NAMED_VFUNC(bool, isAPICallCompleted(const HAPICall handle, bool* failed), (this, handle, failed), VFT::IClientUtilsMap_IsAPICallCompleted)
+	NAMED_VFUNC(AppId_t, setAppIdForCurrentPipe(const AppId_t appId, const bool a2), (this, appId, a2), VFT::IClientUtilsMap_SetAppIDForCurrentPipe)
+	NAMED_VFUNC(void, setLauncherType(const ELauncherType type), (this, type), VFT::IClientUtilsMap_SetLauncherType)
 };

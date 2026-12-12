@@ -2,6 +2,8 @@
 
 #include "types.hpp"
 
+#include "../vft.hpp"
+
 #include <cstdint>
 #include <unordered_map>
 
@@ -177,121 +179,24 @@ SDK_Struct AppUpdateInfo_t
 SDK_Class IClientAppManagerMap
 {
 public:
-
-	//useAppForInstall will decide wheter steam modifies the CSteamClientApps stateflags  (true)
-	//or the CUserAppManager itself (false)
-	virtual EAppUpdateError installApp(const AppId_t appId, const uint32_t libraryIndex, const bool useAppForInstall) = 0;
-	virtual EAppUpdateError uninstallApp(const AppId_t appId) = 0;
-	virtual void* launchApp(const CGameId* gameId, const uint32_t launchOption, const uint32_t arg3, const char* args) = 0;
-	virtual void __unk3() = 0;
-	virtual EAppState getAppInstallState(const AppId_t appId) = 0;
-	virtual steamsize_t getAppInstallDir(const AppId_t appId, char* dir, const steamsize_t dirSize) = 0;
-	virtual void __unk6() = 0;
-	virtual void __unk7() = 0;
-	virtual void __unk8() = 0;
-	virtual void __unk9() = 0;
-	virtual void __unk10() = 0;
-	virtual void __unk11() = 0;
-	virtual void __unk12() = 0;
-	virtual void __unk13() = 0;
-	virtual void __unk14() = 0;
-	virtual steamsize_t getNumInstalledApps() = 0;
-	virtual steamsize_t getInstalledApps(AppId_t* appIds, const steamsize_t appIdSize) = 0;
-	virtual void __unk17() = 0;
-	virtual void __unk18() = 0;
-	virtual void __unk19() = 0;
-	virtual bool getAppUpdateInfo(const AppId_t appId, AppUpdateInfo_t* info) = 0;
-	virtual void __unk21() = 0;
-	virtual void __unk22() = 0;
-	virtual void __unk23() = 0;
-	virtual void __unk24() = 0;
-	virtual void __unk25() = 0;
-	virtual void __unk26() = 0;
-	virtual void __unk27() = 0;
-	virtual void __unk28() = 0;
-	virtual void __unk29() = 0;
-	virtual void __unk30() = 0;
-	virtual void __unk31() = 0;
-	virtual void __unk32() = 0;
-	virtual void __unk33() = 0;
-	virtual void __unk34() = 0;
-	virtual void __unk35() = 0;
-	virtual void __unk36() = 0;
-	virtual void __unk37() = 0;
-	virtual void __unk38() = 0;
-	virtual bool setDownloadingEnabled(const bool enabled) = 0;
-	virtual bool isDownloadingEnabled() = 0;
-	virtual bool getDownloadStats(DownloadStats_t* stats) = 0; //Expects zeroed memory!
-	virtual AppId_t getDownloadingAppId() = 0;
-	virtual void __unk43() = 0;
-	virtual void __unk44() = 0;
-	virtual void __unk45() = 0;
-	virtual void __unk46() = 0;
-	virtual void __unk47() = 0;
-	virtual void __unk48() = 0;
-	virtual void __unk49() = 0;
-	virtual void __unk50() = 0;
-	virtual void __unk51() = 0;
-	virtual void __unk52() = 0;
-	virtual void __unk53() = 0;
-	virtual void __unk54() = 0;
-	virtual void __unk55() = 0;
-	virtual void __unk56() = 0;
-	virtual bool setAppDownloadQueueIndex(const AppId_t appId, const int32_t index) = 0; //All code paths return false
-	virtual int32_t getAppDownloadQueueIndex(const AppId_t appId) = 0; //-1 when not queued
-	virtual void __unk59() = 0;
-	virtual uint32_t getNumAppsInDownloadQueue() = 0;
-	virtual void __unk61() = 0;
-	virtual void __unk62() = 0;
-	virtual void __unk63() = 0;
-	virtual void __unk64() = 0;
-	virtual void __unk65() = 0;
-	virtual void __unk66() = 0;
-	virtual void __unk67() = 0;
-	virtual void __unk68() = 0;
-	virtual void __unk69() = 0;
-	virtual void __unk70() = 0;
-	virtual void __unk71() = 0;
-	virtual void __unk72() = 0;
-	virtual void __unk73() = 0;
-	virtual void __unk74() = 0;
-	virtual uint32_t getNumLibraryFolders() = 0;
-	virtual steamsize_t getLibraryFolderPath(const uint32_t index, char* path, const steamsize_t pathSize) = 0;
-	virtual void __unk77() = 0;
-	virtual void __unk78() = 0;
-	virtual steamsize_t getLibraryFolderLabel(const uint32_t index, char* path, const steamsize_t labelSize) = 0;
-	virtual void __unk80() = 0;
-	virtual void __unk81() = 0;
-	virtual uint32_t getAppLibraryFolder(const AppId_t appId) = 0;
-	virtual void __unk83() = 0;
-	virtual void __unk84() = 0;
-	virtual void __unk85() = 0;
-	virtual void __unk86() = 0;
-	virtual void __unk87() = 0;
-	virtual void __unk88() = 0;
-	virtual void __unk89() = 0;
-	virtual void __unk90() = 0;
-	virtual void __unk91() = 0;
-	virtual void __unk92() = 0;
-	virtual void __unk93() = 0;
-	virtual void __unk94() = 0;
-	virtual void __unk95() = 0;
-	virtual void __unk96() = 0;
-	virtual steamsize_t getLaunchCommandLine(const AppId_t appId, char* cmdLine, const steamsize_t cmdLineSize) = 0;
-	virtual void __unk98() = 0;
-	virtual void __unk99() = 0;
-	virtual void __unk100() = 0;
-	virtual void __unk101() = 0;
-	virtual void __unk102() = 0;
-	virtual void __unk103() = 0;
-	virtual void __unk104() = 0;
-	virtual void __unk105() = 0;
-	virtual void __unk106() = 0;
-	virtual void __unk107() = 0;
-	virtual void __unk108() = 0;
-	virtual void __unk109() = 0;
-	virtual void __unk110() = 0;
-	virtual void __unk111() = 0;
-	virtual void __unk112() = 0;
-	virtual void __unk113() = 0;
+	NAMED_VFUNC(int32_t, getAppDownloadQueueIndex(const AppId_t appId), (this, appId), VFT::IClientAppManagerMap_GetAppDownloadQueueIndex)
+	NAMED_VFUNC(steamsize_t, getAppInstallDir(const AppId_t appId, char* dir, const steamsize_t dirSize), (this, appId, dir, dirSize), VFT::IClientAppManagerMap_GetAppInstallDir)
+	NAMED_VFUNC(EAppState, getAppInstallState(const AppId_t appId), (this, appId), VFT::IClientAppManagerMap_GetAppInstallState)
+	NAMED_VFUNC(uint32_t, getAppLibraryFolder(const AppId_t appId), (this, appId), VFT::IClientAppManagerMap_GetAppLibraryFolder)
+	NAMED_VFUNC(bool, getAppUpdateInfo(const AppId_t appId, AppUpdateInfo_t* info), (this, appId, info), VFT::IClientAppManagerMap_GetUpdateInfo)
+	NAMED_VFUNC(bool, getDownloadStats(DownloadStats_t* stats), (this, stats), VFT::IClientAppManagerMap_GetDownloadStats)
+	NAMED_VFUNC(AppId_t, getDownloadingAppId(), (this), VFT::IClientAppManagerMap_GetDownloadingAppID)
+	NAMED_VFUNC(steamsize_t, getInstalledApps(AppId_t* appIds, const steamsize_t appIdSize), (this, appIds, appIdSize), VFT::IClientAppManagerMap_GetInstalledApps)
+	NAMED_VFUNC(steamsize_t, getLaunchCommandLine(const AppId_t appId, char* cmdLine, const steamsize_t cmdLineSize), (this, appId, cmdLine, cmdLineSize), VFT::IClientAppManagerMap_GetLaunchCommandLine)
+	NAMED_VFUNC(steamsize_t, getLibraryFolderLabel(const uint32_t index, char* path, const steamsize_t labelSize), (this, index, path, labelSize), VFT::IClientAppManagerMap_GetLibraryFolderLabel)
+	NAMED_VFUNC(steamsize_t, getLibraryFolderPath(const uint32_t index, char* path, const steamsize_t pathSize), (this, index, path, pathSize), VFT::IClientAppManagerMap_GetLibraryFolderPath)
+	NAMED_VFUNC(uint32_t, getNumAppsInDownloadQueue(), (this), VFT::IClientAppManagerMap_GetNumAppsInDownloadQueue)
+	NAMED_VFUNC(steamsize_t, getNumInstalledApps(), (this), VFT::IClientAppManagerMap_GetNumInstalledApps)
+	NAMED_VFUNC(uint32_t, getNumLibraryFolders(), (this), VFT::IClientAppManagerMap_GetNumLibraryFolders)
+	NAMED_VFUNC(EAppUpdateError, installApp(const AppId_t appId, const uint32_t libraryIndex, const bool useAppForInstall), (this, appId, libraryIndex, useAppForInstall), VFT::IClientAppManagerMap_InstallApp)
+	NAMED_VFUNC(bool, isDownloadingEnabled(), (this), VFT::IClientAppManagerMap_BIsDownloadingEnabled)
+	NAMED_VFUNC(void*, launchApp(const CGameId* gameId, const uint32_t launchOption, const uint32_t arg3, const char* args), (this, gameId, launchOption, arg3, args), VFT::IClientAppManagerMap_LaunchApp)
+	NAMED_VFUNC(bool, setAppDownloadQueueIndex(const AppId_t appId, const int32_t index), (this, appId, index), VFT::IClientAppManagerMap_SetAppDownloadQueueIndex)
+	NAMED_VFUNC(bool, setDownloadingEnabled(const bool enabled), (this, enabled), VFT::IClientAppManagerMap_SetDownloadingEnabled)
+	NAMED_VFUNC(EAppUpdateError, uninstallApp(const AppId_t appId), (this, appId), VFT::IClientAppManagerMap_UninstallApp)
 };

@@ -102,7 +102,7 @@ bool Steam::init(const bool server)
 	user = client->getUser(hUser, hPipe);
 	utils = client->getUtils(hUser, hPipe);
 
-	user->setLauncherType(ELauncherType::UnkownType);
+	utils->setLauncherType(ELauncherType::UnkownType);
 	utils->setAppIdForCurrentPipe(0, true);
 
 	//TODO: Add launch arg to change
