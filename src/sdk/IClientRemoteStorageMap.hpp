@@ -41,11 +41,11 @@ SDK_Class IClientRemoteStorageMap
 {
 public:
 
-	NAMED_VFUNC(bool, getQuota(const AppId_t appId, uint64_t* quota, uint64_t* maxFiles), (this, appId, quota, maxFiles), VFT::IClientRemoteStorageMap_GetQuota)
-	NAMED_VFUNC(bool, isAppSyncInProgress(const AppId_t appId), (this, appId), VFT::IClientRemoteStorageMap_IsAppSyncInProgress)
-	NAMED_VFUNC(bool, isCloudEnabledForAccount(), (this), VFT::IClientRemoteStorageMap_IsCloudEnabledForAccount)
-	NAMED_VFUNC(bool, isCloudEnabledForApp(const AppId_t appId), (this, appId), VFT::IClientRemoteStorageMap_IsCloudEnabledForApp)
-	NAMED_VFUNC(void, setCloudEnabledForAccount(const bool enable), (this, enable), VFT::IClientRemoteStorageMap_SetCloudEnabledForAccount)
-	NAMED_VFUNC(void, setCloudEnabledForApp(const AppId_t appId, const bool enabled), (this, appId, enabled), VFT::IClientRemoteStorageMap_SetCloudEnabledForApp)
-	NAMED_VFUNC(bool, synchronizeApp(const AppId_t appId, const ERemoteStorageSyncDirection direction, const ERemoteStorageSyncFlags flags), (this, appId, direction, flags), VFT::IClientRemoteStorageMap_SynchronizeApp)
+	VFUNC(bool, getQuota(const AppId_t appId, uint64_t* quota, uint64_t* maxFiles), (this, appId, quota, maxFiles), VFT::IClientRemoteStorageMap_GetQuota)
+	VFUNC(bool, isAppSyncInProgress(const AppId_t appId), (this, appId), VFT::IClientRemoteStorageMap_IsAppSyncInProgress)
+	VFUNC(bool, isCloudEnabledForAccount(), (this), VFT::IClientRemoteStorageMap_IsCloudEnabledForAccount)
+	VFUNC(bool, isCloudEnabledForApp(const AppId_t appId), (this, appId), VFT::IClientRemoteStorageMap_IsCloudEnabledForApp)
+	VFUNC(void, setCloudEnabledForAccount(const bool enable), (this, enable), VFT::IClientRemoteStorageMap_SetCloudEnabledForAccount)
+	VFUNC(void, setCloudEnabledForApp(const AppId_t appId, const bool enabled), (this, appId, enabled), VFT::IClientRemoteStorageMap_SetCloudEnabledForApp)
+	VFUNC(bool, synchronizeApp(const AppId_t appId, const ERemoteStorageSyncDirection direction, const ERemoteStorageSyncFlags flags), (this, appId, direction, flags), VFT::IClientRemoteStorageMap_SynchronizeApp)
 };

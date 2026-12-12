@@ -2049,13 +2049,13 @@ namespace VFT
 }
 
 template<const size_t index, typename T, typename ...Args>
-constexpr T call_named_vfunc(void* thisPtr, Args... args)
+constexpr T call_vfunc(void* thisPtr, Args... args)
 {
 	return reinterpret_cast<T(*)(void*, Args...)>((*reinterpret_cast<uintptr_t***>(thisPtr))[index])(thisPtr, std::forward<Args>(args)...);
 }
 
-#define NAMED_VFUNC(type, name, args, index) \
+#define VFUNC(type, name, args, index) \
 type name \
 { \
-	return call_named_vfunc<index, type>args; \
+	return call_vfunc<index, type>args; \
 }

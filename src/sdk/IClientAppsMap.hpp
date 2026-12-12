@@ -35,8 +35,8 @@ extern const std::unordered_map<EAppType, const char*> EAppTypeStrings;
 SDK_Class IClientAppsMap
 {
 public:
-	NAMED_VFUNC(steamsize_t, getAppData(const AppId_t appId, const char* key, char* out, const steamsize_t outSize), (this, appId, key, out, outSize), VFT::IClientAppsMap_GetAppData)
-	NAMED_VFUNC(EAppType, getAppType(const AppId_t appId), (this, appId), VFT::IClientAppsMap_GetAppType)
-	NAMED_VFUNC(steamsize_t, getAvailableLaunchOptions(const AppId_t appId, uint32_t* options, steamsize_t size), (this, appId, options, size), VFT::IClientAppsMap_GetAvailableLaunchOptions)
-	NAMED_VFUNC(AppId_t, getInternalAppIdFromGameId(const CGameId* gameId), (this, gameId), VFT::IClientAppsMap_GetInternalAppIDFromGameID)
+	VFUNC(steamsize_t, getAppData(const AppId_t appId, const char* key, char* out, const steamsize_t outSize), (this, appId, key, out, outSize), VFT::IClientAppsMap_GetAppData)
+	VFUNC(EAppType, getAppType(const AppId_t appId), (this, appId), VFT::IClientAppsMap_GetAppType)
+	VFUNC(steamsize_t, getAvailableLaunchOptions(const AppId_t appId, uint32_t* options, steamsize_t size), (this, appId, options, size), VFT::IClientAppsMap_GetAvailableLaunchOptions)
+	VFUNC(AppId_t, getInternalAppIdFromGameId(const CGameId* gameId), (this, gameId), VFT::IClientAppsMap_GetInternalAppIDFromGameID)
 };

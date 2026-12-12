@@ -29,11 +29,11 @@ SDK_Class IClientUtilsMap
 {
 public:
 
-	NAMED_VFUNC(EAPICallFailureReason, getAPICallFailureReason(const HAPICall handle), (this, handle), VFT::IClientUtilsMap_GetAPICallFailureReason)
-	NAMED_VFUNC(bool, getAPIcallResult(const HAPICall handle, void* callback, const steamsize_t callbackSize, const ECallback type, bool* failed), (this, handle, callback, callbackSize, type, failed), VFT::IClientUtilsMap_GetAPICallResult)
-	NAMED_VFUNC(uint32_t, getNumRunningApps(), (this), VFT::IClientUtilsMap_GetNumRunningApps)
-	NAMED_VFUNC(bool, getOfflineMode(), (this), VFT::IClientUtilsMap_GetOfflineMode)
-	NAMED_VFUNC(bool, isAPICallCompleted(const HAPICall handle, bool* failed), (this, handle, failed), VFT::IClientUtilsMap_IsAPICallCompleted)
-	NAMED_VFUNC(AppId_t, setAppIdForCurrentPipe(const AppId_t appId, const bool a2), (this, appId, a2), VFT::IClientUtilsMap_SetAppIDForCurrentPipe)
-	NAMED_VFUNC(void, setLauncherType(const ELauncherType type), (this, type), VFT::IClientUtilsMap_SetLauncherType)
+	VFUNC(EAPICallFailureReason, getAPICallFailureReason(const HAPICall handle), (this, handle), VFT::IClientUtilsMap_GetAPICallFailureReason)
+	VFUNC(bool, getAPIcallResult(const HAPICall handle, void* callback, const steamsize_t callbackSize, const ECallback type, bool* failed), (this, handle, callback, callbackSize, type, failed), VFT::IClientUtilsMap_GetAPICallResult)
+	VFUNC(uint32_t, getNumRunningApps(), (this), VFT::IClientUtilsMap_GetNumRunningApps)
+	VFUNC(bool, getOfflineMode(), (this), VFT::IClientUtilsMap_GetOfflineMode)
+	VFUNC(bool, isAPICallCompleted(const HAPICall handle, bool* failed), (this, handle, failed), VFT::IClientUtilsMap_IsAPICallCompleted)
+	VFUNC(AppId_t, setAppIdForCurrentPipe(const AppId_t appId, const bool a2), (this, appId, a2), VFT::IClientUtilsMap_SetAppIDForCurrentPipe)
+	VFUNC(void, setLauncherType(const ELauncherType type), (this, type), VFT::IClientUtilsMap_SetLauncherType)
 };
