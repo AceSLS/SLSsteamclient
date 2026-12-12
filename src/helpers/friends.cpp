@@ -80,7 +80,6 @@ std::string Friends::getInviteLink(const GamePlayed_t& played)
 		Steam::runAsAppId(played.gameId, [](const auto& played, auto& owner)
 		{
 			owner = Steam::matchmaking->getLobbyOwner(played.lobby);
-			Input::print("Owner is %lu\n", owner.id64);
 		}, played, owner);
 
 		out << "joinlobby/" << played.lobby.id64 << "/" << owner.id64;
