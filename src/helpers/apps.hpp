@@ -25,9 +25,12 @@ public:
 
 	const AppId_t appId;
 	const int32_t launchOption;
+	HAPICall launchHandle;
+
 	CTaskLaunchApp(const AppId_t appId, const int32_t launchOption = -1);
 
 	bool run() override;
+	bool onAPICallResult() override;
 	bool onCallback(const CCallback& cb) override;
 };
 

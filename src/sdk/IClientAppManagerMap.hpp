@@ -148,6 +148,13 @@ SDK_Struct AppEventStateChange_t
 	EAppUpdateError error;
 };
 
+SDK_Struct AppLaunchResult_t
+{
+	GameId_t gameId;			//0x0
+	EAppUpdateError error;		//0x8
+	uint8_t __pad0x8[0x200];	//0xC
+};	//0x20C
+
 SDK_Struct AppStateInfo_t
 {
     uint32_t releaseState;				//0x0
@@ -221,7 +228,7 @@ public:
 	VFUNC(bool, getUpdateInfo(const AppId_t appId, AppUpdateInfo_t* info), (this, appId, info), VFT::IClientAppManagerMap_GetUpdateInfo)
 	VFUNC(EAppUpdateError, installApp(const AppId_t appId, const uint32_t libraryIndex, const bool useAppForInstall), (this, appId, libraryIndex, useAppForInstall), VFT::IClientAppManagerMap_InstallApp)
 	VFUNC(bool, isDownloadingEnabled(), (this), VFT::IClientAppManagerMap_BIsDownloadingEnabled)
-	VFUNC(void*, launchApp(const CGameId* gameId, const uint32_t launchOption, const uint32_t arg3, const char* args), (this, gameId, launchOption, arg3, args), VFT::IClientAppManagerMap_LaunchApp)
+	VFUNC(HAPICall, launchApp(const CGameId* gameId, const uint32_t launchOption, const uint32_t arg3, const char* args), (this, gameId, launchOption, arg3, args), VFT::IClientAppManagerMap_LaunchApp)
 	VFUNC(bool, setAppDownloadQueueIndex(const AppId_t appId, const int32_t index), (this, appId, index), VFT::IClientAppManagerMap_SetAppDownloadQueueIndex)
 	VFUNC(bool, setDownloadingEnabled(const bool enabled), (this, enabled), VFT::IClientAppManagerMap_SetDownloadingEnabled)
 	VFUNC(EAppUpdateError, uninstallApp(const AppId_t appId), (this, appId), VFT::IClientAppManagerMap_UninstallApp)

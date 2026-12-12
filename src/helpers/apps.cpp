@@ -104,14 +104,16 @@ bool CTaskLaunchApp::run()
 		option = launchOption;
 	}
 
-	if (!Steam::appMan->launchApp(&gameId, option, 100, ""))
+	launchHandle = Steam::appMan->launchApp(&gameId, option, 100, "");
+
+	if (!launchHandle)
 	{
 		Input::print("Failed to launch app %u!\n", appId);
 		goto failed;
 	}
 
-	Input::print("Launched %u with launch option %u\n", appId, option);
-	__waitingForCallback = true;
+	Input::print("Launching %u with launch option %u\n", appId, option);
+	__waitingForAPICallResult = true;
 	goto done;
 
 failed:
@@ -119,6 +121,47 @@ failed:
 
 done:
 	CTask::run();
+	return true;
+}
+
+bool CTaskLaunchApp::onAPICallResult()
+{
+	bool failed = false;
+
+	if (!Steam::utils->isAPICallCompleted(launchHandle, &failed) && failed)
+	{
+		return false;
+	}
+
+	AppLaunchResult_t result { };
+
+	if (failed)
+	{
+		const auto reason = Steam::utils->getAPICallFailureReason(launchHandle);
+		Input::print("Launch app failed with reason %u!\n", reason);
+		goto failed;
+	}
+
+	if (!Steam::utils->getAPIcallResult(launchHandle, &result, sizeof(result), EAPICall::LaunchApp, &failed))
+	{
+		Input::print("Failed to get API call result for app launch of %u!\n", appId);
+		goto failed;
+	}
+
+	if (result.error != EAppUpdateError::NoError)
+	{
+		Input::print("App launch failed for %u with %s\n", appId, EAppUpdateError_ToString(result.error));
+		goto failed;
+	}
+
+	__waitingForCallback = true;
+	goto done;
+
+failed:
+	__failed = true;
+
+done:
+	CTask::onAPICallResult();
 	return true;
 }
 
@@ -177,11 +220,6 @@ bool CTaskUpdateTicket::run()
 
 bool CTaskUpdateTicket::onCallback(const CCallback& cb)
 {
-	if (!__waitingForCallback)
-	{
-		return false;
-	}
-
 	if (cb.type != ECallback::AppOwnershipTicketReceived)
 	{
 		return false;
@@ -313,25 +351,6 @@ std::string Apps::getName(const AppId_t appId)
 
 bool Apps::launchApp(const GameId_t gameId, const int32_t launchOption)
 {
-	if (!Steam::user->isSubscribed(gameId))
-	{
-		Input::print("Not subscribed to %lu!\n", gameId);
-		return false;
-	}
-
-	AppStateInfo_t info { };
-	if (!Steam::appMan->getAppStateInfo(gameId, &info))
-	{
-		Input::print("Failed to get appstate info for %lu!\n", gameId);
-		return false;
-	}
-
-	if (static_cast<bool>(info.ownershipFlags & EAppOwnershipFlags::Locked))
-	{
-		Input::print("App %lu is locked by a family member! Can't play\n", gameId);
-		return false;
-	}
-
 	//TODO: Add handling for non-steam games
 	Tasks::addTask(std::make_shared<CTaskListLaunchApp>(gameId));
 	return true;
