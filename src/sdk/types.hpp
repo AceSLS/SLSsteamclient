@@ -568,3 +568,11 @@ constexpr T operator ^ (const T& lhs, const T& rhs)
 {
 	return static_cast<T>(static_cast<uint64_t>(lhs) ^ static_cast<uint64_t>(rhs));
 }
+
+struct StopPlayingBorrowedApp_t
+{
+	AppId_t appId;
+	CSteamId owner;
+	int32_t secondsLeft;
+	char ownerName[0x41];
+};

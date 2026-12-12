@@ -199,7 +199,14 @@ void Steam::processCallbacks()
 				}
 				break;
 			}
-			
+			case ECallback::StopPlayingBorrowedApp:
+			{
+				const auto spCb = reinterpret_cast<const StopPlayingBorrowedApp_t*>(cb.callback);
+				const auto name = Apps::getName(spCb->appId);
+				Input::print("Stop playing %s! %i seconds left\n", name.c_str(), spCb->secondsLeft);
+				//TODO: Add notification triggered in server mode
+				break;
+			}
 
 			default:
 				break;
