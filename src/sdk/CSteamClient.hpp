@@ -6,9 +6,9 @@
 #include "IClientConfigStoreMap.hpp"
 #include "IClientFriendsMap.hpp"
 #include "IClientMatchmakingMap.hpp"
-#include "IClientRemoteStorage.hpp"
+#include "IClientRemoteStorageMap.hpp"
 #include "IClientUserMap.hpp"
-#include "IClientUtils.hpp"
+#include "IClientUtilsMap.hpp"
 #include "types.hpp"
 
 
@@ -40,7 +40,7 @@ public:
 	virtual void __unk21() = 0;
 	virtual void __unk22() = 0;
 	virtual void __unk23() = 0;
-	virtual IClientRemoteStorage* getRemoteStorage(const HSteamUser user, const HSteamPipe pipe) = 0;
+	virtual IClientRemoteStorageMap* getRemoteStorage(const HSteamUser user, const HSteamPipe pipe) = 0;
 	virtual void __unk25() = 0;
 	virtual void __unk26() = 0;
 	virtual void __unk27() = 0;

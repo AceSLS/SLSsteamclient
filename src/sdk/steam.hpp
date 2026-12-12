@@ -1,15 +1,7 @@
 #pragma once
 
 #include "CSteamClient.hpp"
-#include "IClientAppManagerMap.hpp"
-#include "IClientAppsMap.hpp"
-#include "IClientConfigStoreMap.hpp"
-#include "IClientFriendsMap.hpp"
-#include "IClientMatchmakingMap.hpp"
-#include "IClientRemoteStorage.hpp"
-#include "IClientUserMap.hpp"
 
-#include "IClientUtils.hpp"
 #include "types.hpp"
 
 #include <dlfcn.h>
@@ -38,7 +30,7 @@ namespace Steam
 	extern IClientConfigStoreMap* config;
 	extern IClientFriendsMap* friends;
 	extern IClientMatchmakingMap* matchmaking;
-	extern IClientRemoteStorage* storage;
+	extern IClientRemoteStorageMap* storage;
 	extern IClientUserMap* user;
 	extern IClientUtilsMap* utils;
 

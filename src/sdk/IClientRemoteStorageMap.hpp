@@ -37,7 +37,7 @@ SDK_Struct RemoteStorageSynced_t
 	const uint32_t __field0x8;	//0x8
 };	//0xC
 
-SDK_Class IClientRemoteStorage
+SDK_Class IClientRemoteStorageMap
 {
 public:
 

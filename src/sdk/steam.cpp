@@ -28,7 +28,7 @@ namespace Steam
 	IClientConfigStoreMap* config;
 	IClientFriendsMap* friends;
 	IClientMatchmakingMap* matchmaking;
-	IClientRemoteStorage* storage;
+	IClientRemoteStorageMap* storage;
 	IClientUserMap* user;
 	IClientUtilsMap* utils;
 

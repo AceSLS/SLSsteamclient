@@ -5,9 +5,9 @@
 #include "IClientCompatMap.hpp"
 #include "IClientConfigStoreMap.hpp"
 #include "IClientFriendsMap.hpp"
-#include "IClientRemoteStorage.hpp"
+#include "IClientRemoteStorageMap.hpp"
 #include "IClientUserMap.hpp"
-#include "IClientUtils.hpp"
+#include "IClientUtilsMap.hpp"
 
 #include "steam.hpp"
 #include "types.hpp"
