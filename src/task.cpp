@@ -1,15 +1,41 @@
 #include "task.hpp"
+#include "input.hpp"
 #include <algorithm>
 
 
-bool CTaskList::run()
+bool CTaskList::waitingForAPICall()
 {
-	//Do not continue when child failed
-	if (__failed)
+	for (const auto& task : tasks)
 	{
-		return false;
+		if (task->completed())
+		{
+			continue;
+		}
+
+		return task->waitingForAPICall();
 	}
 
+	return false;
+}
+
+bool CTaskList::waitingForCallback()
+{
+	//Do not continue when child failed
+	for (const auto& task : tasks)
+	{
+		if (task->completed())
+		{
+			continue;
+		}
+
+		return task->waitingForCallback();
+	}
+
+	return false;
+}
+
+bool CTaskList::run()
+{
 	for(auto& task : tasks)
 	{
 		if (task->completed())
@@ -22,17 +48,35 @@ bool CTaskList::run()
 			return false;
 		}
 
-		const bool ran = task->run();
-		if (ran)
-		{
-			__failed |= task->failed();
-		}
-
+		const auto ran = task->run();
+		updateStates();
 		return ran;
 	}
 
 	__completed = true;
 	return true;
+}
+
+bool CTaskList::onAPICallResult()
+{
+	for (const auto& task : tasks)
+	{
+		if (task->completed())
+		{
+			continue;
+		}
+
+		if (!task->waitingForAPICall())
+		{
+			return false;
+		}
+
+		const auto ran = task->onAPICallResult();
+		updateStates();
+		return ran;
+	}
+
+	return false;
 }
 
 bool CTaskList::onCallback(const CCallback& cb)
@@ -44,10 +88,25 @@ bool CTaskList::onCallback(const CCallback& cb)
 			continue;
 		}
 
-		return task->onCallback(cb);
+		if (!task->waitingForCallback())
+		{
+			return false;
+		}
+
+		const auto ran = task->onCallback(cb);
+		updateStates();
+		return ran;
 	}
 
 	return false;
+}
+
+void CTaskList::updateStates()
+{
+	for (const auto& task : tasks)
+	{
+		__failed |= task->failed();
+	}
 }
 
 std::vector<std::shared_ptr<CTask>> Tasks::tasks;
@@ -69,7 +128,7 @@ void Tasks::runTasks()
 
 	}), tasks.end());
 
-	for (auto& task : tasks)
+	for (const auto& task : tasks)
 	{
 		if (!task->ran())
 		{
@@ -78,12 +137,28 @@ void Tasks::runTasks()
 	}
 }
 
+void Tasks::onAPICallResult()
+{
+	const auto guard = std::lock_guard(tasksMutex);
+
+	for (const auto& task : tasks)
+	{
+		if (task->waitingForAPICall())
+		{
+			task->onAPICallResult();
+		}
+	}
+}
+
 void Tasks::onCallback(const CCallback& cb)
 {
 	const auto guard = std::lock_guard(tasksMutex);
 
-	for (auto& task : tasks)
+	for (const auto& task : tasks)
 	{
-		task->onCallback(cb);
+		if (task->waitingForCallback())
+		{
+			task->onCallback(cb);
+		}
 	}
 }

@@ -209,6 +209,8 @@ void Steam::processCallbacks()
 
 		Steam::FreeLastCallback(hPipe);
 	}
+
+	Tasks::onAPICallResult();
 }
 
 void Steam::shutdown()
