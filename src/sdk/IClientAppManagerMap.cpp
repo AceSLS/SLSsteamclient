@@ -1,5 +1,14 @@
 #include "IClientAppManagerMap.hpp"
 
+const std::unordered_map<EAppReleaseState, const char*> EAppReleaseStateStrings
+{
+	std::make_pair(EAppReleaseState::Unknown, "Unknown"),
+	std::make_pair(EAppReleaseState::Unavailable, "Unavailable"),
+	std::make_pair(EAppReleaseState::Prerelease, "Pre Release"),
+	std::make_pair(EAppReleaseState::Preloadonly, "Preload only"),
+	std::make_pair(EAppReleaseState::Released, "Released"),
+	std::make_pair(EAppReleaseState::Disabled, "Disabled"),
+};
 
 const std::unordered_map<EAppState, const char*> EAppStateStrings
 {

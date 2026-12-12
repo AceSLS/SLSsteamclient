@@ -8,6 +8,17 @@
 #include <unordered_map>
 
 
+enum class EAppReleaseState
+{
+	Unknown = 0,
+	Unavailable = 1,
+	Prerelease = 2,
+	Preloadonly = 3,
+	Released = 4,
+	Disabled = 5,
+};
+extern const std::unordered_map<EAppReleaseState, const char*> EAppReleaseStateStrings;
+
 enum class EAppState : uint32_t
 {
 	Uninstalled = 1 << 0,
@@ -137,14 +148,18 @@ SDK_Struct AppEventStateChange_t
 	EAppUpdateError error;
 };
 
-SDK_Struct DownloadStats_t
+SDK_Struct AppStateInfo_t
 {
-	uint32_t connections;
-    uint32_t bytesPerSecond;
-    uint64_t totalBytesDownloaded;
-    uint32_t dword10;
-    uint64_t qword14;
-    char char1C[512]; //Gets filled in with a string from one of m_pRemoteClientManager's virtual function calls
+    uint32_t releaseState;				//0x0
+    EAppOwnershipFlags ownershipFlags;	//0x4
+    uint8_t __pad0x8[0x4];				//0x8
+    uint32_t ownerAccountId;			//0xC
+    uint8_t __pad0x10[0x4];				//0x10
+    int32_t subscriptionTime;			//0x14
+    uint8_t __pad0x18[0x4];				//0x18
+    timestamp_t expireTime;				//0x1C
+    uint32_t subId;						//0x20
+    uint8_t __pad0x20[4];				//0x24
 };
 
 SDK_Struct AppUpdateInfo_t
@@ -176,6 +191,16 @@ SDK_Struct AppUpdateInfo_t
 	Progress_t commit;				//0xE0
 };	//0xF8
 
+SDK_Struct DownloadStats_t
+{
+	uint32_t connections;
+	uint32_t bytesPerSecond;
+	uint64_t totalBytesDownloaded;
+	uint32_t dword10;
+	uint64_t qword14;
+	char char1C[512]; //Gets filled in with a string from one of m_pRemoteClientManager's virtual function calls
+};
+
 SDK_Class IClientAppManagerMap
 {
 public:
@@ -193,6 +218,7 @@ public:
 	VFUNC(uint32_t, getNumAppsInDownloadQueue(), (this), VFT::IClientAppManagerMap_GetNumAppsInDownloadQueue)
 	VFUNC(steamsize_t, getNumInstalledApps(), (this), VFT::IClientAppManagerMap_GetNumInstalledApps)
 	VFUNC(uint32_t, getNumLibraryFolders(), (this), VFT::IClientAppManagerMap_GetNumLibraryFolders)
+	VFUNC(bool, getUpdateInfo(const AppId_t appId, AppUpdateInfo_t* info), (this, appId, info), VFT::IClientAppManagerMap_GetUpdateInfo)
 	VFUNC(EAppUpdateError, installApp(const AppId_t appId, const uint32_t libraryIndex, const bool useAppForInstall), (this, appId, libraryIndex, useAppForInstall), VFT::IClientAppManagerMap_InstallApp)
 	VFUNC(bool, isDownloadingEnabled(), (this), VFT::IClientAppManagerMap_BIsDownloadingEnabled)
 	VFUNC(void*, launchApp(const CGameId* gameId, const uint32_t launchOption, const uint32_t arg3, const char* args), (this, gameId, launchOption, arg3, args), VFT::IClientAppManagerMap_LaunchApp)

@@ -14,6 +14,7 @@ constexpr uint32_t MAX_PATH_SIZE = 4096; //Spitballed
 constexpr uint32_t MAX_FRIENDS_NUM = 2048; //Spitballed
 
 typedef uint32_t steamsize_t;
+typedef uint32_t timestamp_t;
 
 typedef uint32_t HSteamPipe;
 typedef uint32_t HSteamUser;
@@ -22,6 +23,30 @@ typedef uint64_t HAPICall;
 typedef uint32_t AppId_t;
 typedef uint64_t GameId_t;
 
+enum class EAppOwnershipFlags
+{
+	Subscribed = 1 << 0,
+	Free = 1 << 1,
+	RegionRestricted = 1 << 2,
+	LowViolence = 1 << 3,
+	InvalidPlatform = 1 << 4,
+	Borrowed = 1 << 5,
+	FreeWeekend = 1 << 6,
+	Retail = 1 << 7,
+	Locked = 1 << 8,
+	Pending = 1 << 9,
+	Expired = 1 << 10,
+	Permanent = 1 << 11,
+	Recurring = 1 << 12,
+	Canceled = 1 << 13,
+	AutoGrant = 1 << 14,
+	PendingGift = 1 << 15,
+	SiteLicense = 1 << 18,
+	LegacyFreeSub = 1 << 19,
+	InvalidOSType = 1 << 20,
+	TimedTrial = 1 << 21,
+};
+extern const std::unordered_map<EAppOwnershipFlags, const char*> EAppOwnershipFlagsStrings;
 
 enum class ECallback : uint32_t
 {

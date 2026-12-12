@@ -1,6 +1,30 @@
 #include "types.hpp"
 
 
+const std::unordered_map<EAppOwnershipFlags, const char*> EAppOwnershipFlagsStrings
+{
+	std::make_pair(EAppOwnershipFlags::Subscribed, "Subscribed"),
+	std::make_pair(EAppOwnershipFlags::Free, "Free"),
+	std::make_pair(EAppOwnershipFlags::RegionRestricted, "Region restricted"),
+	std::make_pair(EAppOwnershipFlags::LowViolence, "Low Violence"),
+	std::make_pair(EAppOwnershipFlags::InvalidPlatform, "Invalid Platform"),
+	std::make_pair(EAppOwnershipFlags::Borrowed, "Borrowed"),
+	std::make_pair(EAppOwnershipFlags::FreeWeekend, "Free Weekend"),
+	std::make_pair(EAppOwnershipFlags::Retail, "Retail"),
+	std::make_pair(EAppOwnershipFlags::Locked, "Locked"),
+	std::make_pair(EAppOwnershipFlags::Pending, "Pending"),
+	std::make_pair(EAppOwnershipFlags::Expired, "Expired"),
+	std::make_pair(EAppOwnershipFlags::Permanent, "Permanent"),
+	std::make_pair(EAppOwnershipFlags::Recurring, "Recurring"),
+	std::make_pair(EAppOwnershipFlags::Canceled, "Canceled"),
+	std::make_pair(EAppOwnershipFlags::AutoGrant, "Auto Grant"),
+	std::make_pair(EAppOwnershipFlags::PendingGift, "Pending Gift"),
+	std::make_pair(EAppOwnershipFlags::SiteLicense, "Site License"),
+	std::make_pair(EAppOwnershipFlags::LegacyFreeSub, "Legacy Free Sub"),
+	std::make_pair(EAppOwnershipFlags::InvalidOSType, "Invalid OS Type"),
+	std::make_pair(EAppOwnershipFlags::TimedTrial, "Timed Trial"),
+};
+
 const std::unordered_map<ECallback, const char*> ECallbackStrings
 {
 	std::make_pair(ECallback::AppConfigChanged, "AppConfigChanged"),

@@ -319,6 +319,19 @@ bool Apps::launchApp(const GameId_t gameId, const int32_t launchOption)
 		return false;
 	}
 
+	AppStateInfo_t info { };
+	if (!Steam::appMan->getAppStateInfo(gameId, &info))
+	{
+		Input::print("Failed to get appstate info for %lu!\n", gameId);
+		return false;
+	}
+
+	if (static_cast<bool>(info.ownershipFlags & EAppOwnershipFlags::Locked))
+	{
+		Input::print("App %lu is locked by a family member! Can't play\n", gameId);
+		return false;
+	}
+
 	//TODO: Add handling for non-steam games
 	Tasks::addTask(std::make_shared<CTaskListLaunchApp>(gameId));
 	return true;
