@@ -15,6 +15,8 @@
 #include <utility>
 #include <vector>
 
+#include <readline/readline.h>
+
 
 const std::unordered_map<ECommandArgument, const char*> ECommandArgumentStrings
 {
@@ -119,7 +121,7 @@ bool Argument_t::parseCloudDirection(const std::string& arg, ERemoteStorageSyncD
 
 bool Argument_t::parseFriend(const std::string& arg, Friend_t& out, std::string& err) const
 {
-	const auto friends = Friends::getFriends();
+	const auto friends = Friends::getFriends(true);
 
 	for (const auto& frnd : friends)
 	{
@@ -253,7 +255,7 @@ std::vector<std::string> CCommand::autocomplete(const std::string& input, const 
 	}
 	else if (arg.type == ECommandArgument::Friend)
 	{
-		const auto friends = Friends::getFriends();
+		const auto friends = Friends::getFriends(true);
 		for (const auto& frnd : friends)
 		{
 			collectArg(frnd.name);
@@ -1152,7 +1154,7 @@ void Commands::addCommand(const std::string& cmd, const std::string& desc, const
 	commands.emplace_back(cmd, desc, args, run);
 }
 
-const CCommand* Commands::getCmd(const std::string& input, std::vector<std::string>& argsOut, const bool includePadding)
+const CCommand* Commands::getCmd(const std::string& input, std::vector<std::string>& argsOut)
 {
 	if (input.size() < 1)
 	{
@@ -1165,8 +1167,8 @@ const CCommand* Commands::getCmd(const std::string& input, std::vector<std::stri
 	auto out = std::ostringstream();
 
 	auto quoted = 0u;
-	constexpr auto quotes = "\"\'";
-	static const auto quotesSize = strlen(quotes);
+	const auto quotes = rl_completer_quote_characters;
+	const auto quotesSize = strlen(quotes);
 
 	while(in >> seq)
 	{

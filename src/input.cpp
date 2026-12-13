@@ -24,7 +24,7 @@ static char* completeCommand(const char* text, int state)
 
 		auto args = std::vector<std::string>();
 		const auto buf = std::string(rl_line_buffer, currentEnd);
-		const auto cmd = Commands::getCmd(buf, args, true);
+		const auto cmd = Commands::getCmd(buf, args);
 
 		if (cmd)
 		{
@@ -61,9 +61,6 @@ static char* completeCommand(const char* text, int state)
 static char** completeCommand(const char* text, int start, int end)
 {
 	rl_attempted_completion_over = 1;
-	rl_completer_quote_characters = "\"'";
-	rl_filename_quoting_desired = 1;
-
 	currentEnd = end;
 
 	return rl_completion_matches(text, completeCommand);
@@ -75,6 +72,9 @@ std::thread Input::inputThread;
 
 void Input::inputLoop()
 {
+	rl_completer_quote_characters = "\"'";
+	rl_filename_quoting_desired = 1;
+	rl_sort_completion_matches = 0;
 	rl_attempted_completion_function = completeCommand;
 
 	for (;;)
