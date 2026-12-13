@@ -1,5 +1,7 @@
 #include "utils.hpp"
 
+#include "input.hpp"
+
 #include <cmath>
 #include <cstdarg>
 #include <cstdint>
@@ -8,6 +10,31 @@
 #include <regex>
 #include <sstream>
 
+#include <dbus/dbus.h>
+
+
+std::string Utils::bytesToString(const uint64_t num)
+{
+	constexpr auto UNIT_SIZE = 1000;
+	const auto UNITS = std::vector<std::string>{ "B", "KB", "MB", "GB", "TB", "PT" };
+
+	auto i = 0u;
+	while (i < UNITS.size())
+	{
+		const auto unitSize = num / pow(UNIT_SIZE, i);
+		if (unitSize < UNIT_SIZE)
+		{
+			break;
+		}
+
+		i++;
+	}
+
+	const auto unitSize = num / pow(1024, i);
+	char format[32];
+	snprintf(format, sizeof(format), "%.2f%s", unitSize, UNITS[i].c_str());
+	return format;
+}
 
 std::string Utils::format(const char* format, ...)
 {
@@ -114,27 +141,80 @@ std::string Utils::hexdump(const void* address, const size_t size)
 	return ss.str();
 }
 
-std::string Utils::bytesToString(const uint64_t num)
+bool Utils::notify(const char* title, const char* text, const int timeOut)
 {
-	constexpr auto UNIT_SIZE = 1000;
-	const auto UNITS = std::vector<std::string>{ "B", "KB", "MB", "GB", "TB", "PT" };
+	constexpr const char *app_name = "SLSsteamclient";
+	constexpr const char *app_icon = "";
 
-	auto i = 0u;
-	while (i < UNITS.size())
+	DBusError error;
+	DBusMessage* msg = nullptr;
+	dbus_uint32_t replaces_id = 0;
+	DBusMessageIter args, array;
+	bool success = false;
+
+	dbus_error_init(&error);
+	DBusConnection* conn = dbus_bus_get(DBUS_BUS_SESSION, &error);
+
+	if (dbus_error_is_set(&error))
 	{
-		const auto unitSize = num / pow(UNIT_SIZE, i);
-		if (unitSize < UNIT_SIZE)
-		{
-			break;
-		}
-
-		i++;
+		Input::print("DBus connection error: %s\n", error.message);
+		goto failed;
 	}
 
-	const auto unitSize = num / pow(1024, i);
-	char format[32];
-	snprintf(format, sizeof(format), "%.2f%s", unitSize, UNITS[i].c_str());
-	return format;
+	msg = dbus_message_new_method_call
+	(
+		"org.freedesktop.Notifications",
+		"/org/freedesktop/Notifications",
+		"org.freedesktop.Notifications",
+		"Notify"
+	);
+
+	if (!msg)
+	{
+		Input::print("Failed to create new dbus method call!\n");
+		goto failed;
+	}
+
+	//TODO: Add support for urgency
+
+	dbus_message_iter_init_append(msg, &args);
+
+	dbus_message_iter_append_basic(&args, DBUS_TYPE_STRING, &app_name);
+	dbus_message_iter_append_basic(&args, DBUS_TYPE_UINT32, &replaces_id);
+	dbus_message_iter_append_basic(&args, DBUS_TYPE_STRING, &app_icon);
+	dbus_message_iter_append_basic(&args, DBUS_TYPE_STRING, &title);
+	dbus_message_iter_append_basic(&args, DBUS_TYPE_STRING, &text);
+
+	dbus_message_iter_open_container(&args, DBUS_TYPE_ARRAY, "s", &array);
+	dbus_message_iter_close_container(&args, &array);
+
+	dbus_message_iter_open_container(&args, DBUS_TYPE_ARRAY, "{sv}", &array);
+	dbus_message_iter_close_container(&args, &array);
+
+	dbus_message_iter_append_basic(&args, DBUS_TYPE_INT32, &timeOut);
+
+	if (!dbus_connection_send(conn, msg, nullptr))
+	{
+		Input::print("Failed to send msg to dbus connection!\n");
+		goto failed;
+	}
+
+	dbus_connection_flush(conn);
+	success = true;
+
+failed:
+	if (conn)
+	{
+		dbus_connection_unref(conn);
+	}
+
+	if (msg)
+	{
+		dbus_message_unref(msg);
+	}
+
+	dbus_error_free(&error);
+	return success;
 }
 
 std::vector<std::string> Utils::strsplit(const std::string& str, const std::string& delimeter)

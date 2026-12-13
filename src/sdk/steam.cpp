@@ -4,6 +4,7 @@
 
 #include "../input.hpp"
 #include "../task.hpp"
+#include "../utils.hpp"
 
 #include <csignal>
 #include <cstring>
@@ -267,8 +268,13 @@ void Steam::processCallbacks()
 			{
 				const auto spCb = reinterpret_cast<const StopPlayingBorrowedApp_t*>(cb.callback);
 				const auto name = Apps::getName(spCb->appId);
+
+				if (serverMode)
+				{
+					Utils::notify("Family share", Utils::format("Stop playing %s! %i seconds left", name.c_str(), spCb->secondsLeft).c_str());
+				}
+
 				Input::print("Stop playing %s! %i seconds left\n", name.c_str(), spCb->secondsLeft);
-				//TODO: Add notification triggered in server mode
 				break;
 			}
 

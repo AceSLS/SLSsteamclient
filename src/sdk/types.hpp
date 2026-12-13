@@ -569,10 +569,10 @@ constexpr T operator ^ (const T& lhs, const T& rhs)
 	return static_cast<T>(static_cast<uint64_t>(lhs) ^ static_cast<uint64_t>(rhs));
 }
 
-struct StopPlayingBorrowedApp_t
+SDK_Struct StopPlayingBorrowedApp_t
 {
-	AppId_t appId;
-	CSteamId owner;
-	int32_t secondsLeft;
-	char ownerName[0x41];
-};
+	AppId_t appId;			//0x0
+	CSteamId owner;			//0x4
+	int32_t secondsLeft;	//0xC
+	char ownerName[0x41];	//0x10
+};	//0x54
