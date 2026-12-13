@@ -138,7 +138,7 @@ bool CTaskLaunchApp::onAPICallResult()
 	if (failed)
 	{
 		const auto reason = Steam::utils->getAPICallFailureReason(launchHandle);
-		Input::print("Launch app failed with reason %u!\n", reason);
+		Input::print("Launch app failed with reason %u!\n", static_cast<uint32_t>(reason));
 		goto failed;
 	}
 
