@@ -12,7 +12,7 @@
 #include "types.hpp"
 
 
-class CSteamClient
+SDK_Class CSteamClient
 {
 public:
 

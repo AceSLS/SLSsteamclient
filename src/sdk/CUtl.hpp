@@ -1,17 +1,19 @@
 #pragma once
 
+#include "types.hpp"
+
 #include <cstdint>
 
 
 template<typename T>
-class CUtlMem
+SDK_Class CUtlMem
 {
 	T* mem;
 	uint32_t alloc;
 	uint32_t growSize;
 };
 
-class CUtlBuffer : public CUtlMem<uint8_t>
+SDK_Class CUtlBuffer : public CUtlMem<uint8_t>
 {
 	typedef int(*CUtlBuffer_Function1_t)(void*);
 	typedef bool(*CUtlBuffer_Resize_t)(void*, int32_t);

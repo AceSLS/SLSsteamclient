@@ -506,7 +506,7 @@ enum class EResult : uint32_t
 extern const std::unordered_map<EResult, const char*> EResultStrings;
 const char* EResult_ToString(const EResult result);
 
-class CCallback
+SDK_Class CCallback
 {
 public:
 	HSteamUser user;
@@ -515,7 +515,7 @@ public:
 	uint32_t callbackSize;
 };
 
-class CGameId
+SDK_Class CGameId
 {
 public:
 
@@ -533,7 +533,7 @@ private:
 	uint8_t __pad0x8[0x10];
 };
 
-class CSteamId
+SDK_Class CSteamId
 {
 public:
 
