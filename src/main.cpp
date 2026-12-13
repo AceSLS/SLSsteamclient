@@ -69,10 +69,10 @@ int main(int nArgs, const char** ppChArgs)
 
 	static std::atomic_bool exit = false;
 
-	std::signal(SIGINT, [](int sig)
+	std::signal(SIGTERM, [](int sig)
 	{
 		exit = true;
-		Input::print("SIGINT received! Shutting down...\n");
+		Input::print("SIGTERM received! Shutting down...\n");
 	});
 
 	while (!Steam::exit && !exit)

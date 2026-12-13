@@ -306,7 +306,7 @@ void Steam::shutdown(const bool full)
 		return;
 	}
 
-	if (kill(pid, SIGINT) != 0)
+	if (kill(pid, SIGTERM) != 0)
 	{
 		Input::print("Failed to kill the global steam instance! Error %s\n", std::strerror(errno));
 	}
