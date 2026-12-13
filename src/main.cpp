@@ -75,7 +75,7 @@ int main(int nArgs, const char** ppChArgs)
 		Input::print("SIGINT received! Shutting down...\n");
 	});
 
-	while (!exit)
+	while (!Steam::exit && !exit)
 	{
 		usleep(1000 * 100);
 
@@ -137,9 +137,6 @@ int main(int nArgs, const char** ppChArgs)
 	}
 
 	Input::shutdown();
-	Steam::shutdown();
-
-	Input::print("Bye\n");
 
 	return 0;
 }

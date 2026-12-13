@@ -5,6 +5,8 @@
 #include "types.hpp"
 
 #include <dlfcn.h>
+#include <filesystem>
+#include <sched.h>
 
 
 namespace Steam
@@ -34,12 +36,17 @@ namespace Steam
 	extern IClientUserMap* user;
 	extern IClientUtilsMap* utils;
 
+	extern bool exit;
 	extern bool serverMode;
+
+	std::filesystem::path getPidFilePath();
+	pid_t getGlobalInstancePId();
+	bool setGlobalInstancePId();
 
 	bool init(const bool server);
 	bool login(const char* username, const char* password);
 	void processCallbacks();
-	void shutdown();
+	void shutdown(const bool full = false);
 
 	template<typename T, typename ...Args>
 	bool runAsAppId(const AppId_t appId, const T& fn, Args&&... args)

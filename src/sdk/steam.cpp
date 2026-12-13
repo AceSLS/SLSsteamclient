@@ -5,6 +5,12 @@
 #include "../input.hpp"
 #include "../task.hpp"
 
+#include <csignal>
+#include <cstring>
+#include <filesystem>
+#include <fstream>
+#include <unistd.h>
+
 
 namespace Steam
 {
@@ -27,7 +33,64 @@ namespace Steam
 	IClientUserMap* user;
 	IClientUtilsMap* utils;
 
+	bool exit;
 	bool serverMode;
+}
+
+std::filesystem::path Steam::getPidFilePath()
+{
+	const auto home = getenv("HOME");
+	if (!home)
+	{
+		Input::print("No HOME set!\n");
+		return "";
+	}
+
+	auto ss = std::ostringstream();
+	ss << home << "/" << ".steam/steam.pid";
+
+	return ss.str();
+}
+
+pid_t Steam::getGlobalInstancePId()
+{
+	const auto path = getPidFilePath();
+	if (path.empty())
+	{
+		return false;
+	}
+
+	auto ifstream = std::ifstream(path);
+	if (!ifstream.is_open())
+	{
+		return -1;
+	}
+
+	pid_t pid;
+	ifstream >> pid;
+
+	return pid;
+}
+
+bool Steam::setGlobalInstancePId()
+{
+	const auto path = getPidFilePath();
+	if (path.empty())
+	{
+		return false;
+	}
+
+	auto ofstream = std::ofstream(path);
+	if (!ofstream.is_open())
+	{
+		Input::print("Failed to open steam.pid!\n");
+		return false;
+	}
+
+	const auto pid = getpid();
+	ofstream << pid;
+
+	return true;
 }
 
 bool Steam::init(const bool server)
@@ -105,6 +168,11 @@ bool Steam::init(const bool server)
 	if (!user->setLanguage("english"))
 	{
 		Input::print("Failed to set language!\n");
+		return false;
+	}
+
+	if (serverMode && !setGlobalInstancePId())
+	{
 		return false;
 	}
 
@@ -216,14 +284,30 @@ void Steam::processCallbacks()
 	Tasks::onAPICallResult();
 }
 
-void Steam::shutdown()
+void Steam::shutdown(const bool full)
 {
-	if (serverMode)
+	exit = true;
+
+	if (!full)
 	{
-		user->logOff();
+		client->releaseUser(hPipe, hUser);
+		client->releaseSteamPipe(hPipe);
 		return;
 	}
 
+	user->logOff();
 	client->releaseUser(hPipe, hUser);
 	client->releaseSteamPipe(hPipe);
+
+	const auto pid = getGlobalInstancePId();
+	if (pid == -1)
+	{
+		Input::print("Failed to stop global instance!\n");
+		return;
+	}
+
+	if (kill(pid, SIGINT) != 0)
+	{
+		Input::print("Failed to kill the global steam instance! Error %s\n", std::strerror(errno));
+	}
 }
