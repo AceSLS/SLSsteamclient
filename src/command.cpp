@@ -311,6 +311,18 @@ static std::string help(const CCommand& cmd, const std::vector<std::string>& arg
 	return ss.str();
 }
 
+static std::string exit(const CCommand& cmd, const std::vector<std::string>& args)
+{
+	Steam::shutdown();
+	return "Bye\n";
+}
+
+static std::string shutdown(const CCommand& cmd, const std::vector<std::string>& args)
+{
+	Steam::shutdown(true);
+	return "Shutting down. Bye\n";
+}
+
 static std::string apps_list(const CCommand& cmd, const std::vector<std::string>& args)
 {
 	const auto apps = Apps::getApps();
@@ -916,18 +928,6 @@ static std::string store(const CCommand& cmd, const std::vector<std::string>& ar
 	return Utils::format("Set %s to %s!\n", args[1].c_str(), args[2].c_str());
 }
 
-static std::string exit(const CCommand& cmd, const std::vector<std::string>& args)
-{
-	Steam::shutdown();
-	return "Bye\n";
-}
-
-static std::string shutdown(const CCommand& cmd, const std::vector<std::string>& args)
-{
-	Steam::shutdown(true);
-	return "Shutting down. Bye\n";
-}
-
 std::vector<CCommand> Commands::commands = std::vector<CCommand>();
 
 void Commands::init()
@@ -938,6 +938,22 @@ void Commands::init()
 		"List all commands",
 		{ },
 		help
+	);
+
+	addCommand
+	(
+		"exit",
+		"Exit the current IPC client",
+		{ },
+		exit
+	);
+
+	addCommand
+	(
+		"shutdown",
+		"Logoff and stop the global steam instance",
+		{ },
+		shutdown
 	);
 
 	addCommand
@@ -1128,22 +1144,6 @@ void Commands::init()
 		"Display status",
 		{ },
 		status
-	);
-
-	addCommand
-	(
-		"exit",
-		"Exit the current IPC client",
-		{ },
-		exit
-	);
-
-	addCommand
-	(
-		"shutdown",
-		"Logoff and stop the global steam instance",
-		{ },
-		shutdown
 	);
 }
 
