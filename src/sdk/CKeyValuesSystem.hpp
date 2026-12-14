@@ -23,7 +23,7 @@ enum EKeyValueType : uint8_t
 extern const std::unordered_map<EKeyValueType, const char*> EKeyValueType_Strings;
 const char* EKeyValueTypeToString(const EKeyValueType type);
 
-struct SteamKeyValues_t
+SDK_Struct SteamKeyValues_t
 {
 	union
 	{
