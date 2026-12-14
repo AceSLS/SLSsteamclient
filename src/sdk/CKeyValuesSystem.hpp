@@ -38,7 +38,7 @@ struct KeyValues_t
 		uint32_t ui32;
 		const char* bstr;
 		int64_t i64;
-	};
+	} v;
 
 	void* field0x8;
 
@@ -46,7 +46,7 @@ struct KeyValues_t
 	{
 		unsigned int symbol : 25;
 		unsigned int type : 4;
-	};
+	} data;
 
 	KeyValues_t* sibling;
 };
