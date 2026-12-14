@@ -343,44 +343,32 @@ static std::string apps_info(const CCommand& cmd, const std::vector<std::string>
 
 	//Binary KV is usually pretty small
 	//TODO: Check with train sim
-	uint8_t data[1024 * 512];
-	const auto size = Steam::apps->getAppDataSection(app.gameId, EAppInfoSection::Common, data, sizeof(data), false);
+	uint8_t binaryCommon[1024 * 512];
+	uint8_t binaryConfig[1024 * 512];
+	uint8_t binaryExtended[1024 * 512];
 
-	if (!size)
+	const auto commonSize = Steam::apps->getAppDataSection(app.gameId, EAppInfoSection::Common, binaryCommon, sizeof(binaryCommon), false);
+	const auto configSize = Steam::apps->getAppDataSection(app.gameId, EAppInfoSection::Config, binaryConfig, sizeof(binaryConfig), false);
+	const auto extendedSize = Steam::apps->getAppDataSection(app.gameId, EAppInfoSection::Extended, binaryExtended, sizeof(binaryExtended), false);
+
+	if (!commonSize || !configSize || !extendedSize)
 	{
 		return Utils::format("Failed to get appInfo for %s!\n", app.name.c_str());
 	}
 
-	KeyValues_t kv;
-	if (!KeyValues_t::readAsBinary(data, kv))
+	KeyValues_t common;
+	KeyValues_t config;
+	KeyValues_t extended;
+	if (!KeyValues_t::readAsBinary(binaryCommon, common) || !KeyValues_t::readAsBinary(binaryConfig, config) || !KeyValues_t::readAsBinary(binaryExtended, extended))
 	{
 		return Utils::format("Failed to parse %s's appInfo!\n", app.name.c_str());
 	}
 
 	auto out = std::ostringstream();
 
-	const static std::function<void(const KeyValues_t& kv, const std::string& hdr)> printKV = [&out](const KeyValues_t& kv, const std::string& hdr)
-	{
-		if (kv.type == KEY_VALUE_TYPE_NONE)
-		{
-			for (const auto& child : kv.children)
-			{
-				const auto nestedHdr = hdr + kv.name + "->";
-				printKV(child, nestedHdr);
-			}
-		}
-		else
-		{
-			if (out.str().size() > 0)
-			{
-				out << "\n";
-			}
-
-			out << hdr << kv.toString();
-		}
-	};
-
-	printKV(kv, "");
+	out << common.toString();
+	out << config.toString();
+	out << extended.toString();
 
 	return out.str();
 }

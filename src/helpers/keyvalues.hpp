@@ -30,7 +30,7 @@ public:
 	std::string bstr;
 	int64_t i64;
 
-	std::string toString() const;
+	std::string toString(const std::string& prefix = "") const;
 
 	static bool readAsBinary(uint8_t* buf, KeyValues_t& out)
 	{
