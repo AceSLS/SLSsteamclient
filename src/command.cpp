@@ -5,11 +5,13 @@
 #include "helpers/apps.hpp"
 #include "helpers/config.hpp"
 #include "helpers/friends.hpp"
+#include "helpers/keyvalues.hpp"
 
 #include "utils.hpp"
 
 #include <algorithm>
 #include <cstring>
+#include <functional>
 #include <sstream>
 #include <unistd.h>
 #include <utility>
@@ -323,6 +325,64 @@ static std::string shutdown(const CCommand& cmd, const std::vector<std::string>&
 {
 	Steam::shutdown(true);
 	return "Shutting down. Bye\n";
+}
+
+static std::string apps_info(const CCommand& cmd, const std::vector<std::string>& args)
+{
+	if (args.size() < 1)
+	{
+		return cmd.getHelp();
+	}
+
+	App_t app;
+	std::string err;
+	if (!cmd.args[0].parseApp(args[0], app, err))
+	{
+		return err;
+	}
+
+	//Binary KV is usually pretty small
+	//TODO: Check with train sim
+	uint8_t data[1024 * 512];
+	const auto size = Steam::apps->getAppDataSection(app.gameId, EAppInfoSection::Common, data, sizeof(data), false);
+
+	if (!size)
+	{
+		return Utils::format("Failed to get appInfo for %s!\n", app.name.c_str());
+	}
+
+	KeyValues_t kv;
+	if (!KeyValues_t::readAsBinary(data, kv))
+	{
+		return Utils::format("Failed to parse %s's appInfo!\n", app.name.c_str());
+	}
+
+	auto out = std::ostringstream();
+
+	const static std::function<void(const KeyValues_t& kv, const std::string& hdr)> printKV = [&out](const KeyValues_t& kv, const std::string& hdr)
+	{
+		if (kv.type == KEY_VALUE_TYPE_NONE)
+		{
+			for (const auto& child : kv.children)
+			{
+				const auto nestedHdr = hdr + kv.name + "->";
+				printKV(child, nestedHdr);
+			}
+		}
+		else
+		{
+			if (out.str().size() > 0)
+			{
+				out << "\n";
+			}
+
+			out << hdr << kv.toString();
+		}
+	};
+
+	printKV(kv, "");
+
+	return out.str();
 }
 
 static std::string apps_list(const CCommand& cmd, const std::vector<std::string>& args)
@@ -956,6 +1016,16 @@ void Commands::init()
 		"Logoff and stop the global steam instance",
 		{ },
 		shutdown
+	);
+
+	addCommand
+	(
+		"ai",
+		"Print appInfo",
+		{
+			Argument_t { ECommandArgument::App }
+		},
+		apps_info
 	);
 
 	addCommand

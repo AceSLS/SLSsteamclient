@@ -23,11 +23,11 @@ enum EKeyValueType : uint8_t
 extern const std::unordered_map<EKeyValueType, const char*> EKeyValueType_Strings;
 const char* EKeyValueTypeToString(const EKeyValueType type);
 
-struct KeyValues_t
+struct SteamKeyValues_t
 {
 	union
 	{
-		KeyValues_t* child;
+		SteamKeyValues_t* child;
 		const char* str;
 		int32_t i;
 		float f;
@@ -48,7 +48,7 @@ struct KeyValues_t
 		unsigned int type : 4;
 	} data;
 
-	KeyValues_t* sibling;
+	SteamKeyValues_t* sibling;
 };
 
 SDK_Class CKeyValuesSystem
