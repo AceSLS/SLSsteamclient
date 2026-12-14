@@ -26,8 +26,9 @@ const std::unordered_map<ECommandArgument, const char*> ECommandArgumentStrings
 	std::make_pair(ECommandArgument::Number, "number"),
 	std::make_pair(ECommandArgument::String, "string"),
 
-	std::make_pair(ECommandArgument::InstalledApp, "app"),
 	std::make_pair(ECommandArgument::App, "app"),
+	std::make_pair(ECommandArgument::InstalledApp, "app"),
+	std::make_pair(ECommandArgument::LaunchOption, "exe"),
 	std::make_pair(ECommandArgument::Library, "library"),
 
 	std::make_pair(ECommandArgument::ConfigStore, "store"),
@@ -65,6 +66,22 @@ bool Argument_t::parseApp(const std::string& arg, App_t& out, std::string& err) 
 	}
 
 	err = Utils::format("App %s not found!\n", arg.c_str());
+	return false;
+}
+
+bool Argument_t::parseLaunchOption(const std::string& arg, const App_t& app, LaunchOption_t& out, std::string& err) const
+{
+	const auto options = Apps::getLaunchOptions(app.gameId);
+	for (const auto& option : options)
+	{
+		if (option.exe == arg || std::to_string(option.index) == arg)
+		{
+			out = option;
+			return true;
+		}
+	}
+
+	err = Utils::format("Launch option %s not found!\n", arg.c_str());
 	return false;
 }
 
@@ -192,8 +209,9 @@ std::string Argument_t::toString() const
 CCommand::CCommand(const std::string& cmd, const std::string& description, const std::vector<Argument_t>& args, const RunFn_t runFn)
 : command(cmd), description(description), args(args), runFn(runFn) { }
 
-std::vector<std::string> CCommand::autocomplete(const std::string& input, const size_t index) const
+std::vector<std::string> CCommand::autocomplete(const std::vector<std::string>& inputArgs, const std::string& input) const
 {
+	const auto index = inputArgs.size() - 1;
 	if (args.size() <= index)
 	{
 		return { };
@@ -228,6 +246,36 @@ std::vector<std::string> CCommand::autocomplete(const std::string& input, const 
 		{
 			collectArg(app.name);
 			collectArg(std::to_string(app.gameId));
+		}
+	}
+	else if (arg.type == ECommandArgument::LaunchOption)
+	{
+		//Specify int since index is size_t
+		for (int i = index - 1; i >= 0; i--)
+		{
+			const auto& arg = args.at(i);
+			if (arg.type != ECommandArgument::App && arg.type != ECommandArgument::InstalledApp)
+			{
+				continue;
+			}
+
+			App_t app;
+			std::string err;
+
+			if (!arg.parseApp(inputArgs[0], app, err))
+			{
+				break;
+			}
+
+			const auto options = Apps::getLaunchOptions(app.gameId);
+
+			for (const auto& option : options)
+			{
+				collectArg(option.exe);
+				collectArg(std::to_string(option.index));
+			}
+
+			break;
 		}
 	}
 	else if (arg.type == ECommandArgument::Library)
@@ -611,6 +659,7 @@ static std::string am_launch(const CCommand& cmd, const std::vector<std::string>
 	}
 
 	App_t app;
+	LaunchOption_t opt { "Default", -1 };
 	std::string err;
 
 	if (!cmd.args[0].parseApp(args[0], app, err))
@@ -618,15 +667,13 @@ static std::string am_launch(const CCommand& cmd, const std::vector<std::string>
 		return err;
 	}
 
-	int32_t launchOption = -1;
-
-	if (args.size() >= 2 && !cmd.args[1].parseNumber(args[1], launchOption, err))
+	if (args.size() >= 2 && !cmd.args[1].parseLaunchOption(args[1], app, opt, err))
 	{
 		return err;
 	}
 
-	Apps::launchApp(app.gameId);
-	return Utils::format("Queued applaunch for %s %i\n", app.name.c_str(), launchOption);
+	Apps::launchApp(app.gameId, opt.index);
+	return Utils::format("Queued applaunch for %s with %s\n", app.name.c_str(), opt.exe.c_str());
 }
 
 static std::string am_uninstall(const CCommand& cmd, const std::vector<std::string>& args)
@@ -1087,7 +1134,8 @@ void Commands::init()
 		"aml",
 		"Launch app",
 		{
-			Argument_t(ECommandArgument::InstalledApp)
+			Argument_t { ECommandArgument::InstalledApp },
+			Argument_t { ECommandArgument::LaunchOption, true }
 		},
 		am_launch
 	);

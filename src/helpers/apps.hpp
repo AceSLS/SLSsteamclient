@@ -50,7 +50,8 @@ class CTaskListLaunchApp : public CTaskList
 public:
 
 	const AppId_t appId;
-	CTaskListLaunchApp(const AppId_t appId);
+	const int32_t launchOption;
+	CTaskListLaunchApp(const AppId_t appId, const int32_t launchOption = -1);
 };
 
 struct App_t
@@ -70,9 +71,7 @@ struct DownloadInfo_t
 struct LaunchOption_t
 {
 	std::string exe;
-	std::string args;
-	std::string type;
-	std::string description;
+	int32_t index;
 };
 
 struct Library_t

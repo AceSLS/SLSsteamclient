@@ -231,25 +231,27 @@ bool CTaskUpdateTicket::onCallback(const CCallback& cb)
 		return false;
 	}
 
-	if (ticketCb->result == EResult::OK)
-	{
-		__completed = true;
-	}
-	else
-	{
-		__failed = true;
-	}
+	//Steam does not check the result, and we shouldn't either
+	//if (ticketCb->result == EResult::OK)
+	//{
+	//	__completed = true;
+	//}
+	//else
+	//{
+	//	__failed = true;
+	//}
 
 	Input::print("Update AppOwnershipTicket for %u %s\n", ticketCb->appId, EResult_ToString(ticketCb->result));
 
+	__completed = true;
 	return true;
 }
 
-CTaskListLaunchApp::CTaskListLaunchApp(const AppId_t appId) : appId(appId)
+CTaskListLaunchApp::CTaskListLaunchApp(const AppId_t appId, const int32_t launchOption) : appId(appId), launchOption(launchOption)
 {
 	tasks.emplace_back(std::make_shared<CTaskUpdateTicket>(appId));
 	tasks.emplace_back(std::make_shared<CTaskSyncCloud>(appId, ERemoteStorageSyncDirection::Down));
-	tasks.emplace_back(std::make_shared<CTaskLaunchApp>(appId));
+	tasks.emplace_back(std::make_shared<CTaskLaunchApp>(appId, launchOption));
 	tasks.emplace_back(std::make_shared<CTaskSyncCloud>(appId, ERemoteStorageSyncDirection::Up));
 }
 
@@ -306,12 +308,17 @@ std::vector<LaunchOption_t> Apps::getLaunchOptions(const AppId_t appId)
 
 	for (auto i = 0u; i < num; i++)
 	{
-		//TODO: Fill in from AppInfo, use for autocomplete in launch app
-		char name[MAX_TITLE_LENGTH];
-		char type[32];
-		char description[64];
+		const auto& option = optionNums[i];
+		const auto exeKey = "config/launch/" + std::to_string(option) + "/executable";
 
-		std::string nameKey = "config/" + std::to_string(i) + "";
+		char exe[256]; //Idk how long filenames can get. Probably max path length
+	
+		if (!Steam::apps->getAppData(appId, exeKey.c_str(), exe, sizeof(exe)))
+		{
+			continue;
+		}
+
+		options.emplace_back(exe, option);
 	}
 
 	return options;
@@ -352,7 +359,7 @@ std::string Apps::getName(const AppId_t appId)
 bool Apps::launchApp(const GameId_t gameId, const int32_t launchOption)
 {
 	//TODO: Add handling for non-steam games
-	Tasks::addTask(std::make_shared<CTaskListLaunchApp>(gameId));
+	Tasks::addTask(std::make_shared<CTaskListLaunchApp>(gameId, launchOption));
 	return true;
 }
 

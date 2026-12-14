@@ -28,7 +28,7 @@ static char* completeCommand(const char* text, int state)
 
 		if (cmd)
 		{
-			const auto completions = cmd->autocomplete(text, args.size() - 1);
+			const auto completions = cmd->autocomplete(args, text);
 			for (const auto& completion : completions)
 			{
 				matches.emplace_back(completion);

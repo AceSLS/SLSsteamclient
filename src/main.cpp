@@ -75,6 +75,12 @@ int main(int nArgs, const char** ppChArgs)
 		Input::print("SIGTERM received! Shutting down...\n");
 	});
 
+	std::signal(SIGINT, [](int sig)
+	{
+		exit = true;
+		Input::print("SIGINT received! Shutting down...!\n");
+	});
+
 	while (!Steam::exit && !exit)
 	{
 		usleep(1000 * 100);

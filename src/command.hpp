@@ -17,8 +17,9 @@ enum class ECommandArgument
 	String,
 
 	//Apps
-	InstalledApp,
 	App,
+	InstalledApp,
+	LaunchOption,
 	Library,
 
 	ConfigStore,
@@ -43,6 +44,7 @@ struct Argument_t
 
 	//Apps
 	bool parseApp(const std::string& arg, App_t& out, std::string& err) const;
+	bool parseLaunchOption(const std::string& arg, const App_t& app, LaunchOption_t& out, std::string& err) const;
 	bool parseLibrary(const std::string& arg, Library_t& out, std::string& err) const;
 
 	//Cloud
@@ -82,7 +84,7 @@ public:
 
 	CCommand(const std::string& cmd, const std::string& description, const std::vector<Argument_t>& args, const RunFn_t runFn);
 
-	std::vector<std::string> autocomplete(const std::string& input, const size_t index) const;
+	std::vector<std::string> autocomplete(const std::vector<std::string>& args, const std::string& input) const;
 	std::string getHelp() const;
 	std::string run(const std::vector<std::string>& args) const;
 };
