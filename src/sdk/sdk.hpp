@@ -1,3 +1,4 @@
+#include "CKeyValuesSystem.hpp"
 #include "CSteamClient.hpp"
 #include "CUtl.hpp"
 #include "IClientAppManagerMap.hpp"

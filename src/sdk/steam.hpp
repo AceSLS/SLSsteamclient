@@ -1,5 +1,6 @@
 #pragma once
 
+#include "CKeyValuesSystem.hpp"
 #include "CSteamClient.hpp"
 
 #include "types.hpp"
@@ -17,11 +18,16 @@ namespace Steam
 	typedef void (*FreeLastCallback_t)(const HSteamPipe);
 	typedef bool (*GetCallback_t)(const HSteamPipe, void*);
 
+	typedef CKeyValuesSystem* (*KeyValuesSystemSteam_t)();
+
 	extern CreateInterface_t CreateInterface;
 	extern FreeLastCallback_t FreeLastCallback;
 	extern GetCallback_t GetCallback;
 
+	extern KeyValuesSystemSteam_t KeyValuesSystemSteam;
+
 	extern CSteamClient* client;
+	extern CKeyValuesSystem* kv;
 
 	extern HSteamPipe hPipe;
 	extern HSteamUser hUser;

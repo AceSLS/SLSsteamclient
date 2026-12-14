@@ -18,8 +18,10 @@ namespace Steam
 	CreateInterface_t CreateInterface;
 	FreeLastCallback_t FreeLastCallback;
 	GetCallback_t GetCallback;
+	KeyValuesSystemSteam_t KeyValuesSystemSteam;
 
 	CSteamClient* client;
+	CKeyValuesSystem* kv;
 
 	HSteamPipe hPipe;
 	HSteamUser hUser;
@@ -99,10 +101,11 @@ bool Steam::init(const bool server)
 	serverMode = server;
 
 	const auto steamclient = dlopen("steamclient.so", RTLD_NOW);
+	const auto vstdlib = dlopen("libvstdlib_s.so", RTLD_NOW);
 
-	if (!steamclient)
+	if (!steamclient || !vstdlib)
 	{
-		Input::print("Failed to open steamclient.so!\n");
+		Input::print("Failed to open required steam libraries.so!\n");
 		return 1;
 	}
 
@@ -111,7 +114,9 @@ bool Steam::init(const bool server)
 	FreeLastCallback = reinterpret_cast<FreeLastCallback_t>(dlsym(steamclient, "Steam_FreeLastCallback"));
 	GetCallback = reinterpret_cast<GetCallback_t>(dlsym(steamclient, "Steam_BGetCallback"));
 
-	if (!CreateInterface || !FreeLastCallback || !GetCallback)
+	KeyValuesSystemSteam = reinterpret_cast<KeyValuesSystemSteam_t>(dlsym(vstdlib, "KeyValuesSystemSteam"));
+
+	if (!CreateInterface || !FreeLastCallback || !GetCallback || !KeyValuesSystemSteam)
 	{
 		Input::print("Failed to find all of steam's exports!\n");
 		return false;
@@ -160,6 +165,8 @@ bool Steam::init(const bool server)
 	storage = client->getRemoteStorage(hUser, hPipe);
 	user = client->getUser(hUser, hPipe);
 	utils = client->getUtils(hUser, hPipe);
+
+	kv = KeyValuesSystemSteam();
 
 	//Set to GameServer+, otherwise persona state changes and some other things won't work
 	utils->setLauncherType(ELauncherType::UnkownType);
