@@ -23,11 +23,10 @@ public:
 	int32_t i;
 	float f;
 	void* p;
-	std::wstring wstr;
+	std::u16string wstr;
 	uint8_t color[4];
 	uint64_t ui64;
 	uint32_t ui32;
-	std::string bstr;
 	int64_t i64;
 
 	std::string toString(const std::string& prefix = "") const;
@@ -101,9 +100,17 @@ public:
 					break;
 
 				case KEY_VALUE_TYPE_WIDESTRING:
-					kv.wstr = *reinterpret_cast<wchar_t*>(buf);
-					buf += kv.wstr.size() * sizeof(wchar_t);
+				{
+					//Steam stores these as char32_t in the KeyValues type
+					//Before writing into a binary buffer
+					//it gets converted to utf 16
+					const auto size = *reinterpret_cast<const uint32_t*>(buf);
+					buf += sizeof(size);
+
+					kv.wstr = std::u16string(reinterpret_cast<char16_t*>(buf), size);
+					buf += kv.wstr.size() * sizeof(char16_t);
 					break;
+				}
 
 				case KEY_VALUE_TYPE_COLOR:
 					memcpy(kv.color, buf, sizeof(color));
@@ -116,8 +123,14 @@ public:
 					break;
 
 				case KEY_VALUE_TYPE_BINARY_STRING:
-					//TODO:
+				{
+					const auto size = *reinterpret_cast<const uint32_t*>(buf);
+					buf += sizeof(size);
+
+					kv.str = std::string(reinterpret_cast<const char*>(buf), size);
+					buf += kv.str.size();
 					break;
+				}
 
 				case KEY_VALUE_TYPE_INT64:
 					kv.i64 = *reinterpret_cast<const int64_t*>(buf);

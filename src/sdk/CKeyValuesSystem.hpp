@@ -32,22 +32,23 @@ SDK_Struct SteamKeyValues_t
 		int32_t i;
 		float f;
 		void* p;
-		const wchar_t* wstr;
+		const char32_t* wstr;
 		uint8_t color[4];
 		uint64_t ui64;
 		uint32_t ui32;
-		const char* bstr;
 		int64_t i64;
 	} v;
 
-	void* field0x8;
+	SteamKeyValues_t* linked; //Used for binary strings
 
 	struct
 	{
 		unsigned int symbol : 25;
 		unsigned int type : 4;
+		unsigned int __unk29 : 3;
 	} data;
 
+	uint32_t field0x14;
 	SteamKeyValues_t* sibling;
 };
 

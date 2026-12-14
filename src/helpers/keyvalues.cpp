@@ -34,9 +34,14 @@ std::string KeyValues_t::toString(const std::string& prefix) const
 			break;
 
 		case KEY_VALUE_TYPE_WIDESTRING:
+			//TODO: Convert, then print
+			//Only function i found was deprecated
+			//Using the c library has something to convert
+			//wchar_t, however those allegedly are usually 32 bits
 			break;
 
 		case KEY_VALUE_TYPE_COLOR:
+			out << color[0] << ", " << color[1] << ", "<< color[2] << ", "<< color[3];
 			break;
 
 		case KEY_VALUE_TYPE_UINT64:
@@ -44,6 +49,7 @@ std::string KeyValues_t::toString(const std::string& prefix) const
 			break;
 
 		case KEY_VALUE_TYPE_BINARY_STRING:
+			out << str;
 			break;
 
 		case KEY_VALUE_TYPE_INT64:
