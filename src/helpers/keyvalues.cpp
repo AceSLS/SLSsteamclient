@@ -13,7 +13,7 @@ std::string KeyValues_t::toString(const std::string& prefix) const
 		case KEY_VALUE_TYPE_NONE:
 			for (const auto& chlild : children)
 			{
-				out << "\n" << chlild.toString(prefix + name + "->");
+				out << "\n" << chlild.toString(prefix + name + "/");
 			}
 			break;
 
