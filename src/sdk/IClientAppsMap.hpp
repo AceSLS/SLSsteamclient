@@ -62,7 +62,7 @@ SDK_Class IClientAppsMap
 {
 public:
 	VFUNC(steamsize_t, getAppData(const AppId_t appId, const char* key, char* out, const steamsize_t outSize), (this, appId, key, out, outSize), VFT::IClientAppsMap_GetAppData)
-	VFUNC(steamsize_t, getAppDataSection(const AppId_t appId, const EAppInfoSection section, uint8_t* out, const steamsize_t outSize, const bool useSymsInsteadOfNames), (this, appId, section, out, outSize, useSymsInsteadOfNames), VFT::IClientAppsMap_GetAppDataSection)
+	VFUNC(steamsize_t, getAppDataSection(const AppId_t appId, const EAppInfoSection section, uint8_t* out, const steamsize_t outSize, const bool useRawSyms), (this, appId, section, out, outSize, useRawSyms), VFT::IClientAppsMap_GetAppDataSection)
 	VFUNC(EAppType, getAppType(const AppId_t appId), (this, appId), VFT::IClientAppsMap_GetAppType)
 	VFUNC(steamsize_t, getAvailableLaunchOptions(const AppId_t appId, uint32_t* options, steamsize_t size), (this, appId, options, size), VFT::IClientAppsMap_GetAvailableLaunchOptions)
 	VFUNC(AppId_t, getInternalAppIdFromGameId(const CGameId* gameId), (this, gameId), VFT::IClientAppsMap_GetInternalAppIDFromGameID)
