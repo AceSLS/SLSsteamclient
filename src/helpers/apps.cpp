@@ -4,8 +4,29 @@
 #include "../utils.hpp"
 
 #include <algorithm>
+#include <cstring>
 #include <unordered_map>
 
+
+App_t::App_t(const GameId_t gameId) : gameId(gameId)
+{
+	name = Apps::getName(gameId);
+}
+
+bool DownloadInfo_t::update()
+{
+	memset(&info, 0, sizeof(info));
+
+	if (!Steam::appMan->getUpdateInfo(gameId, &info))
+	{
+		return false;
+	}
+
+	downloadQueueIndex = Steam::appMan->getAppDownloadQueueIndex(gameId);
+	stateFlags = Steam::appMan->getAppInstallState(gameId);
+
+	return true;
+}
 
 CTaskSyncCloud::CTaskSyncCloud(const AppId_t appId, const ERemoteStorageSyncDirection direction) : appId(appId), direction(direction) {}
 
@@ -276,8 +297,7 @@ std::vector<App_t> Apps::getApps(const bool installedOnly)
 
 	for (const auto& appId : appIds)
 	{
-		const auto title = getName(appId);
-		apps.emplace_back(title, appId);
+		apps.emplace_back(appId);
 	}
 
 	std::sort(apps.begin(), apps.end(), [](const App_t& lhs, const App_t& rhs)
@@ -293,17 +313,8 @@ std::vector<App_t> Apps::getApps(const bool installedOnly)
 
 bool Apps::getDownloadInfo(const AppId_t appId, DownloadInfo_t& info)
 {
-	if (!Steam::appMan->getUpdateInfo(appId, &info.info))
-	{
-		return false;
-	}
-
-	info.gameId = appId;
-	info.name = getName(appId);
-	info.downloadQueueIndex = Steam::appMan->getAppDownloadQueueIndex(appId);
-	info.stateFlags = Steam::appMan->getAppInstallState(appId);
-
-	return true;
+	info = DownloadInfo_t(appId);
+	return info.update();
 }
 
 std::vector<LaunchOption_t> Apps::getLaunchOptions(const AppId_t appId)

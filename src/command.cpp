@@ -860,7 +860,7 @@ static std::string compat_tool(const CCommand& cmd, const std::vector<std::strin
 	if (args.size() < 1)
 	{
 		apps = Apps::getApps(true);
-		apps.emplace_back("Default", 0);
+		apps.emplace_back(0, "Default");
 	}
 	else
 	{

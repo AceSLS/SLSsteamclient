@@ -9,7 +9,7 @@
 #include <vector>
 
 
-class KeyValues_t
+struct KeyValues_t
 {
 public:
 

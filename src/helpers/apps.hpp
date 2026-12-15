@@ -7,6 +7,41 @@
 #include <string>
 
 
+struct App_t
+{
+	GameId_t gameId;
+	std::string name;
+
+	App_t() { }
+	App_t(const GameId_t gameId);
+	App_t(const GameId_t gameId, const std::string& name) : gameId(gameId), name(name) { };
+};
+
+struct DownloadInfo_t : App_t
+{
+	AppUpdateInfo_t info;
+	int32_t downloadQueueIndex;
+	EAppState stateFlags;
+
+	DownloadInfo_t() { }
+	DownloadInfo_t(const GameId_t gameId) : App_t(gameId) { };
+
+	bool update();
+};
+
+struct LaunchOption_t
+{
+	std::string exe;
+	int32_t index;
+};
+
+struct Library_t
+{
+	std::string name;
+	std::string path;
+	uint32_t index;
+};
+
 class CTaskSyncCloud : public CTask
 {
 public:
@@ -54,36 +89,10 @@ public:
 	CTaskListLaunchApp(const AppId_t appId, const int32_t launchOption = -1);
 };
 
-struct App_t
-{
-	std::string name;
-	GameId_t gameId;
-};
-
-struct DownloadInfo_t : App_t
-{
-	AppUpdateInfo_t info;
-	int32_t downloadQueueIndex;
-	EAppState stateFlags;
-};
-
-struct LaunchOption_t
-{
-	std::string exe;
-	int32_t index;
-};
-
-struct Library_t
-{
-	std::string name;
-	std::string path;
-	uint32_t index;
-};
-
 namespace Apps
 {
-	constexpr steamsize_t MAX_LAUNCH_OPTIONS = 16;
-	constexpr steamsize_t MAX_TITLE_LENGTH = 128;
+	constexpr size_t MAX_TITLE_LENGTH = 128;
+	constexpr size_t MAX_LAUNCH_OPTIONS = 16;
 
 	std::vector<App_t> getApps(const bool installedOnly = false);
 	bool getDownloadInfo(const AppId_t appId, DownloadInfo_t& info);
