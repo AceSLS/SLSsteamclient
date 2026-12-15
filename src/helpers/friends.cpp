@@ -6,7 +6,9 @@
 
 #include <algorithm>
 #include <map>
+#include <mutex>
 #include <sstream>
+#include <unordered_set>
 
 #include <nlohmann/json.hpp>
 
@@ -61,9 +63,10 @@ std::vector<Friend_t::Message_t> Friend_t::fetchMessages()
 		{
 			list.emplace_back
 			(
-				jsMsg.at("message").get<std::string>(),
+				steamId,
 				CSteamId(jsMsg.at("accountid").get<uint64_t>()),
-				jsMsg.at("timestamp").get<timestamp_t>()
+				jsMsg.at("timestamp").get<timestamp_t>(),
+				jsMsg.at("message").get<std::string>()
 			);
 		}
 
@@ -80,14 +83,14 @@ std::vector<Friend_t::Message_t> Friend_t::fetchMessages()
 		return lhs.timestamp < rhs.timestamp;
 	});
 
-	const std::lock_guard lock(Friends::messageHistoryMutex);
+	const std::unique_lock lock(Friends::messageHistoryMutex);
 	Friends::messageHistory[steamId.id64] = list;
 
 	return list;
 }
 
 std::unordered_map<uint64_t, std::vector<Friend_t::Message_t>> Friends::messageHistory;
-std::mutex Friends::messageHistoryMutex;
+std::shared_mutex Friends::messageHistoryMutex;
 
 std::vector<Friend_t> Friends::getFriends(const bool includeOffline)
 {
@@ -233,8 +236,8 @@ void Friends::onCallback(const CCallback& cb)
 				Input::print("%s\n", formatted.c_str());
 			}
 
-			const std::lock_guard lock(messageHistoryMutex);
-			messageHistory[fcmCb->chat.id64].emplace_back(message, fcmCb->sender, time);
+			const std::unique_lock lock(messageHistoryMutex);
+			messageHistory[fcmCb->chat.id64].emplace_back(fcmCb->chat, fcmCb->sender, time, message);
 			break;
 		}
 

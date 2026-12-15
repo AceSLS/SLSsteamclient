@@ -2,11 +2,10 @@
 
 #include "../sdk/sdk.hpp"
 
-#include <mutex>
+#include <shared_mutex>
 #include <string>
 #include <unordered_map>
 #include <vector>
-#include <unordered_set>
 
 
 struct Friend_t
@@ -17,9 +16,10 @@ struct Friend_t
 
 	struct Message_t
 	{
-		std::string content;
+		CSteamId chat;
 		CSteamId sender;
 		timestamp_t timestamp;
+		std::string content;
 	};
 
 	Friend_t() { };
@@ -31,7 +31,7 @@ struct Friend_t
 namespace Friends
 {
 	extern std::unordered_map<uint64_t, std::vector<Friend_t::Message_t>> messageHistory;
-	extern std::mutex messageHistoryMutex;
+	extern std::shared_mutex messageHistoryMutex;
 
 	std::vector<Friend_t> getFriends(const bool includeOffline = false);
 	std::string getInviteLink(const GamePlayed_t& played);

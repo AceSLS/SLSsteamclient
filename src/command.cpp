@@ -963,9 +963,49 @@ static std::string friends_invite(const CCommand& cmd, const std::vector<std::st
 
 static std::string friends_message(const CCommand& cmd, const std::vector<std::string>& args)
 {
+	constexpr const char* TIME_FORMAT = "%Y-%m-%d %H:%M:%S";
+
 	if (args.size() < 1)
 	{
-		return cmd.getHelp();
+		std::ostringstream ss;
+		std::vector<Friend_t::Message_t> msgs;
+
+		Friends::messageHistoryMutex.lock_shared();
+		for (const auto& tpl : Friends::messageHistory)
+		{
+			for (const auto& msg : tpl.second)
+			{
+				msgs.emplace_back(msg);
+			}
+		}
+		Friends::messageHistoryMutex.unlock_shared();
+
+		std::sort(msgs.begin(), msgs.end(), [](const auto& lhs, const auto& rhs)
+		{
+			return lhs.timestamp < rhs.timestamp;
+		});
+
+		std::unordered_map<uint64_t, const char*> names;
+		std::ostringstream out;
+		for (const auto& msg : msgs)
+		{
+			if (!names.contains(msg.chat.id64))
+			{
+				names[msg.chat.id64] = Steam::friends->getFriendPersonaName(msg.chat.id64);
+			}
+			if (!names.contains(msg.sender.id64))
+			{
+				names[msg.sender.id64] = Steam::friends->getFriendPersonaName(msg.chat.id64);
+			}
+
+			const auto chat = Steam::friends->getFriendPersonaName(msg.chat);
+			const auto sender = Steam::friends->getFriendPersonaName(msg.sender);
+			const time_t time(msg.timestamp);
+
+			out << std::put_time(std::localtime(&time), TIME_FORMAT) << ": " << chat << " -> " << sender << " -> " << msg.content << "\n";
+		}
+
+		return out.str();
 	}
 
 	Friend_t frnd;
@@ -992,7 +1032,7 @@ static std::string friends_message(const CCommand& cmd, const std::vector<std::s
 			}
 
 			const time_t time(msg.timestamp);
-			out << std::put_time(std::localtime(&time), "%Y-%m-%d %H:%M:%S") << ": " << names.at(msg.sender.id64) << " -> " << msg.content << "\n";
+			out << std::put_time(std::localtime(&time), TIME_FORMAT) << ": " << names.at(msg.sender.id64) << " -> " << msg.content << "\n";
 		}
 
 		return out.str();
