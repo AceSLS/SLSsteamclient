@@ -576,3 +576,9 @@ SDK_Struct StopPlayingBorrowedApp_t
 	int32_t secondsLeft;	//0xC
 	char ownerName[0x41];	//0x10
 };	//0x54
+
+SDK_Struct WebAuthRequestCallback_t
+{
+	bool success;
+	char token[0x400];
+};

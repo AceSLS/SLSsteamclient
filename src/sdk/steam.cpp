@@ -38,6 +38,8 @@ namespace Steam
 
 	bool exit;
 	bool serverMode;
+
+	std::string webAcessToken;
 }
 
 std::filesystem::path Steam::getPidFilePath()
@@ -191,6 +193,7 @@ bool Steam::login(const char* username, const char* password)
 {
 	if (!serverMode)
 	{
+		user->requestWebAuthToken();
 		return true;
 	}
 
@@ -248,6 +251,21 @@ void Steam::processCallbacks()
 			//case ECallback::LicensesUpdated:
 			//	Input::printf("Licenses updated!\n");
 			//	break;
+
+			case ECallback::WebAuthRequestCallback:
+			{
+				const auto warCb = reinterpret_cast<const WebAuthRequestCallback_t*>(cb.callback);
+				if (!warCb->success)
+				{
+					Input::print("Failed to get web access token!\n");
+					break;
+				}
+
+				const auto prefix = std::to_string(user->getSteamId().id64) + "||";
+				webAcessToken = std::string(warCb->token + prefix.size());
+				//Input::print("Got web access token %s\n", webAcessToken.c_str());
+				break;
+			}
 			
 			case ECallback::AppEventStateChange:
 			{

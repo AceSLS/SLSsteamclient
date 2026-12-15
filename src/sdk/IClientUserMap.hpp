@@ -48,6 +48,7 @@ public:
 	VFUNC(void, logOff(), (this), VFT::IClientUserMap_LogOff)
 	VFUNC(EResult, logOn(const CSteamId steamId), (this, steamId), VFT::IClientUserMap_LogOn)
 	VFUNC(bool, loggedOn(), (this), VFT::IClientUserMap_BLoggedOn)
+	VFUNC(void, requestWebAuthToken(), (this), VFT::IClientUserMap_RequestWebAuthToken)
 	VFUNC(bool, setAccountNameForCachedCredentialLogin(const char* username, const bool a2), (this, username, a2), VFT::IClientUserMap_SetAccountNameForCachedCredentialLogin)
 	VFUNC(bool, setLanguage(const char* language), (this, language), VFT::IClientUserMap_SetLanguage)
 	VFUNC(void, setLoginInformation(const char* username, const char* password, const bool remember), (this, username, password, remember), VFT::IClientUserMap_SetLoginInformation)

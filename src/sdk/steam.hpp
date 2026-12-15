@@ -45,6 +45,8 @@ namespace Steam
 	extern bool exit;
 	extern bool serverMode;
 
+	extern std::string webAcessToken;
+
 	std::filesystem::path getPidFilePath();
 	pid_t getGlobalInstancePId();
 	bool setGlobalInstancePId();
