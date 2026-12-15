@@ -11,6 +11,9 @@ struct Friend_t
 	std::string name;
 	CSteamId steamId;
 	EPersonaState personaState;
+
+	Friend_t() { };
+	Friend_t(const CSteamId id);
 };
 
 namespace Friends

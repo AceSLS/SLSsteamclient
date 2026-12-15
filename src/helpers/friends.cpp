@@ -8,6 +8,12 @@
 #include <sstream>
 
 
+Friend_t::Friend_t(const CSteamId steamId) : steamId(steamId)
+{
+	name = Steam::friends->getFriendPersonaName(steamId);
+	personaState = Steam::friends->getFriendPersonaState(steamId);
+}
+
 std::vector<Friend_t> Friends::getFriends(const bool includeOffline)
 {
 	CSteamId steamIds[MAX_FRIENDS_NUM];
@@ -22,16 +28,14 @@ std::vector<Friend_t> Friends::getFriends(const bool includeOffline)
 
 	for (auto i = 0; i < num; i++)
 	{
-		const auto& steamId = steamIds[i];
-		const auto state = Steam::friends->getFriendPersonaState(steamId);
+		auto frnd = Friend_t(steamIds[i]);
 
-		if (!includeOffline && state == EPersonaState::Offline)
+		if (!includeOffline && frnd.personaState == EPersonaState::Offline)
 		{
 			continue;
 		}
 
-		const auto name = Steam::friends->getFriendPersonaName(steamId);
-		friends.emplace_back(name, steamId, state);
+		friends.emplace_back(std::move(frnd));
 	}
 
 	const static auto PRIORITY = std::map<EPersonaState, unsigned int>

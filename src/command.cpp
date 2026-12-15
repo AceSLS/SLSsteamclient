@@ -58,7 +58,7 @@ bool Argument_t::parseApp(const std::string& arg, App_t& out, std::string& err) 
 
 	for (const auto& app : apps)
 	{
-		if (app.name == arg || arg == std::to_string(app.gameId))
+		if (arg == app.name || arg == std::to_string(app.gameId))
 		{
 			out = app;
 			return true;
@@ -74,7 +74,7 @@ bool Argument_t::parseLaunchOption(const std::string& arg, const App_t& app, Lau
 	const auto options = Apps::getLaunchOptions(app.gameId);
 	for (const auto& option : options)
 	{
-		if (option.exe == arg || std::to_string(option.index) == arg)
+		if (arg == option.exe || std::to_string(option.index) == arg)
 		{
 			out = option;
 			return true;
@@ -91,12 +91,11 @@ bool Argument_t::parseLibrary(const std::string& arg, Library_t& out, std::strin
 
 	for (const auto& library : libraries)
 	{
-		if (library.path == arg || arg == std::to_string(library.index))
+		if (arg == library.path || arg == std::to_string(library.index))
 		{
 			out = library;
 			return true;
 		}
-
 	}
 
 	err = Utils::format("Library %s not found!\n", arg.c_str());
@@ -107,7 +106,7 @@ bool Argument_t::parseConfigStore(const std::string& arg, EConfigStore& out, std
 {
 	for (const auto& store : EConfigStoreStrings)
 	{
-		if (store.second == arg)
+		if (arg == store.second)
 		{
 			out = store.first;
 			return true;
@@ -144,14 +143,7 @@ bool Argument_t::parseFriend(const std::string& arg, Friend_t& out, std::string&
 
 	for (const auto& frnd : friends)
 	{
-		if (frnd.name == arg)
-		{
-			out = frnd;
-			return true;
-		}
-
-		const auto idStr = std::to_string(frnd.steamId.id64);
-		if (idStr == arg)
+		if (arg == frnd.name || arg == std::to_string(frnd.steamId.id64))
 		{
 			out = frnd;
 			return true;
