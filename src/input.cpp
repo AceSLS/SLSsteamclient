@@ -22,8 +22,8 @@ static char* completeCommand(const char* text, int state)
 		matches.clear();
 		index = 0;
 
-		auto args = std::vector<std::string>();
-		const auto buf = std::string(rl_line_buffer, currentEnd);
+		std::vector<std::string> args;
+		const std::string buf(rl_line_buffer, currentEnd);
 		const auto cmd = Commands::getCmd(buf, args);
 
 		if (cmd)

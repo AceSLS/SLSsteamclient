@@ -121,7 +121,7 @@ CTaskLaunchApp::CTaskLaunchApp(const AppId_t appId, const int32_t launchOption) 
 
 bool CTaskLaunchApp::run()
 {
-	const auto gameId = CGameId(appId);
+	const CGameId gameId(appId);
 	uint32_t option = 0;
 
 	if (launchOption == -1)
@@ -164,7 +164,7 @@ done:
 
 bool CTaskLaunchApp::onAPICallResult()
 {
-	bool failed = false;
+	auto failed = false;
 
 	if (!Steam::utils->isAPICallCompleted(launchHandle, &failed) && failed)
 	{
@@ -216,7 +216,7 @@ bool CTaskLaunchApp::onCallback(const CCallback& cb)
 		return false;
 	}
 
-	bool isRunning = false;
+	auto isRunning = false;
 
 	const auto numGames = Steam::user->getNumRunningGames();
 	for (auto i = 0u; i < numGames; i++)
@@ -295,7 +295,7 @@ CTaskListLaunchApp::CTaskListLaunchApp(const AppId_t appId, const int32_t launch
 
 std::vector<App_t> Apps::getApps(const bool installedOnly)
 {
-	auto appIds = std::vector<AppId_t>();
+	std::vector<AppId_t> appIds;
 
 	if (installedOnly)
 	{
@@ -309,7 +309,7 @@ std::vector<App_t> Apps::getApps(const bool installedOnly)
 		Steam::user->getSubscribedApps(appIds.data(), appIds.size(), false);
 	}
 
-	auto apps = std::vector<App_t>();
+	std::vector<App_t> apps;
 
 	for (const auto& appId : appIds)
 	{
@@ -338,7 +338,7 @@ std::vector<LaunchOption_t> Apps::getLaunchOptions(const AppId_t appId)
 	uint32_t optionNums[MAX_LAUNCH_OPTIONS];
 	const auto num = Steam::apps->getAvailableLaunchOptions(appId, optionNums, MAX_LAUNCH_OPTIONS);
 
-	auto options = std::vector<LaunchOption_t>();
+	std::vector<LaunchOption_t> options;
 
 	for (auto i = 0u; i < num; i++)
 	{
@@ -352,7 +352,7 @@ std::vector<LaunchOption_t> Apps::getLaunchOptions(const AppId_t appId)
 			continue;
 		}
 
-		options.emplace_back(exe, option);
+		options.emplace_back(std::move(exe), option);
 	}
 
 	return options;
@@ -360,7 +360,7 @@ std::vector<LaunchOption_t> Apps::getLaunchOptions(const AppId_t appId)
 
 std::vector<Library_t> Apps::getLibraries()
 {
-	auto libraries = std::vector<Library_t>();
+	std::vector<Library_t> libraries;
 
 	for (auto i = 0u; i < Steam::appMan->getNumLibraryFolders(); i++)
 	{
@@ -374,7 +374,8 @@ std::string Apps::getName(const AppId_t appId)
 {
 	constexpr const char* NAME_KEY = "common/name";
 
-	static auto cache = std::unordered_map<AppId_t, std::string>();
+	static std::unordered_map<AppId_t, std::string> cache;
+
 	if (!cache.contains(appId))
 	{
 		char nameBuf[MAX_TITLE_LENGTH];

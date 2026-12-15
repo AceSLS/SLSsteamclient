@@ -4,7 +4,7 @@
 
 std::string KeyValues_t::toString(const std::string& prefix) const
 {
-	auto out = std::ostringstream();
+	std::ostringstream out;
 
 	out << prefix << name << ": ";
 

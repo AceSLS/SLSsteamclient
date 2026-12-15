@@ -52,7 +52,7 @@ std::filesystem::path Steam::getPidFilePath()
 		return "";
 	}
 
-	auto ss = std::ostringstream();
+	std::ostringstream ss;
 	ss << home << "/" << ".steam/steam.pid";
 
 	return ss.str();
@@ -66,7 +66,7 @@ pid_t Steam::getGlobalInstancePId()
 		return false;
 	}
 
-	auto ifstream = std::ifstream(path);
+	std::ifstream ifstream(path);
 	if (!ifstream.is_open())
 	{
 		return -1;
@@ -86,7 +86,7 @@ bool Steam::setGlobalInstancePId()
 		return false;
 	}
 
-	auto ofstream = std::ofstream(path);
+	std::ofstream ofstream(path);
 	if (!ofstream.is_open())
 	{
 		Input::print("Failed to open steam.pid!\n");

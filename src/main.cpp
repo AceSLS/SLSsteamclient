@@ -16,7 +16,7 @@
 
 int main(int nArgs, const char** ppChArgs)
 {
-	bool server = true;
+	auto server = true;
 
 	Input::print("nArgs %u\n", nArgs);
 

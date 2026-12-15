@@ -11,7 +11,6 @@
 
 #include <algorithm>
 #include <cstring>
-#include <functional>
 #include <sstream>
 #include <unistd.h>
 #include <utility>
@@ -209,7 +208,7 @@ std::vector<std::string> CCommand::autocomplete(const std::vector<std::string>& 
 		return { };
 	}
 
-	auto matches = std::vector<std::string>();
+	std::vector<std::string> matches;
 
 	const static auto collectArg = [&matches, &input](const std::string& arg)
 	{
@@ -317,7 +316,7 @@ std::vector<std::string> CCommand::autocomplete(const std::vector<std::string>& 
 
 std::string CCommand::getHelp() const
 {
-	auto argsSS = std::ostringstream();
+	std::ostringstream argsSS;
 
 	for (const auto& arg : args)
 	{
@@ -381,11 +380,11 @@ static std::string apps_info(const CCommand& cmd, const std::vector<std::string>
 		return err;
 	}
 
-	auto out = std::ostringstream();
+	std::ostringstream out;
 
 	for (const auto& tpl : EAppInfoSectionStrings)
 	{
-		auto binary = std::vector<uint8_t>();
+		std::vector<uint8_t> binary;
 		const auto size = Steam::apps->getAppDataSection(app.gameId, tpl.first, nullptr, 0, false);
 
 		if (size < 1)
@@ -412,7 +411,7 @@ static std::string apps_info(const CCommand& cmd, const std::vector<std::string>
 static std::string apps_list(const CCommand& cmd, const std::vector<std::string>& args)
 {
 	const auto apps = Apps::getApps();
-	auto ss = std::ostringstream();
+	std::ostringstream ss;
 
 	for (const auto& app : apps)
 	{
@@ -456,7 +455,7 @@ Speed: %s/s
 Total Downloaded: %s
 )";
 
-	auto out = std::ostringstream();
+	std::ostringstream out;
 
 	out << Utils::format
 	(
@@ -468,8 +467,8 @@ Total Downloaded: %s
 
 	const auto apps = Apps::getApps();
 
-	auto queue = std::vector<DownloadInfo_t>();
-	auto needsUpdate = std::vector<DownloadInfo_t>();
+	std::vector<DownloadInfo_t> queue;
+	std::vector<DownloadInfo_t> needsUpdate;
 
 	for (const auto& app : apps)
 	{
@@ -572,7 +571,7 @@ static std::string am_downloads_start_stop(const CCommand& cmd, const std::vecto
 
 static std::string am_downloads_update(const CCommand& cmd, const std::vector<std::string>& args)
 {
-	auto needsUpdate = std::vector<App_t>();
+	std::vector<App_t> needsUpdate;
 
 	if (args.size() < 1)
 	{
@@ -601,7 +600,7 @@ static std::string am_downloads_update(const CCommand& cmd, const std::vector<st
 		needsUpdate.emplace_back(app);
 	}
 
-	auto out = std::ostringstream();
+	std::ostringstream out;
 
 	for (const auto& app : needsUpdate)
 	{
@@ -706,7 +705,7 @@ static std::string am_uninstall(const CCommand& cmd, const std::vector<std::stri
 
 static std::string am_launch_args(const CCommand& cmd, const std::vector<std::string>& args)
 {
-	auto apps = std::vector<App_t>();
+	std::vector<App_t> apps;
 	std::string err;
 
 	if (args.size() < 1)
@@ -725,11 +724,11 @@ static std::string am_launch_args(const CCommand& cmd, const std::vector<std::st
 	}
 
 	const bool singleApp = apps.size() == 1;
-	auto out = std::ostringstream();
+	std::ostringstream out;
 
 	for (const auto& app : apps)
 	{
-		auto keySS = std::ostringstream();
+		std::ostringstream keySS;
 		keySS << "Software\\Valve\\Steam\\Apps\\" << app.gameId << "\\LaunchOptions";
 
 		const auto storedArgs = Steam::config->getString(EConfigStore::UserLocal, keySS.str().c_str(), "");
@@ -756,7 +755,7 @@ static std::string am_launch_args(const CCommand& cmd, const std::vector<std::st
 
 static std::string cloud_enable(const CCommand& cmd, const std::vector<std::string>& args)
 {
-	auto apps = std::vector<App_t>();
+	std::vector<App_t> apps;
 
 	if (args.size() < 1)
 	{
@@ -776,7 +775,7 @@ static std::string cloud_enable(const CCommand& cmd, const std::vector<std::stri
 
 	if (args.size() < 2)
 	{
-		auto out = std::ostringstream();
+		std::ostringstream out;
 
 		for (const auto& app : apps)
 		{
@@ -847,7 +846,7 @@ static std::string compat_tool(const CCommand& cmd, const std::vector<std::strin
 		return "Compatibility layer is disabled!\n";
 	}
 
-	auto apps = std::vector<App_t>();
+	std::vector<App_t> apps;
 
 	if (args.size() < 1)
 	{
@@ -868,7 +867,7 @@ static std::string compat_tool(const CCommand& cmd, const std::vector<std::strin
 
 	if (args.size() < 2)
 	{
-		auto out = std::ostringstream();
+		std::ostringstream out;
 
 		for (const auto& app : apps)
 		{
@@ -902,7 +901,7 @@ static std::string compat_tool(const CCommand& cmd, const std::vector<std::strin
 
 static std::string friends_list(const CCommand& cmd, const std::vector<std::string>& args)
 {
-	bool includeOffline = false;
+	auto includeOffline = false;
 
 	if (args.size() > 0)
 	{
@@ -915,7 +914,7 @@ static std::string friends_list(const CCommand& cmd, const std::vector<std::stri
 	}
 
 	const auto friends = Friends::getFriends(includeOffline);
-	auto out = std::ostringstream();
+	std::ostringstream out;
 
 	for (const auto& frnd : friends)
 	{
@@ -927,7 +926,7 @@ static std::string friends_list(const CCommand& cmd, const std::vector<std::stri
 
 static std::string friends_invite(const CCommand& cmd, const std::vector<std::string>& args)
 {
-	GamePlayed_t gamePlayed;
+	GamePlayed_t gamePlayed { };
 	if (!Steam::friends->getFriendGamePlayed(Steam::user->getSteamId(), &gamePlayed))
 	{
 		return "Failed to get game played on self!\n";
@@ -973,8 +972,8 @@ static std::string friends_message(const CCommand& cmd, const std::vector<std::s
 	{
 		const auto msgs = frnd.fetchMessages();
 
-		auto names = std::unordered_map<uint64_t, const char*>();
-		auto out = std::ostringstream();
+		std::unordered_map<uint64_t, const char*> names;
+		std::ostringstream out;
 
 		for (const auto& msg : msgs)
 		{
@@ -984,7 +983,7 @@ static std::string friends_message(const CCommand& cmd, const std::vector<std::s
 				names[msg.sender.id64] = Steam::friends->getFriendPersonaName(msg.sender);
 			}
 
-			const auto time = static_cast<time_t>(msg.timestamp);
+			const time_t time(msg.timestamp);
 			out << std::put_time(std::localtime(&time), "%Y-%m-%d %H:%M:%S") << ": " << names.at(msg.sender.id64) << " -> " << msg.content << "\n";
 		}
 
@@ -1052,7 +1051,7 @@ static std::string store(const CCommand& cmd, const std::vector<std::string>& ar
 
 	if (args.size() < 3)
 	{
-		auto out = std::ostringstream();
+		std::ostringstream out;
 
 		for (const auto& setting : settings)
 		{
@@ -1328,10 +1327,10 @@ const CCommand* Commands::getCmd(const std::string& input, std::vector<std::stri
 		return nullptr;
 	}
 
-	auto split = std::vector<std::string>();
-	auto in = std::istringstream(input);
-	auto seq = std::string();
-	auto out = std::ostringstream();
+	std::vector<std::string> split;
+	std::istringstream in(input);
+	std::string seq;
+	std::ostringstream out;
 
 	auto quoted = 0u;
 	const auto quotes = rl_completer_quote_characters;

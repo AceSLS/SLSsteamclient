@@ -1,7 +1,7 @@
 #include "CKeyValuesSystem.hpp"
 
 
-extern const std::map<EKeyValueType, const char*> EKeyValueType_Strings
+const std::map<EKeyValueType, const char*> EKeyValueType_Strings
 {
 		std::make_pair(KEY_VALUE_TYPE_NONE, "None"),
 		std::make_pair(KEY_VALUE_TYPE_STRING, "String"),
@@ -15,6 +15,7 @@ extern const std::map<EKeyValueType, const char*> EKeyValueType_Strings
 		std::make_pair(KEY_VALUE_TYPE_BINARY_STRING, "String"),
 		std::make_pair(KEY_VALUE_TYPE_INT64, "Int64"),
 };
+
 const char* EKeyValueTypeToString(const EKeyValueType type)
 {
 	if (EKeyValueType_Strings.contains(type))

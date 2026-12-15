@@ -2,8 +2,6 @@
 
 #include "../sdk/sdk.hpp"
 
-#include "../input.hpp"
-
 #include <cstring>
 #include <string>
 #include <vector>
@@ -33,7 +31,7 @@ public:
 
 	static bool readAsBinary(uint8_t* buf, KeyValues_t& out)
 	{
-		auto kvs = std::vector<KeyValues_t>();
+		std::vector<KeyValues_t> kvs;
 		if (!__readAsBinary(buf, kvs))
 		{
 			return false;
@@ -65,7 +63,7 @@ public:
 			{
 				case KEY_VALUE_TYPE_NONE:
 				{
-					auto childs = std::vector<KeyValues_t>();
+					std::vector<KeyValues_t> childs;
 					if (!__readAsBinary(buf, childs))
 					{
 						return false;

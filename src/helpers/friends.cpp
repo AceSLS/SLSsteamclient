@@ -26,7 +26,7 @@ std::vector<Friend_t::Message_t> Friend_t::fetchMessages()
 		return Friends::messageHistory[steamId.id64];
 	}
 
-	auto url = std::ostringstream();
+	std::ostringstream url;
 	url << "https://api.steampowered.com/IFriendMessagesService/GetRecentMessages/v1/"
 		<< "?access_token=" << Steam::webAcessToken
 		<< "&steamid1=" << Steam::user->getSteamId().id64
@@ -35,7 +35,7 @@ std::vector<Friend_t::Message_t> Friend_t::fetchMessages()
 	std::string jsonStr;
 	const auto res = Curl::downloadString(url.str(), jsonStr);
 
-	auto list = std::vector<Message_t>();
+	std::vector<Message_t> list;
 
 	if (res != CURLE_OK)
 	{
@@ -80,7 +80,7 @@ std::vector<Friend_t::Message_t> Friend_t::fetchMessages()
 		return lhs.timestamp < rhs.timestamp;
 	});
 
-	const auto lock = std::lock_guard(Friends::messageHistoryMutex);
+	const std::lock_guard lock(Friends::messageHistoryMutex);
 	Friends::messageHistory[steamId.id64] = list;
 
 	return list;
@@ -94,7 +94,7 @@ std::vector<Friend_t> Friends::getFriends(const bool includeOffline)
 	CSteamId steamIds[MAX_FRIENDS_NUM];
 	const auto num = Steam::friends->getFriendsArray(steamIds, nullptr, MAX_FRIENDS_NUM, EFriendFlags::Friend);
 
-	auto friends = std::vector<Friend_t>();
+	std::vector<Friend_t> friends;
 
 	if (num == -1)
 	{
@@ -103,7 +103,7 @@ std::vector<Friend_t> Friends::getFriends(const bool includeOffline)
 
 	for (auto i = 0; i < num; i++)
 	{
-		auto frnd = Friend_t(steamIds[i]);
+		Friend_t frnd(steamIds[i]);
 
 		if (!includeOffline && frnd.personaState == EPersonaState::Offline)
 		{
@@ -146,7 +146,7 @@ std::vector<Friend_t> Friends::getFriends(const bool includeOffline)
 
 std::string Friends::getInviteLink(const GamePlayed_t& played)
 {
-	auto out = std::ostringstream();
+	std::ostringstream out;
 	out << "steam://";
 
 	if (played.addr.ip)
@@ -156,10 +156,10 @@ std::string Friends::getInviteLink(const GamePlayed_t& played)
 	else if (played.lobby.id64)
 	{
 		CSteamId owner { };
-		Steam::runAsAppId(played.gameId, [](const auto& played, auto& owner)
+		Steam::runAsAppId(played.gameId, [&owner, &played]()
 		{
 			owner = Steam::matchmaking->getLobbyOwner(played.lobby);
-		}, played, owner);
+		});
 
 		out << "joinlobby/" << played.lobby.id64 << "/" << owner.id64;
 	}
@@ -175,7 +175,7 @@ bool Friends::invite(const CSteamId steamId, const GamePlayed_t& played)
 {
 	if (played.addr.ip)
 	{
-		auto link = std::ostringstream();
+		std::ostringstream link;
 		link << "+connect " << Utils::ipAddrToString(played.addr.ip, played.addr.port);
 
 		return Steam::friends->inviteUserToGame(played.gameId, steamId, link.str().c_str());
@@ -185,7 +185,7 @@ bool Friends::invite(const CSteamId steamId, const GamePlayed_t& played)
 		//We have to do this little dance, since the steamclient.so will refuse sending invites
 		//from inside appId 0 pipes. Only way around it is to use the IClientSharedConnectionMap
 		//to send the CProtoBufMsg<CMsgClientMMSInviteToLobby> ourself
-		bool success = false;
+		auto success = false;
 
 		Steam::runAsAppId(played.gameId, [&steamId, &played, &success]()
 		{
@@ -233,7 +233,7 @@ void Friends::onCallback(const CCallback& cb)
 				Input::print("%s\n", formatted.c_str());
 			}
 
-			const auto lock = std::lock_guard(messageHistoryMutex);
+			const std::lock_guard lock(messageHistoryMutex);
 			messageHistory[fcmCb->chat.id64].emplace_back(message, fcmCb->sender, time);
 			break;
 		}

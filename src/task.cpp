@@ -1,5 +1,5 @@
 #include "task.hpp"
-#include "input.hpp"
+
 #include <algorithm>
 
 
@@ -120,7 +120,7 @@ void Tasks::addTask(const std::shared_ptr<CTask>& task)
 
 void Tasks::runTasks()
 {
-	const auto guard = std::lock_guard(tasksMutex);
+	const std::lock_guard guard(tasksMutex);
 
 	tasks.erase(std::remove_if(tasks.begin(), tasks.end(), [](const auto& task)
 	{
@@ -139,7 +139,7 @@ void Tasks::runTasks()
 
 void Tasks::onAPICallResult()
 {
-	const auto guard = std::lock_guard(tasksMutex);
+	const std::lock_guard guard(tasksMutex);
 
 	for (const auto& task : tasks)
 	{
@@ -152,7 +152,7 @@ void Tasks::onAPICallResult()
 
 void Tasks::onCallback(const CCallback& cb)
 {
-	const auto guard = std::lock_guard(tasksMutex);
+	const std::lock_guard guard(tasksMutex);
 
 	for (const auto& task : tasks)
 	{

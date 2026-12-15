@@ -16,7 +16,7 @@
 std::string Utils::bytesToString(const uint64_t num)
 {
 	constexpr auto UNIT_SIZE = 1000;
-	const auto UNITS = std::vector<std::string>{ "B", "KB", "MB", "GB", "TB", "PT" };
+	const std::vector<std::string> UNITS { "B", "KB", "MB", "GB", "TB", "PT" };
 
 	auto i = 0u;
 	while (i < UNITS.size())
@@ -44,7 +44,7 @@ std::string Utils::format(const char* format, ...)
 
 	const auto size = vsnprintf(nullptr, 0, format, copy) + 1; //Add space for null terminator
 
-	auto ret = std::string();
+	std::string ret;
 	ret.resize(size);
 	vsnprintf(ret.data(), ret.size(), format, args);
 
@@ -219,10 +219,10 @@ failed:
 
 std::vector<std::string> Utils::strsplit(const std::string& str, const std::string& delimeter)
 {
-	auto splits = std::vector<std::string>();
+	std::vector<std::string> splits;
 
 	std::regex delimeterRe(delimeter);
-	auto it = std::sregex_token_iterator(str.begin(), str.end(), delimeterRe, -1);
+	std::sregex_token_iterator it(str.begin(), str.end(), delimeterRe, -1);
 	std::sregex_token_iterator end;
 
 	while (it != end)

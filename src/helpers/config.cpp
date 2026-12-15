@@ -6,7 +6,7 @@
 std::vector<ConfigStoreSetting_t> Config::getSettings(const EConfigStore store, const std::string key)
 {
 	const auto num = Steam::config->getSubKeyCount(store, key.c_str());
-	auto settings = std::vector<ConfigStoreSetting_t>();
+	std::vector<ConfigStoreSetting_t> settings;
 
 	if (!num)
 	{
@@ -18,7 +18,7 @@ std::vector<ConfigStoreSetting_t> Config::getSettings(const EConfigStore store, 
 	{
 		const auto name = Steam::config->getSubKeyName(store, key.c_str(), i);
 
-		auto keySS = std::ostringstream();
+		std::ostringstream keySS;
 		keySS << key << "\\" << name;
 		const auto key = keySS.str();
 
