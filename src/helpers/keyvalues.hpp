@@ -71,9 +71,9 @@ public:
 						return false;
 					}
 
-					for (const auto& child : childs)
+					for (auto& child : childs)
 					{
-						kv.children.emplace_back(child);
+						kv.children.emplace_back(std::move(child));
 					}
 
 					break;
@@ -142,7 +142,7 @@ public:
 
 			}
 
-			out.emplace_back(kv);
+			out.emplace_back(std::move(kv));
 		}
 
 		return out.size() > 0;
