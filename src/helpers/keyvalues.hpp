@@ -47,7 +47,7 @@ public:
 	{
 		for (;;)
 		{
-			auto kv = KeyValues_t { };
+			KeyValues_t kv { };
 
 			kv.type = *reinterpret_cast<const EKeyValueType*>(buf);
 			buf++;

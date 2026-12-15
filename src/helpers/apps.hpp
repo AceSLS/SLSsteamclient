@@ -58,14 +58,13 @@ struct App_t
 {
 	std::string name;
 	GameId_t gameId;
-	int32_t downloadQueueIndex;
-	EAppState stateFlags;
 };
 
-struct DownloadInfo_t
+struct DownloadInfo_t : App_t
 {
-	AppId_t appId;
 	AppUpdateInfo_t info;
+	int32_t downloadQueueIndex;
+	EAppState stateFlags;
 };
 
 struct LaunchOption_t

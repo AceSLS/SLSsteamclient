@@ -474,19 +474,30 @@ Total Downloaded: %s
 		Utils::bytesToString(stats.totalBytesDownloaded).c_str()
 	);
 
-	auto queue = Apps::getApps();
-	auto needsUpdate = queue;
+	const auto apps = Apps::getApps();
 
-	queue.erase(std::remove_if(queue.begin(), queue.end(), [](const App_t& app)
-	{
-		return app.downloadQueueIndex == -1;
-	}), queue.end());
-	needsUpdate.erase(std::remove_if(needsUpdate.begin(), needsUpdate.end(), [](const App_t& app)
-	{
-		return !static_cast<bool>(app.stateFlags & EAppState::UpdateRequired);
-	}), needsUpdate.end());
+	auto queue = std::vector<DownloadInfo_t>();
+	auto needsUpdate = std::vector<DownloadInfo_t>();
 
-	std::sort(queue.begin(), queue.end(), [](const App_t& lhs, const App_t& rhs)
+	for (const auto& app : apps)
+	{
+		DownloadInfo_t info { };
+		if (!Apps::getDownloadInfo(app.gameId, info))
+		{
+			continue;
+		}
+
+		if (info.downloadQueueIndex != -1)
+		{
+			queue.emplace_back(info);
+		}
+		if (static_cast<bool>(info.stateFlags & EAppState::UpdateRequired))
+		{
+			needsUpdate.emplace_back(info);
+		}
+	}
+
+	std::sort(queue.begin(), queue.end(), [](const DownloadInfo_t& lhs, const DownloadInfo_t& rhs)
 	{
 		return lhs.downloadQueueIndex < rhs.downloadQueueIndex;
 	});
@@ -569,15 +580,21 @@ static std::string am_downloads_start_stop(const CCommand& cmd, const std::vecto
 
 static std::string am_downloads_update(const CCommand& cmd, const std::vector<std::string>& args)
 {
-	auto apps = std::vector<App_t>();
+	auto needsUpdate = std::vector<App_t>();
 
 	if (args.size() < 1)
 	{
-		apps = Apps::getApps(true);
-		apps.erase(std::remove_if(apps.begin(), apps.end(), [](const App_t& app)
+		const auto apps = Apps::getApps(true);
+		for (const auto& app : apps)
 		{
-			return !static_cast<bool>(app.stateFlags & EAppState::UpdateRequired);
-		}), apps.end());
+			DownloadInfo_t info { };
+			if (!Apps::getDownloadInfo(app.gameId, info) || !static_cast<bool>(info.stateFlags & EAppState::UpdateRequired))
+			{
+				continue;
+			}
+
+			needsUpdate.emplace_back(app);
+		}
 	}
 	else
 	{
@@ -589,12 +606,12 @@ static std::string am_downloads_update(const CCommand& cmd, const std::vector<st
 			return err;
 		}
 
-		apps.emplace_back(app);
+		needsUpdate.emplace_back(app);
 	}
 
 	auto out = std::ostringstream();
 
-	for (const auto& app : apps)
+	for (const auto& app : needsUpdate)
 	{
 		const auto library = Steam::appMan->getAppLibraryFolder(app.gameId);
 		Steam::appMan->installApp(app.gameId, library, false);

@@ -4,6 +4,7 @@
 #include "../utils.hpp"
 
 #include <algorithm>
+#include <unordered_map>
 
 
 CTaskSyncCloud::CTaskSyncCloud(const AppId_t appId, const ERemoteStorageSyncDirection direction) : appId(appId), direction(direction) {}
@@ -276,10 +277,7 @@ std::vector<App_t> Apps::getApps(const bool installedOnly)
 	for (const auto& appId : appIds)
 	{
 		const auto title = getName(appId);
-		const auto downloadIndex = Steam::appMan->getAppDownloadQueueIndex(appId);
-		const auto state = Steam::appMan->getAppInstallState(appId);
-
-		apps.emplace_back(title, appId, downloadIndex, state);
+		apps.emplace_back(title, appId);
 	}
 
 	std::sort(apps.begin(), apps.end(), [](const App_t& lhs, const App_t& rhs)
@@ -295,8 +293,17 @@ std::vector<App_t> Apps::getApps(const bool installedOnly)
 
 bool Apps::getDownloadInfo(const AppId_t appId, DownloadInfo_t& info)
 {
-	info.appId = appId;
-	return Steam::appMan->getUpdateInfo(appId, &info.info);
+	if (!Steam::appMan->getUpdateInfo(appId, &info.info))
+	{
+		return false;
+	}
+
+	info.gameId = appId;
+	info.name = getName(appId);
+	info.downloadQueueIndex = Steam::appMan->getAppDownloadQueueIndex(appId);
+	info.stateFlags = Steam::appMan->getAppInstallState(appId);
+
+	return true;
 }
 
 std::vector<LaunchOption_t> Apps::getLaunchOptions(const AppId_t appId)
@@ -346,14 +353,20 @@ std::string Apps::getName(const AppId_t appId)
 {
 	constexpr const char* NAME_KEY = "common/name";
 
-	char nameBuf[MAX_TITLE_LENGTH];
-
-	if (!Steam::apps->getAppData(appId, NAME_KEY, nameBuf, MAX_TITLE_LENGTH))
+	static auto cache = std::unordered_map<AppId_t, std::string>();
+	if (!cache.contains(appId))
 	{
-		return "UnknownApp_" + std::to_string(appId);
+		char nameBuf[MAX_TITLE_LENGTH];
+
+		if (Steam::apps->getAppData(appId, NAME_KEY, nameBuf, MAX_TITLE_LENGTH) < 1)
+		{
+			snprintf(nameBuf, sizeof(nameBuf), "UnknownApp_%u", appId);
+		}
+
+		cache[appId] = nameBuf;
 	}
 
-	return nameBuf;
+	return cache.at(appId);
 }
 
 bool Apps::launchApp(const GameId_t gameId, const int32_t launchOption)
