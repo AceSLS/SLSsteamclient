@@ -1324,9 +1324,9 @@ void Commands::init()
 	addCommand
 	(
 		"fm",
-		"List messages or send message to friend",
+		"List all messages, a friend's chat room or send message to friend",
 		{
-			Argument_t { ECommandArgument::Friend },
+			Argument_t { ECommandArgument::Friend, true},
 			Argument_t { ECommandArgument::String, true }
 		},
 		friends_message
