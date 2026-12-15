@@ -537,12 +537,61 @@ SDK_Class CSteamId
 {
 public:
 
+	constexpr CSteamId()
+	{
+		id64 = 0;
+	}
+
+	constexpr CSteamId(uint64_t id)
+	{
+		id64 = id;
+
+		//32 bit accountId passed, fill in rest with defaults
+		if (!steamId.accountType)
+		{
+			id64 |= 0x0110000100000000;
+			//steamId.accountType = 1;
+			//steamId.universe = 1;
+			//steamId.__pad0x5[0] = 0;
+			//steamId.__pad0x5[1] = 0x10;
+		}
+	}
+
+	constexpr bool isSet() const
+	{
+		return accountId();
+	}
+
+	constexpr uint32_t accountId() const
+	{
+		return steamId.accountId;
+	}
+
+	constexpr uint32_t accountType() const
+	{
+		return steamId.accountType;
+	}
+
+	constexpr uint32_t universe() const
+	{
+		return steamId.universe;
+	}
+
+	SDK_Struct SteamId_t
+	{
+		uint32_t accountId;		//0x0
+		uint8_t accountType;	//0x4 - Maybe universe?
+		uint8_t __pad0x5[0x2];	//0x5
+		uint8_t universe;		//0x7 - Maybe accountType?
+	}; //0x8
+	
 	union
 	{
+		SteamId_t steamId;
 		uint64_t id64;
-		uint32_t accountId;
 	};
 };
+
 
 //Flag operators
 template<typename T> requires std::is_enum_v<T>
