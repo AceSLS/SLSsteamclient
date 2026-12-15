@@ -389,34 +389,30 @@ static std::string apps_info(const CCommand& cmd, const std::vector<std::string>
 		return err;
 	}
 
-	//Binary KV is usually pretty small
-	//TODO: Check with train sim
-	uint8_t binaryCommon[1024 * 512];
-	uint8_t binaryConfig[1024 * 512];
-	uint8_t binaryExtended[1024 * 512];
-
-	const auto commonSize = Steam::apps->getAppDataSection(app.gameId, EAppInfoSection::Common, binaryCommon, sizeof(binaryCommon), false);
-	const auto configSize = Steam::apps->getAppDataSection(app.gameId, EAppInfoSection::Config, binaryConfig, sizeof(binaryConfig), false);
-	const auto extendedSize = Steam::apps->getAppDataSection(app.gameId, EAppInfoSection::Extended, binaryExtended, sizeof(binaryExtended), false);
-
-	if (!commonSize || !configSize || !extendedSize)
-	{
-		return Utils::format("Failed to get appInfo for %s!\n", app.name.c_str());
-	}
-
-	KeyValues_t common;
-	KeyValues_t config;
-	KeyValues_t extended;
-	if (!KeyValues_t::readAsBinary(binaryCommon, common) || !KeyValues_t::readAsBinary(binaryConfig, config) || !KeyValues_t::readAsBinary(binaryExtended, extended))
-	{
-		return Utils::format("Failed to parse %s's appInfo!\n", app.name.c_str());
-	}
-
 	auto out = std::ostringstream();
 
-	out << common.toString();
-	out << config.toString();
-	out << extended.toString();
+	for (const auto& tpl : EAppInfoSectionStrings)
+	{
+		auto binary = std::vector<uint8_t>();
+		const auto size = Steam::apps->getAppDataSection(app.gameId, tpl.first, nullptr, 0, false);
+
+		if (size < 1)
+		{
+			continue;
+		}
+
+		binary.resize(size);
+		Steam::apps->getAppDataSection(app.gameId, tpl.first, binary.data(), binary.size(), false);
+
+		KeyValues_t kv { };
+		if (!KeyValues_t::readAsBinary(binary.data(), kv))
+		{
+			out << "Failed to parse " << tpl.second << "\n";
+			continue;
+		}
+
+		out << kv.toString();
+	}
 
 	return out.str();
 }
