@@ -8,6 +8,11 @@
 #include <map>
 
 
+enum class EChatMessage : uint32_t
+{
+	Message = 1
+};
+
 enum class EFriendFlags : uint32_t
 {
 	Friend = 1 << 2,
@@ -60,5 +65,6 @@ public:
 	VFUNC(const char*, getPersonaName(), (this), VFT::IClientFriendsMap_GetPersonaName)
 	VFUNC(EPersonaState, getPersonaState(), (this), VFT::IClientFriendsMap_GetPersonaState)
 	VFUNC(bool, inviteUserToGame(const AppId_t appId, const CSteamId user, const char* link), (this, appId, user, link), VFT::IClientFriendsMap_InviteUserToGame)
+	VFUNC(bool, sendMsgToFriend(const CSteamId steamId, const EChatMessage type, const char* msg), (this, steamId, type, msg), VFT::IClientFriendsMap_SendMsgToFriend)
 	VFUNC(void, setPersonaState(const EPersonaState state), (this, state), VFT::IClientFriendsMap_SetPersonaState)
 };

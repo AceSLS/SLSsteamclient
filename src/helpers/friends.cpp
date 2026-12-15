@@ -1,5 +1,6 @@
 #include "friends.hpp"
 
+#include "../curl.hpp"
 #include "../input.hpp"
 #include "../utils.hpp"
 
@@ -7,11 +8,69 @@
 #include <map>
 #include <sstream>
 
+#include <nlohmann/json.hpp>
 
 Friend_t::Friend_t(const CSteamId steamId) : steamId(steamId)
 {
 	name = Steam::friends->getFriendPersonaName(steamId);
 	personaState = Steam::friends->getFriendPersonaState(steamId);
+}
+
+std::vector<Friend_t::Message_t> Friend_t::fetchMessages()
+{
+	auto url = std::ostringstream();
+	url << "https://api.steampowered.com/IFriendMessagesService/GetRecentMessages/v1/"
+		<< "?access_token=" << Steam::webAcessToken
+		<< "&steamid1=" << Steam::user->getSteamId().id64
+		<< "&steamid2=" << steamId.id64;
+
+	std::string jsonStr;
+	const auto res = Curl::downloadString(url.str(), jsonStr);
+
+	auto list = std::vector<Message_t>();
+
+	if (res != CURLE_OK)
+	{
+		Input::print("Failed to get recent messages with %s!\n", name.c_str());
+		return list;
+	}
+
+	try
+	{
+		const auto js = nlohmann::json::parse(jsonStr);
+		const auto resp = js.at("response");
+		if (!resp.contains("messages"))
+		{
+			Input::print("No messages in server response\n");
+			return list;
+		}
+
+		const auto msgs = resp.at("messages");
+
+		for (const auto& jsMsg : msgs)
+		{
+			list.emplace_back
+			(
+				jsMsg.at("message").get<std::string>(),
+				CSteamId(jsMsg.at("accountid").get<uint64_t>()),
+				jsMsg.at("timestamp").get<timestamp_t>()
+			);
+		}
+
+		//TODO: Handle more_available: true
+	}
+	catch (...)
+	{
+		Input::print("Failed friend messages parsing response json!\n");
+		return { };
+	}
+
+	std::sort(list.begin(), list.end(), [](const auto& lhs, const auto& rhs)
+	{
+		return lhs.timestamp < rhs.timestamp;
+	});
+
+	return list;
 }
 
 std::vector<Friend_t> Friends::getFriends(const bool includeOffline)

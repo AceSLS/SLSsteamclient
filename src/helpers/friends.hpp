@@ -12,8 +12,17 @@ struct Friend_t
 	CSteamId steamId;
 	EPersonaState personaState;
 
+	struct Message_t
+	{
+		std::string content;
+		CSteamId sender;
+		timestamp_t timestamp;
+	};
+
 	Friend_t() { };
 	Friend_t(const CSteamId id);
+
+	std::vector<Message_t> fetchMessages();
 };
 
 namespace Friends

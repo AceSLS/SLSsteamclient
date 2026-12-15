@@ -954,6 +954,51 @@ static std::string friends_invite(const CCommand& cmd, const std::vector<std::st
 	return Utils::format("Invited %s to %lu!\n", frnd.name.c_str(), gamePlayed.gameId);
 }
 
+static std::string friends_message(const CCommand& cmd, const std::vector<std::string>& args)
+{
+	if (args.size() < 1)
+	{
+		return cmd.getHelp();
+	}
+
+	Friend_t frnd;
+	std::string err;
+
+	if (!cmd.args[0].parseFriend(args[0], frnd, err))
+	{
+		return err;
+	}
+
+	if (args.size() < 2)
+	{
+		const auto msgs = frnd.fetchMessages();
+
+		auto names = std::unordered_map<uint64_t, const char*>();
+		auto out = std::ostringstream();
+
+		for (const auto& msg : msgs)
+		{
+			//Cache to avoid spamming IPC calls
+			if (!names.contains(msg.sender.id64))
+			{
+				names[msg.sender.id64] = Steam::friends->getFriendPersonaName(msg.sender);
+			}
+
+			const auto time = static_cast<time_t>(msg.timestamp);
+			out << std::put_time(std::localtime(&time), "%Y-%m-%d %H:%M:%S") << ": " << names.at(msg.sender.id64) << " -> " << msg.content << "\n";
+		}
+
+		return out.str();
+	}
+
+	if (!Steam::friends->sendMsgToFriend(frnd.steamId, EChatMessage::Message, args[1].c_str()))
+	{
+		return Utils::format("Failed to message to %s!", frnd.name.c_str());
+	}
+
+	return Utils::format("Sent message to %s\n", frnd.name.c_str());
+}
+
 static std::string friends_persona(const CCommand& cmd, const std::vector<std::string>& args)
 {
 	if (args.size() < 1)
@@ -1227,6 +1272,17 @@ void Commands::init()
 			Argument_t { ECommandArgument::Friend, true }
 		},
 		friends_invite
+	);
+
+	addCommand
+	(
+		"fm",
+		"List messages or send message to friend",
+		{
+			Argument_t { ECommandArgument::Friend },
+			Argument_t { ECommandArgument::String, true }
+		},
+		friends_message
 	);
 
 	addCommand
