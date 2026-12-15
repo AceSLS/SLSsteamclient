@@ -8,9 +8,9 @@
 #include <map>
 
 
-enum class EChatMessage : uint8_t
+enum class EChatMessageFlags : uint32_t
 {
-	Message = 1
+	Message = 1 << 0
 };
 
 enum class EFriendFlags : uint32_t
@@ -39,11 +39,10 @@ SDK_Struct FriendChatMsg_t
 {
 	CSteamId chat;			//0x0
 	CSteamId sender;		//0x8
-	EChatMessage type;		//0x10
-	uint8_t field0x11;		//0x11
-	uint32_t index;			//0x12
-	bool limitedAccount;	//0x13
-	uint8_t __pad0x14[0x6];	//0x14
+	EChatMessageFlags flags;//0x10
+	uint32_t index;			//0x14
+	bool limitedAccount;	//0x18
+	uint8_t field0x19;		//0x19
 };	//0x20
 
 SDK_Struct ServerNetAddress_t
@@ -69,6 +68,13 @@ SDK_Struct PersonaStateChange_t
 SDK_Class IClientFriendsMap
 {
 public:
+	VFUNC
+	(
+		steamsize_t,
+		getChatMessage(const CSteamId steamId, const uint32_t index, char* msg, const steamsize_t msgSize, EChatMessageFlags* flags, CSteamId* receiver, timestamp_t* time),
+		(this, steamId, index, msg, msgSize, flags, receiver, time),
+		VFT::IClientFriendsMap_GetChatMessage
+	)
 	VFUNC(bool, getFriendGamePlayed(const CSteamId steamId, GamePlayed_t* gamePlayed), (this, steamId, gamePlayed), VFT::IClientFriendsMap_GetFriendGamePlayed)
 	VFUNC(const char*, getFriendPersonaName(const CSteamId steamId), (this, steamId), VFT::IClientFriendsMap_GetFriendPersonaName)
 	VFUNC(EPersonaState, getFriendPersonaState(const CSteamId steamId), (this, steamId), VFT::IClientFriendsMap_GetFriendPersonaState)
@@ -76,6 +82,6 @@ public:
 	VFUNC(const char*, getPersonaName(), (this), VFT::IClientFriendsMap_GetPersonaName)
 	VFUNC(EPersonaState, getPersonaState(), (this), VFT::IClientFriendsMap_GetPersonaState)
 	VFUNC(bool, inviteUserToGame(const AppId_t appId, const CSteamId user, const char* link), (this, appId, user, link), VFT::IClientFriendsMap_InviteUserToGame)
-	VFUNC(bool, sendMsgToFriend(const CSteamId steamId, const EChatMessage type, const char* msg), (this, steamId, type, msg), VFT::IClientFriendsMap_SendMsgToFriend)
+	VFUNC(bool, sendMsgToFriend(const CSteamId steamId, const EChatMessageFlags type, const char* msg), (this, steamId, type, msg), VFT::IClientFriendsMap_SendMsgToFriend)
 	VFUNC(void, setPersonaState(const EPersonaState state), (this, state), VFT::IClientFriendsMap_SetPersonaState)
 };

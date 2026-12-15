@@ -991,7 +991,7 @@ static std::string friends_message(const CCommand& cmd, const std::vector<std::s
 		return out.str();
 	}
 
-	if (!Steam::friends->sendMsgToFriend(frnd.steamId, EChatMessage::Message, args[1].c_str()))
+	if (!Steam::friends->sendMsgToFriend(frnd.steamId, EChatMessageFlags::Message, args[1].c_str()))
 	{
 		return Utils::format("Failed to message to %s!", frnd.name.c_str());
 	}

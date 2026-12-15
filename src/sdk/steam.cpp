@@ -1,6 +1,7 @@
 #include "steam.hpp"
 
 #include "../helpers/apps.hpp"
+#include "../helpers/friends.hpp"
 
 #include "../input.hpp"
 #include "../task.hpp"
@@ -275,24 +276,6 @@ void Steam::processCallbacks()
 				break;
 			}
 			
-			case ECallback::FriendChatMsg:
-			{
-				const auto fcmCb = reinterpret_cast<const FriendChatMsg_t*>(cb.callback);
-				if (fcmCb->type != EChatMessage::Message || fcmCb->sender.id64 == user->getSteamId().id64)
-				{
-					break;
-				}
-
-				const auto msg = Utils::format("Received chat message from %s", friends->getFriendPersonaName(fcmCb->sender));
-				if (serverMode)
-				{
-					Utils::notify("Friends", msg.c_str());
-				}
-
-				Input::print("%s\n", msg.c_str());
-				break;
-			}
-
 			case ECallback::StopPlayingBorrowedApp:
 			{
 				const auto spCb = reinterpret_cast<const StopPlayingBorrowedApp_t*>(cb.callback);
@@ -328,6 +311,8 @@ void Steam::processCallbacks()
 				break;
 		}
 
+		Friends::onCallback(cb);
+		//Run tasks last, after everything else got updated
 		Tasks::onCallback(cb);
 
 		Steam::FreeLastCallback(hPipe);

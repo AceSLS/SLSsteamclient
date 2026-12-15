@@ -10,6 +10,7 @@
 
 #include <nlohmann/json.hpp>
 
+
 Friend_t::Friend_t(const CSteamId steamId) : steamId(steamId)
 {
 	name = Steam::friends->getFriendPersonaName(steamId);
@@ -18,6 +19,13 @@ Friend_t::Friend_t(const CSteamId steamId) : steamId(steamId)
 
 std::vector<Friend_t::Message_t> Friend_t::fetchMessages()
 {
+	static std::unordered_set<uint64_t> fetched;
+
+	if (fetched.contains(steamId.id64))
+	{
+		return Friends::messageHistory[steamId.id64];
+	}
+
 	auto url = std::ostringstream();
 	url << "https://api.steampowered.com/IFriendMessagesService/GetRecentMessages/v1/"
 		<< "?access_token=" << Steam::webAcessToken
@@ -35,6 +43,8 @@ std::vector<Friend_t::Message_t> Friend_t::fetchMessages()
 		return list;
 	}
 
+	fetched.emplace(static_cast<uint64_t>(steamId.id64));
+
 	try
 	{
 		const auto js = nlohmann::json::parse(jsonStr);
@@ -45,9 +55,9 @@ std::vector<Friend_t::Message_t> Friend_t::fetchMessages()
 			return list;
 		}
 
-		const auto msgs = resp.at("messages");
+		const auto jsMsgs = resp.at("messages");
 
-		for (const auto& jsMsg : msgs)
+		for (const auto& jsMsg : jsMsgs)
 		{
 			list.emplace_back
 			(
@@ -70,8 +80,14 @@ std::vector<Friend_t::Message_t> Friend_t::fetchMessages()
 		return lhs.timestamp < rhs.timestamp;
 	});
 
+	const auto lock = std::lock_guard(Friends::messageHistoryMutex);
+	Friends::messageHistory[steamId.id64] = list;
+
 	return list;
 }
+
+std::unordered_map<uint64_t, std::vector<Friend_t::Message_t>> Friends::messageHistory;
+std::mutex Friends::messageHistoryMutex;
 
 std::vector<Friend_t> Friends::getFriends(const bool includeOffline)
 {
@@ -180,4 +196,49 @@ bool Friends::invite(const CSteamId steamId, const GamePlayed_t& played)
 	}
 
 	return false;
+}
+
+void Friends::onCallback(const CCallback& cb)
+{
+	switch (cb.type)
+	{
+		case ECallback::FriendChatMsg:
+		{
+			const auto fcmCb = reinterpret_cast<const FriendChatMsg_t*>(cb.callback);
+			if (!static_cast<bool>(fcmCb->flags & EChatMessageFlags::Message))
+			{
+				break;
+			}
+
+			timestamp_t time;
+			char message[2048]; //Should be around steam's clientside limit
+	
+			const auto msgSize = Steam::friends->getChatMessage(fcmCb->chat, fcmCb->index, message, sizeof(message), nullptr, nullptr, &time);
+			const auto name = Steam::friends->getFriendPersonaName(fcmCb->sender);
+
+			if (msgSize < 1)
+			{
+				Input::print("Failed to get last chat message from %s!\n", name);
+				break;
+			}
+
+			if (fcmCb->sender.id64 != Steam::user->getSteamId().id64)
+			{
+				const auto formatted = Utils::format("%s: %s", name, message);
+				if (Steam::serverMode)
+				{
+					Utils::notify("Friends", formatted.c_str());
+				}
+
+				Input::print("%s\n", formatted.c_str());
+			}
+
+			const auto lock = std::lock_guard(messageHistoryMutex);
+			messageHistory[fcmCb->chat.id64].emplace_back(message, fcmCb->sender, time);
+			break;
+		}
+
+		default:
+			break;
+	}
 }
