@@ -490,7 +490,7 @@ Total Downloaded: %s
 		{
 			queue.emplace_back(info);
 		}
-		if (static_cast<bool>(info.stateFlags & EAppState::UpdateRequired))
+		else if (static_cast<bool>(info.stateFlags & EAppState::UpdateRequired))
 		{
 			needsUpdate.emplace_back(info);
 		}
