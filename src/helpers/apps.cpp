@@ -15,21 +15,15 @@ App_t::App_t(const GameId_t gameId) : gameId(gameId)
 
 bool DownloadInfo_t::update()
 {
-	stateFlags = Steam::appMan->getAppInstallState(gameId);
 	memset(&info, 0, sizeof(info));
-
-	if (!static_cast<bool>(stateFlags & EAppState::UpdateRunning))
-	{
-		downloadQueueIndex = -1;
-		return false;
-	}
-
-	downloadQueueIndex = Steam::appMan->getAppDownloadQueueIndex(gameId);
 
 	if (!Steam::appMan->getUpdateInfo(gameId, &info))
 	{
 		return false;
 	}
+	
+	stateFlags = Steam::appMan->getAppInstallState(gameId);
+	downloadQueueIndex = Steam::appMan->getAppDownloadQueueIndex(gameId);
 
 	return true;
 }
