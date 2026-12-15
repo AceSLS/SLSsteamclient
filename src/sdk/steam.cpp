@@ -251,21 +251,6 @@ void Steam::processCallbacks()
 			//case ECallback::LicensesUpdated:
 			//	Input::printf("Licenses updated!\n");
 			//	break;
-
-			case ECallback::WebAuthRequestCallback:
-			{
-				const auto warCb = reinterpret_cast<const WebAuthRequestCallback_t*>(cb.callback);
-				if (!warCb->success)
-				{
-					Input::print("Failed to get web access token!\n");
-					break;
-				}
-
-				const auto prefix = std::to_string(user->getSteamId().id64) + "||";
-				webAcessToken = std::string(warCb->token + prefix.size());
-				//Input::print("Got web access token %s\n", webAcessToken.c_str());
-				break;
-			}
 			
 			case ECallback::AppEventStateChange:
 			{
@@ -289,17 +274,53 @@ void Steam::processCallbacks()
 				}
 				break;
 			}
+			
+			case ECallback::FriendChatMsg:
+			{
+				const auto fcmCb = reinterpret_cast<const FriendChatMsg_t*>(cb.callback);
+				if (fcmCb->type != EChatMessage::Message || fcmCb->sender.id64 == user->getSteamId().id64)
+				{
+					break;
+				}
+
+				const auto msg = Utils::format("Received chat message from %s", friends->getFriendPersonaName(fcmCb->sender));
+				if (serverMode)
+				{
+					Utils::notify("Friends", msg.c_str());
+				}
+
+				Input::print("%s\n", msg.c_str());
+				break;
+			}
+
 			case ECallback::StopPlayingBorrowedApp:
 			{
 				const auto spCb = reinterpret_cast<const StopPlayingBorrowedApp_t*>(cb.callback);
+
 				const auto name = Apps::getName(spCb->appId);
+				const auto msg = Utils::format("Stop playing %s! %i seconds left", name.c_str(), spCb->secondsLeft);
 
 				if (serverMode)
 				{
-					Utils::notify("Family share", Utils::format("Stop playing %s! %i seconds left", name.c_str(), spCb->secondsLeft).c_str());
+					Utils::notify("Family share", msg.c_str());
 				}
 
-				Input::print("Stop playing %s! %i seconds left\n", name.c_str(), spCb->secondsLeft);
+				Input::print("%s\n", msg.c_str());
+				break;
+			}
+
+			case ECallback::WebAuthRequestCallback:
+			{
+				const auto warCb = reinterpret_cast<const WebAuthRequestCallback_t*>(cb.callback);
+				if (!warCb->success)
+				{
+					Input::print("Failed to get web access token!\n");
+					break;
+				}
+
+				const auto prefix = std::to_string(user->getSteamId().id64) + "||";
+				webAcessToken = std::string(warCb->token + prefix.size());
+				//Input::print("Got web access token %s\n", webAcessToken.c_str());
 				break;
 			}
 

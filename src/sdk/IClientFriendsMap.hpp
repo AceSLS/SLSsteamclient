@@ -8,7 +8,7 @@
 #include <map>
 
 
-enum class EChatMessage : uint32_t
+enum class EChatMessage : uint8_t
 {
 	Message = 1
 };
@@ -34,6 +34,17 @@ enum class EPersonaState : uint32_t
 
 extern const std::map<EPersonaState, const char*> EPersonaStateStrings;
 const char* EPersonaState_ToString(const EPersonaState state);
+
+SDK_Struct FriendChatMsg_t
+{
+	CSteamId chat;			//0x0
+	CSteamId sender;		//0x8
+	EChatMessage type;		//0x10
+	uint8_t field0x11;		//0x11
+	uint32_t index;			//0x12
+	bool limitedAccount;	//0x13
+	uint8_t __pad0x14[0x6];	//0x14
+};	//0x20
 
 SDK_Struct ServerNetAddress_t
 {
