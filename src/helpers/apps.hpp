@@ -37,9 +37,12 @@ struct LaunchOption_t
 
 struct Library_t
 {
-	std::string name;
+	std::string label;
 	std::string path;
 	uint32_t index;
+
+	Library_t() { }
+	Library_t(const uint32_t index);
 };
 
 class CTaskSyncCloud : public CTask

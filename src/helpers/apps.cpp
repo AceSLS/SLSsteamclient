@@ -28,6 +28,22 @@ bool DownloadInfo_t::update()
 	return true;
 }
 
+Library_t::Library_t(const uint32_t index) : index(index)
+{
+	const auto labelSize = Steam::appMan->getLibraryFolderLabel(index, nullptr, 0);
+	const auto pathSize = Steam::appMan->getLibraryFolderPath(index, nullptr, 0);
+
+	//Reserve space for \0
+	label.resize(labelSize + 1);
+	path.resize(pathSize + 1);
+
+	Steam::appMan->getLibraryFolderLabel(index, label.data(), label.size());
+	Steam::appMan->getLibraryFolderPath(index, path.data(), path.size());
+
+	label.resize(labelSize);
+	path.resize(pathSize);
+}
+
 CTaskSyncCloud::CTaskSyncCloud(const AppId_t appId, const ERemoteStorageSyncDirection direction) : appId(appId), direction(direction) {}
 
 bool CTaskSyncCloud::run()
@@ -348,13 +364,7 @@ std::vector<Library_t> Apps::getLibraries()
 
 	for (auto i = 0u; i < Steam::appMan->getNumLibraryFolders(); i++)
 	{
-		char name[256];
-		char path[MAX_PATH_SIZE];
-
-		const auto nameSize = Steam::appMan->getLibraryFolderLabel(i, name, sizeof(name));
-		const auto pathSize = Steam::appMan->getLibraryFolderPath(i, path, sizeof(path));
-
-		libraries.emplace_back(name, path, i);
+		libraries.emplace_back(i);
 	}
 
 	return libraries;
