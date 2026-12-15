@@ -1,7 +1,7 @@
 #include "IClientAppsMap.hpp"
 
 
-const std::unordered_map<EAppInfoSection, const char*> EAppInfoSectionStrings
+const std::map<EAppInfoSection, const char*> EAppInfoSectionStrings
 {
 	std::make_pair(EAppInfoSection::Unknown, "Unknown"),
 	std::make_pair(EAppInfoSection::All, "All"),
@@ -26,7 +26,7 @@ const std::unordered_map<EAppInfoSection, const char*> EAppInfoSectionStrings
 	std::make_pair(EAppInfoSection::Albummetadata, "Album metadata"),
 };
 
-const std::unordered_map<EAppType, const char*> EAppTypeStrings
+const std::map<EAppType, const char*> EAppTypeStrings
 {
 	std::make_pair(EAppType::Game, "game"),
 	std::make_pair(EAppType::Application, "application"),

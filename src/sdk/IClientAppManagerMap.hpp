@@ -5,7 +5,7 @@
 #include "../vft.hpp"
 
 #include <cstdint>
-#include <unordered_map>
+#include <map>
 
 
 enum class EAppReleaseState
@@ -17,7 +17,7 @@ enum class EAppReleaseState
 	Released = 4,
 	Disabled = 5,
 };
-extern const std::unordered_map<EAppReleaseState, const char*> EAppReleaseStateStrings;
+extern const std::map<EAppReleaseState, const char*> EAppReleaseStateStrings;
 
 enum class EAppState : uint32_t
 {
@@ -43,7 +43,7 @@ enum class EAppState : uint32_t
 	UpdatedDisabledByApp = 1 << 19,
 };
 
-extern const std::unordered_map<EAppState, const char*> EAppStateStrings;
+extern const std::map<EAppState, const char*> EAppStateStrings;
 
 enum class EAppUpdateError : uint32_t
 {
@@ -107,7 +107,7 @@ enum class EAppUpdateError : uint32_t
 	BlockedArguments = 57,
 };
 
-extern const std::unordered_map<EAppUpdateError, const char*> EAppUpdateErrorStrings;
+extern const std::map<EAppUpdateError, const char*> EAppUpdateErrorStrings;
 const char* EAppUpdateError_ToString(const EAppUpdateError error);
 
 enum class EAppUpdateProgressType
@@ -121,7 +121,7 @@ enum class EAppUpdateProgressType
 	Committing = 6,
 };
 
-extern const std::unordered_map<EAppUpdateProgressType, const char*> EAppUpdateProgressTypeStrings;
+extern const std::map<EAppUpdateProgressType, const char*> EAppUpdateProgressTypeStrings;
 const char* EAppUpdateProgressType_ToString(const EAppUpdateProgressType type);
 
 enum class EAppUpdateState
@@ -138,7 +138,7 @@ enum class EAppUpdateState
 	Stopping = 1 << 10,
 };
 
-extern const std::unordered_map<EAppUpdateState, const char*> EAppUpdateStateStrings;
+extern const std::map<EAppUpdateState, const char*> EAppUpdateStateStrings;
 
 SDK_Struct AppEventStateChange_t
 {

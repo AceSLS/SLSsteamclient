@@ -1,7 +1,7 @@
 #pragma once
 
 #include <cstdint>
-#include <unordered_map>
+#include <map>
 
 
 #define SDK_Class class __attribute__((packed))
@@ -46,7 +46,7 @@ enum class EAppOwnershipFlags
 	InvalidOSType = 1 << 20,
 	TimedTrial = 1 << 21,
 };
-extern const std::unordered_map<EAppOwnershipFlags, const char*> EAppOwnershipFlagsStrings;
+extern const std::map<EAppOwnershipFlags, const char*> EAppOwnershipFlagsStrings;
 
 enum class ECallback : uint32_t
 {
@@ -365,7 +365,7 @@ enum class ECallback : uint32_t
 	UserStatsReceived = 1101,
 };
 
-extern const std::unordered_map<ECallback, const char*> ECallbackStrings;
+extern const std::map<ECallback, const char*> ECallbackStrings;
 const char* ECallback_ToString(const ECallback cb);
 
 enum class EResult : uint32_t
@@ -503,7 +503,7 @@ enum class EResult : uint32_t
 	RetryLater = 131,
 };
 
-extern const std::unordered_map<EResult, const char*> EResultStrings;
+extern const std::map<EResult, const char*> EResultStrings;
 const char* EResult_ToString(const EResult result);
 
 SDK_Class CCallback

@@ -1,7 +1,7 @@
 #include "IClientFriendsMap.hpp"
 
 
-const std::unordered_map<EPersonaState, const char*> EPersonaStateStrings
+const std::map<EPersonaState, const char*> EPersonaStateStrings
 {
 	std::make_pair(EPersonaState::Offline, "Offline"),
 	std::make_pair(EPersonaState::Online, "Online"),

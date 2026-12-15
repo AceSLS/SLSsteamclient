@@ -1,6 +1,6 @@
 #include "IClientAppManagerMap.hpp"
 
-const std::unordered_map<EAppReleaseState, const char*> EAppReleaseStateStrings
+const std::map<EAppReleaseState, const char*> EAppReleaseStateStrings
 {
 	std::make_pair(EAppReleaseState::Unknown, "Unknown"),
 	std::make_pair(EAppReleaseState::Unavailable, "Unavailable"),
@@ -10,7 +10,7 @@ const std::unordered_map<EAppReleaseState, const char*> EAppReleaseStateStrings
 	std::make_pair(EAppReleaseState::Disabled, "Disabled"),
 };
 
-const std::unordered_map<EAppState, const char*> EAppStateStrings
+const std::map<EAppState, const char*> EAppStateStrings
 {
 	std::make_pair(EAppState::Uninstalled, "Uninstalled"),
 	std::make_pair(EAppState::UpdateRequired, "Update Required"),
@@ -34,7 +34,7 @@ const std::unordered_map<EAppState, const char*> EAppStateStrings
 	std::make_pair(EAppState::UpdatedDisabledByApp, "Updated Disabled by app"),
 };
 
-const std::unordered_map<EAppUpdateError, const char*> EAppUpdateErrorStrings
+const std::map<EAppUpdateError, const char*> EAppUpdateErrorStrings
 {
 	std::make_pair(EAppUpdateError::NoError, "No Error"),
 	std::make_pair(EAppUpdateError::UnspecifiedError, "Unspecified Error"),
@@ -106,7 +106,7 @@ const char* EAppUpdateError_ToString(const EAppUpdateError error)
 	return "Unknown";
 }
 
-const std::unordered_map<EAppUpdateProgressType, const char*> EAppUpdateProgressTypeStrings
+const std::map<EAppUpdateProgressType, const char*> EAppUpdateProgressTypeStrings
 {
 	std::make_pair(EAppUpdateProgressType::VerifyingInstalled, "Verifying Installed"),
 	std::make_pair(EAppUpdateProgressType::Preallocating, "Preallocating"),
@@ -127,7 +127,7 @@ const char* EAppUpdateProgressType_ToString(const EAppUpdateProgressType type)
 	return "Unknown";
 }
 
-const std::unordered_map<EAppUpdateState, const char*> EAppUpdateStateStrings
+const std::map<EAppUpdateState, const char*> EAppUpdateStateStrings
 {
 	std::make_pair(EAppUpdateState::RunningUpdate, "Running Update"),
 	std::make_pair(EAppUpdateState::Reconfiguring, "Reconfiguring"),

@@ -5,7 +5,7 @@
 #include "../vft.hpp"
 
 #include <cstdint>
-#include <unordered_map>
+#include <map>
 
 
 enum class EAppInfoSection : uint32_t
@@ -32,7 +32,7 @@ enum class EAppInfoSection : uint32_t
 	Computed = 19,
 	Albummetadata = 20,
 };
-extern const std::unordered_map<EAppInfoSection, const char*> EAppInfoSectionStrings;
+extern const std::map<EAppInfoSection, const char*> EAppInfoSectionStrings;
 
 enum class EAppType
 {
@@ -56,7 +56,7 @@ enum class EAppType
 	Beta = 1 << 16,
 };
 
-extern const std::unordered_map<EAppType, const char*> EAppTypeStrings;
+extern const std::map<EAppType, const char*> EAppTypeStrings;
 
 SDK_Class IClientAppsMap
 {

@@ -20,8 +20,8 @@ enum EKeyValueType : uint8_t
 	KEY_VALUE_TYPE_INT64 = 10
 };
 
-extern const std::unordered_map<EKeyValueType, const char*> EKeyValueType_Strings;
-const char* EKeyValueTypeToString(const EKeyValueType type);
+extern const std::map<EKeyValueType, const char*> EKeyValueTypeStrings;
+const char* EKeyValueType_ToString(const EKeyValueType type);
 
 SDK_Struct SteamKeyValues_t
 {

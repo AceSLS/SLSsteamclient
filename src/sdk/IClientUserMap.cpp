@@ -1,7 +1,7 @@
 #include "IClientUserMap.hpp"
 
 
-const std::unordered_map<ELogonState, const char*> ELogonStateStrings
+const std::map<ELogonState, const char*> ELogonStateStrings
 {
 	std::make_pair(ELogonState::LoggedOff, "Logged Off"),
 	std::make_pair(ELogonState::Connecting, "Connecting"),

@@ -1,7 +1,7 @@
 #include "CKeyValuesSystem.hpp"
 
 
-extern const std::unordered_map<EKeyValueType, const char*> EKeyValueType_Strings
+extern const std::map<EKeyValueType, const char*> EKeyValueType_Strings
 {
 		std::make_pair(KEY_VALUE_TYPE_NONE, "None"),
 		std::make_pair(KEY_VALUE_TYPE_STRING, "String"),

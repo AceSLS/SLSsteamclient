@@ -18,7 +18,7 @@ enum class EConfigStore : uint32_t
 	Max,
 };
 
-extern const std::unordered_map<EConfigStore, const char*> EConfigStoreStrings;
+extern const std::map<EConfigStore, const char*> EConfigStoreStrings;
 const char* EConfigStore_ToString(const EConfigStore store);
 
 SDK_Class IClientConfigStoreMap

@@ -1,7 +1,7 @@
 #include "IClientConfigStoreMap.hpp"
 
 
-const std::unordered_map<EConfigStore, const char*> EConfigStoreStrings
+const std::map<EConfigStore, const char*> EConfigStoreStrings
 {
 	std::make_pair(EConfigStore::Invalid, "Invalid"),
 	std::make_pair(EConfigStore::Install, "Install"),

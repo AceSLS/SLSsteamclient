@@ -4,7 +4,7 @@
 #include "../vft.hpp"
 
 #include <cstdint>
-#include <unordered_map>
+#include <map>
 
 
 enum class ELogonState
@@ -17,7 +17,7 @@ enum class ELogonState
 	LoggingOff = 5,
 };
 
-extern const std::unordered_map<ELogonState, const char*> ELogonStateStrings;
+extern const std::map<ELogonState, const char*> ELogonStateStrings;
 const char* ELogonState_ToString(const ELogonState state);
 
 SDK_Struct AppOwnershipTicketReceived_t

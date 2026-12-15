@@ -1,7 +1,7 @@
 #include "types.hpp"
 
 
-const std::unordered_map<EAppOwnershipFlags, const char*> EAppOwnershipFlagsStrings
+const std::map<EAppOwnershipFlags, const char*> EAppOwnershipFlagsStrings
 {
 	std::make_pair(EAppOwnershipFlags::Subscribed, "Subscribed"),
 	std::make_pair(EAppOwnershipFlags::Free, "Free"),
@@ -25,7 +25,7 @@ const std::unordered_map<EAppOwnershipFlags, const char*> EAppOwnershipFlagsStri
 	std::make_pair(EAppOwnershipFlags::TimedTrial, "Timed Trial"),
 };
 
-const std::unordered_map<ECallback, const char*> ECallbackStrings
+const std::map<ECallback, const char*> ECallbackStrings
 {
 	std::make_pair(ECallback::AppConfigChanged, "AppConfigChanged"),
 	std::make_pair(ECallback::AppAutoUpdateBehaviorChanged, "AppAutoUpdateBehaviorChanged"),
@@ -352,7 +352,7 @@ const char* ECallback_ToString(const ECallback cb)
 	return "Unknown";
 }
 
-const std::unordered_map<EResult, const char*> EResultStrings
+const std::map<EResult, const char*> EResultStrings
 {
 	std::make_pair(EResult::NoResult, "No Result"),
 	std::make_pair(EResult::OK, "OK"),

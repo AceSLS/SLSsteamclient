@@ -5,7 +5,7 @@
 #include "../vft.hpp"
 
 #include <cstdint>
-#include <unordered_map>
+#include <map>
 
 
 enum class EFriendFlags : uint32_t
@@ -27,7 +27,7 @@ enum class EPersonaState : uint32_t
 	Invisible
 };
 
-extern const std::unordered_map<EPersonaState, const char*> EPersonaStateStrings;
+extern const std::map<EPersonaState, const char*> EPersonaStateStrings;
 const char* EPersonaState_ToString(const EPersonaState state);
 
 SDK_Struct ServerNetAddress_t
