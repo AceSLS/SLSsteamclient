@@ -1,4 +1,4 @@
-CXXFLAGS := -g -O3 -std=c++20 -fvisibility=hidden -rdynamic -Wall -Wpedantic $(shell pkg-config --cflags --libs readline dbus-1)
+CXXFLAGS := -g -O3 -std=c++20 -fvisibility=hidden -rdynamic -Wall -Wpedantic $(shell pkg-config --cflags --libs readline dbus-1 libcurl)
 
 srcs := $(shell fd "\.cpp" -t f src/)
 objs := $(srcs:src/%.cpp=obj/%.o)
