@@ -366,6 +366,14 @@ static std::string shutdown(const CCommand& cmd, const std::vector<std::string>&
 	return "Shutting down. Bye\n";
 }
 
+static std::string status(const CCommand& cmd, const std::vector<std::string>& args)
+{
+	char name[128];
+	Steam::user->getAccountName(name, sizeof(name));
+
+	return Utils::format("%s is %s", name, ELogonState_ToString(Steam::user->getLogonState()));
+}
+
 static std::string apps_info(const CCommand& cmd, const std::vector<std::string>& args)
 {
 	if (args.size() < 1)
@@ -1025,14 +1033,6 @@ static std::string friends_persona(const CCommand& cmd, const std::vector<std::s
 	return Utils::format("Set persona state to %s\n", args[0].c_str());
 }
 
-static std::string status(const CCommand& cmd, const std::vector<std::string>& args)
-{
-	char name[128];
-	Steam::user->getAccountName(name, sizeof(name));
-
-	return Utils::format("%s is %s", name, ELogonState_ToString(Steam::user->getLogonState()));
-}
-
 static std::string store(const CCommand& cmd, const std::vector<std::string>& args)
 {
 	if (args.size() < 2)
@@ -1100,6 +1100,14 @@ void Commands::init()
 		"Logoff and stop the global steam instance",
 		{ },
 		shutdown
+	);
+
+	addCommand
+	(
+		"status",
+		"Display status",
+		{ },
+		status
 	);
 
 	addCommand
@@ -1304,14 +1312,6 @@ void Commands::init()
 			Argument_t { ECommandArgument::String, true }
 		},
 		store
-	);
-
-	addCommand
-	(
-		"status",
-		"Display status",
-		{ },
-		status
 	);
 }
 
