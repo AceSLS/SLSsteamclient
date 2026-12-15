@@ -323,6 +323,11 @@ void Steam::processCallbacks()
 
 void Steam::shutdown(const bool full)
 {
+	if (exit)
+	{
+		return;
+	}
+
 	exit = true;
 
 	if (!full)

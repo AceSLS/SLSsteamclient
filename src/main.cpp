@@ -18,18 +18,30 @@ int main(int nArgs, const char** ppChArgs)
 {
 	auto server = true;
 
-	Input::print("nArgs %u\n", nArgs);
+	std::string cmd;
 
 	for (int i = 0; i < nArgs; i++)
 	{
-		Input::print("Arg %u -> %s\n", i, ppChArgs[i]);
+		const auto arg = ppChArgs[i];
+
+		if (cmd.size() > 0)
+		{
+			cmd = cmd + " " + arg;
+			continue;
+		}
+
+		if (strcmp(arg, "-client") == 0)
+		{
+			server = false;
+		}
+		else if (arg[0] == '+')
+		{
+			cmd = arg;
+			cmd = cmd.substr(1, cmd.size() - 1);
+		}
 	}
 
-	if (nArgs > 1 && strcmp(ppChArgs[1], "-client") == 0)
-	{
-		server = false;
-	}
-
+	const auto oneTimeCmd = cmd.size() > 0;
 	const char* username = getenv("USERNAME");
 	const char* password = getenv("PASSWORD");
 
@@ -58,7 +70,7 @@ int main(int nArgs, const char** ppChArgs)
 
 	if (!Steam::serverMode)
 	{
-		if (!Input::init())
+		if (!oneTimeCmd && !Input::init())
 		{
 			Input::print("Failed to initialize input!\n");
 			return 1;
@@ -93,7 +105,16 @@ int main(int nArgs, const char** ppChArgs)
 			continue;
 		}
 
-		const auto inputs = Input::getInputs();
+		std::vector<std::string> inputs;
+
+		if (oneTimeCmd)
+		{
+			inputs = { cmd, "exit" };
+		}
+		else
+		{
+			inputs = Input::getInputs();
+		}
 
 		for (const auto& input : inputs)
 		{
@@ -142,6 +163,7 @@ int main(int nArgs, const char** ppChArgs)
 		}
 	}
 
+	Steam::shutdown();
 	Input::shutdown();
 
 	return 0;

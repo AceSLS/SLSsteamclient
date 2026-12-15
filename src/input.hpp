@@ -12,6 +12,8 @@ namespace Input
 	extern std::mutex inputsMutex;
 	extern std::thread inputThread;
 
+	extern bool running;
+
 	bool init();
 	void inputLoop();
 	void shutdown();

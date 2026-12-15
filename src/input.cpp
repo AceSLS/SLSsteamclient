@@ -69,6 +69,7 @@ static char** completeCommand(const char* text, int start, int end)
 std::vector<std::string> Input::inputs;
 std::mutex Input::inputsMutex;
 std::thread Input::inputThread;
+bool Input::running = false;
 
 void Input::inputLoop()
 {
@@ -94,6 +95,7 @@ bool Input::init()
 	try
 	{
 		inputThread = std::thread(inputLoop);
+		running = true;
 	}
 	catch (...)
 	{
@@ -106,6 +108,11 @@ bool Input::init()
 
 void Input::shutdown()
 {
+	if (!running)
+	{
+		return;
+	}
+
 	//TODO: Use sigaction to abort blocking call in inputLoop
 	inputThread.detach();
 }

@@ -1373,7 +1373,10 @@ const CCommand* Commands::getCmd(const std::string& input, std::vector<std::stri
 	std::ostringstream out;
 
 	auto quoted = 0u;
-	const auto quotes = rl_completer_quote_characters;
+	//Don't use rl_ var, since it might not be initialized
+	//TODO: Split input into setup & init
+	//const auto quotes = rl_completer_quote_characters;
+	const auto quotes = "\"'";
 	const auto quotesSize = strlen(quotes);
 
 	while(in >> seq)
