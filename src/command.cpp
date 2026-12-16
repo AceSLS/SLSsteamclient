@@ -19,6 +19,8 @@
 #include <readline/readline.h>
 
 
+constexpr static const char* TIME_FORMAT = "%Y-%m-%d %H:%M:%S";
+
 const std::unordered_map<ECommandArgument, const char*> ECommandArgumentStrings
 {
 	std::make_pair(ECommandArgument::Boolean, "boolean"),
@@ -445,6 +447,76 @@ static std::string apps_name(const CCommand& cmd, const std::vector<std::string>
 	}
 
 	return Utils::format("%s\n", app.name.c_str());
+}
+
+static std::string am_betas(const CCommand& cmd, const std::vector<std::string>& args)
+{
+	if (args.size() < 1)
+	{
+		return cmd.getHelp();
+	}
+
+	App_t app;
+	std::string err;
+	if (!cmd.args[0].parseApp(args[0], app, err))
+	{
+		return err;
+	}
+
+	char active[64];
+	const bool hasActive = Steam::appMan->getActiveBeta(app.gameId, active, sizeof(active));
+
+	if (args.size() < 2)
+	{
+		uint32_t pub, priv;
+		const auto num = Steam::appMan->getNumBetas(app.gameId, &pub, &priv);
+
+		std::ostringstream out;
+
+		for (auto i = 0u; i < num; i++)
+		{
+			uint32_t flags, buildId;
+			char name[32];
+			char description[64];
+			timestamp_t timestamp;
+
+			if (!Steam::appMan->getBetaInfo(app.gameId, i, &flags, &buildId, name, sizeof(name), description, sizeof(description), &timestamp))
+			{
+				out << "Failed info for beta" << i << "\n";
+				continue;
+			}
+
+			const bool isActive = hasActive && strcmp(name, active) == 0;
+			const time_t time(timestamp);
+
+			if (isActive)
+			{
+				out << "[" << name << "]";
+			}
+			else
+			{
+				out << name;
+			}
+
+			out << ": ";
+
+			if (strlen(description) > 0)
+			{
+				out << description << ", ";
+			}
+
+			out << "build id " << buildId << ", updated at " << std::put_time(std::localtime(&time), TIME_FORMAT) << "\n";
+		}
+
+		return out.str();
+	}
+
+	if (!Steam::appMan->setActiveBeta(app.gameId, args[1].c_str()))
+	{
+		return Utils::format("Failed to set beta for %s!\n", app.name.c_str());
+	}
+
+	return Utils::format("Set beta to %s for %s\n", args[1].c_str(), app.name.c_str());
 }
 
 static std::string am_downloads(const CCommand& cmd, const std::vector<std::string>& args)
@@ -963,8 +1035,6 @@ static std::string friends_invite(const CCommand& cmd, const std::vector<std::st
 
 static std::string friends_message(const CCommand& cmd, const std::vector<std::string>& args)
 {
-	constexpr const char* TIME_FORMAT = "%Y-%m-%d %H:%M:%S";
-
 	if (args.size() < 1)
 	{
 		std::ostringstream ss;
@@ -1176,6 +1246,17 @@ void Commands::init()
 			Argument_t(ECommandArgument::App)
 		},
 		apps_name
+	);
+
+	addCommand
+	(
+		"amb",
+		"List beta(s) or set beta",
+		{
+			Argument_t { ECommandArgument::InstalledApp },
+			Argument_t { ECommandArgument::String, true }
+		},
+		am_betas
 	);
 
 	addCommand

@@ -211,11 +211,30 @@ SDK_Struct DownloadStats_t
 SDK_Class IClientAppManagerMap
 {
 public:
+	VFUNC(steamsize_t, getActiveBeta(const AppId_t appId, char* beta, const steamsize_t betaSize), (this, appId, beta, betaSize), VFT::IClientAppManagerMap_GetActiveBeta)
 	VFUNC(int32_t, getAppDownloadQueueIndex(const AppId_t appId), (this, appId), VFT::IClientAppManagerMap_GetAppDownloadQueueIndex)
 	VFUNC(steamsize_t, getAppInstallDir(const AppId_t appId, char* dir, const steamsize_t dirSize), (this, appId, dir, dirSize), VFT::IClientAppManagerMap_GetAppInstallDir)
 	VFUNC(EAppState, getAppInstallState(const AppId_t appId), (this, appId), VFT::IClientAppManagerMap_GetAppInstallState)
 	VFUNC(uint32_t, getAppLibraryFolder(const AppId_t appId), (this, appId), VFT::IClientAppManagerMap_GetAppLibraryFolder)
 	VFUNC(bool, getAppStateInfo(const AppId_t appId, AppStateInfo_t* info), (this, appId, info), VFT::IClientAppManagerMap_GetAppStateInfo)
+	VFUNC
+	(
+		bool,
+		getBetaInfo
+		(
+			const AppId_t appId,
+			const uint32_t index,
+			uint32_t* flags,
+			uint32_t* buildId,
+			char* name,
+			const steamsize_t nameSize,
+			char* description,
+			const steamsize_t descriptionSize,
+			timestamp_t* updated
+		),
+		(this, appId, index, flags, buildId, name, nameSize, description, descriptionSize, updated),
+		VFT::IClientAppManagerMap_GetBetaInfo
+	)
 	VFUNC(bool, getDownloadStats(DownloadStats_t* stats), (this, stats), VFT::IClientAppManagerMap_GetDownloadStats)
 	VFUNC(AppId_t, getDownloadingAppId(), (this), VFT::IClientAppManagerMap_GetDownloadingAppID)
 	VFUNC(steamsize_t, getInstalledApps(AppId_t* appIds, const steamsize_t appIdSize), (this, appIds, appIdSize), VFT::IClientAppManagerMap_GetInstalledApps)
@@ -223,12 +242,14 @@ public:
 	VFUNC(steamsize_t, getLibraryFolderLabel(const uint32_t index, char* path, const steamsize_t labelSize), (this, index, path, labelSize), VFT::IClientAppManagerMap_GetLibraryFolderLabel)
 	VFUNC(steamsize_t, getLibraryFolderPath(const uint32_t index, char* path, const steamsize_t pathSize), (this, index, path, pathSize), VFT::IClientAppManagerMap_GetLibraryFolderPath)
 	VFUNC(uint32_t, getNumAppsInDownloadQueue(), (this), VFT::IClientAppManagerMap_GetNumAppsInDownloadQueue)
+	VFUNC(steamsize_t, getNumBetas(const AppId_t appId, uint32_t* accessible, uint32_t* needsPass), (this, appId, accessible, needsPass), VFT::IClientAppManagerMap_GetNumBetas)
 	VFUNC(steamsize_t, getNumInstalledApps(), (this), VFT::IClientAppManagerMap_GetNumInstalledApps)
 	VFUNC(uint32_t, getNumLibraryFolders(), (this), VFT::IClientAppManagerMap_GetNumLibraryFolders)
 	VFUNC(bool, getUpdateInfo(const AppId_t appId, AppUpdateInfo_t* info), (this, appId, info), VFT::IClientAppManagerMap_GetUpdateInfo)
 	VFUNC(EAppUpdateError, installApp(const AppId_t appId, const uint32_t libraryIndex, const bool useAppForInstall), (this, appId, libraryIndex, useAppForInstall), VFT::IClientAppManagerMap_InstallApp)
 	VFUNC(bool, isDownloadingEnabled(), (this), VFT::IClientAppManagerMap_BIsDownloadingEnabled)
 	VFUNC(HAPICall, launchApp(const CGameId* gameId, const uint32_t launchOption, const uint32_t arg3, const char* args), (this, gameId, launchOption, arg3, args), VFT::IClientAppManagerMap_LaunchApp)
+	VFUNC(bool, setActiveBeta(const AppId_t appId, const char* name), (this, appId, name), VFT::IClientAppManagerMap_SetActiveBeta)
 	VFUNC(bool, setAppDownloadQueueIndex(const AppId_t appId, const int32_t index), (this, appId, index), VFT::IClientAppManagerMap_SetAppDownloadQueueIndex)
 	VFUNC(bool, setDownloadingEnabled(const bool enabled), (this, enabled), VFT::IClientAppManagerMap_SetDownloadingEnabled)
 	VFUNC(EAppUpdateError, uninstallApp(const AppId_t appId), (this, appId), VFT::IClientAppManagerMap_UninstallApp)
