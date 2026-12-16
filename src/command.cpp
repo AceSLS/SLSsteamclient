@@ -979,31 +979,6 @@ static std::string compat_tool(const CCommand& cmd, const std::vector<std::strin
 	return Utils::format("Set compat tool for %s to %s\n", app.name.c_str(), tool.c_str());
 }
 
-static std::string friends_list(const CCommand& cmd, const std::vector<std::string>& args)
-{
-	auto includeOffline = false;
-
-	if (args.size() > 0)
-	{
-		std::string err;
-
-		if (!cmd.args[0].parseBoolean(args[0], includeOffline, err))
-		{
-			return err;
-		}
-	}
-
-	const auto friends = Friends::getFriends(includeOffline);
-	std::ostringstream out;
-
-	for (const auto& frnd : friends)
-	{
-		out << frnd.name << " " << EPersonaState_ToString(frnd.personaState) << " -> " << frnd.steamId.id64 << "\n";
-	}
-
-	return out.str();
-}
-
 static std::string friends_invite(const CCommand& cmd, const std::vector<std::string>& args)
 {
 	GamePlayed_t gamePlayed { };
@@ -1031,6 +1006,31 @@ static std::string friends_invite(const CCommand& cmd, const std::vector<std::st
 	}
 
 	return Utils::format("Invited %s to %lu!\n", frnd.name.c_str(), gamePlayed.gameId);
+}
+
+static std::string friends_list(const CCommand& cmd, const std::vector<std::string>& args)
+{
+	auto includeOffline = false;
+
+	if (args.size() > 0)
+	{
+		std::string err;
+
+		if (!cmd.args[0].parseBoolean(args[0], includeOffline, err))
+		{
+			return err;
+		}
+	}
+
+	const auto friends = Friends::getFriends(includeOffline);
+	std::ostringstream out;
+
+	for (const auto& frnd : friends)
+	{
+		out << frnd.name << " " << EPersonaState_ToString(frnd.personaState) << " -> " << frnd.steamId.id64 << "\n";
+	}
+
+	return out.str();
 }
 
 static std::string friends_message(const CCommand& cmd, const std::vector<std::string>& args)
@@ -1291,20 +1291,20 @@ void Commands::init()
 
 	addCommand
 	(
+		"amds",
+		"Start/stop downloading",
+		{ },
+		am_downloads_start_stop
+	);
+
+	addCommand
+	(
 		"amdu",
 		"Update app(s)",
 		{
 			Argument_t { ECommandArgument::InstalledApp, true }
 		},
 		am_downloads_update
-	);
-
-	addCommand
-	(
-		"amds",
-		"Start/stop downloading",
-		{ },
-		am_downloads_start_stop
 	);
 
 	addCommand
@@ -1384,22 +1384,22 @@ void Commands::init()
 
 	addCommand
 	(
-		"fl",
-		"List friends",
-		{
-			Argument_t { ECommandArgument::Boolean, true }
-		},
-		friends_list
-	);
-
-	addCommand
-	(
 		"fi",
 		"Print invite link or invite friend",
 		{
 			Argument_t { ECommandArgument::Friend, true }
 		},
 		friends_invite
+	);
+
+	addCommand
+	(
+		"fl",
+		"List friends",
+		{
+			Argument_t { ECommandArgument::Boolean, true }
+		},
+		friends_list
 	);
 
 	addCommand
