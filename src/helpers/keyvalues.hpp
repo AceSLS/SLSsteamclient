@@ -31,8 +31,9 @@ public:
 
 	static bool readAsBinary(uint8_t* buf, KeyValues_t& out)
 	{
-		std::vector<KeyValues_t> kvs;
-		if (!__readAsBinary(buf, kvs))
+		const auto kvs = __readAsBinary(buf);
+
+		if (kvs.size() < 1)
 		{
 			return false;
 		}
@@ -41,8 +42,10 @@ public:
 		return true;
 	}
 
-	static bool __readAsBinary(uint8_t*& buf, std::vector<KeyValues_t>& out)
+	static std::vector<KeyValues_t> __readAsBinary(uint8_t*& buf)
 	{
+		auto kvs = std::vector<KeyValues_t>();
+
 		for (;;)
 		{
 			KeyValues_t kv { };
@@ -63,11 +66,7 @@ public:
 			{
 				case KEY_VALUE_TYPE_NONE:
 				{
-					std::vector<KeyValues_t> childs;
-					if (!__readAsBinary(buf, childs))
-					{
-						return false;
-					}
+					const auto childs = __readAsBinary(buf);
 
 					for (auto& child : childs)
 					{
@@ -136,13 +135,12 @@ public:
 					break;
 
 				default:
-					return false;
-
+					break;
 			}
 
-			out.emplace_back(std::move(kv));
+			kvs.emplace_back(std::move(kv));
 		}
 
-		return out.size() > 0;
+		return kvs;
 	}
 };
