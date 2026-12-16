@@ -410,7 +410,7 @@ static std::string apps_info(const CCommand& cmd, const std::vector<std::string>
 			continue;
 		}
 
-		out << kv.toString();
+		out << kv.toString() << "\n";
 	}
 
 	return out.str();
