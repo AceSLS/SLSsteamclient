@@ -5,7 +5,7 @@ source "$SCRIPT_DIR/env.sh"
 
 cd "$STEAM_DIR"
 
-export LD_AUDIT="/home/acesls/Documents/Code/C++/SLSsteam/bin/SLSsteam.so"
+export LD_AUDIT="$HOME/.local/share/SLSsteam/SLSsteam.so"
 
 "$STEAMRT_DIR/pv-runtime/steam-runtime-steamrt/pressure-vessel/libexec/steam-runtime-tools-0/srt-client-container" \
 --pv-option=--terminate-idle-timeout=120 \
