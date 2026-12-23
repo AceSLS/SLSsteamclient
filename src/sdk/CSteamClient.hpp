@@ -11,6 +11,58 @@
 #include "IClientUtilsMap.hpp"
 #include "types.hpp"
 
+//8: 14IClientUserMap
+//13: 17IClientFriendsMap
+//14: 15IClientUtilsMap
+//15: 17IClientBillingMap
+//16: 21IClientMatchmakingMap
+//17: 14IClientAppsMap
+//18: 24CSteamMatchMakingServers
+//21: 19IClientUserStatsMap
+//23: 20IClientNetworkingMap
+//24: 23IClientRemoteStorageMap
+//25: 21IClientScreenshotsMap
+//27: 25IClientGameCoordinatorMap
+//34: 24IClientProductBuilderMap
+//35: 22IClientDepotBuilderMap
+//36: 30IClientNetworkDeviceManagerMap
+//37: 27IClientSystemPerfManagerMap
+//38: 23IClientSystemManagerMap
+//39: 27IClientSystemDockManagerMap
+//40: 28IClientSystemAudioManagerMap
+//41: 30IClientSystemDisplayManagerMap
+//43: 20IClientAppManagerMap
+//44: 21IClientConfigStoreMap
+//46: 19IClientGameStatsMap
+//47: 14IClientHTTPMap
+//50: 15IClientAudioMap
+//51: 15IClientMusicMap
+//52: 25IClientUnifiedMessagesMap
+//53: 16CSteamController
+//54: 26IClientParentalSettingsMap
+//55: 24IClientStreamLauncherMap
+//56: 29IClientRemoteClientManagerMap
+//57: 22IClientStreamClientMap
+//58: 19IClientShortcutsMap
+//59: 13IClientUGCMap
+//60: 19IClientInventoryMap
+//61: 12IClientVRMap
+//62: 27IClientGameNotificationsMap
+//63: 17CSteamHTMLSurface
+//64: 18IClientTimelineMap
+//65: 15IClientVideoMap
+//66: 30IClientControllerSerializedMap
+//67: 26IClientAppDisableUpdateMap
+//69: 26IClientSharedConnectionMap
+//70: 16IClientShaderMap
+//71: 37IClientNetworkingSocketsSerializedMap
+//72: 16IClientCompatMap
+//74: 17IClientPartiesMap
+//76: N25SteamNetworkingSocketsLib34CSteamNetworkingSocketsSteamClientE
+//77: N25SteamNetworkingSocketsLib32CSteamNetworkingUtilsSteamClientE
+//78: 35IClientNetworkingUtilsSerializedMap
+//79: 20IClientRemotePlayMap
+//81: N5vrapi12CVRAPISharedE
 
 SDK_Class CSteamClient
 {
@@ -103,4 +155,5 @@ public:
 	virtual void __unk84() = 0;
 	virtual void __unk85() = 0;
 	virtual void __unk86() = 0;
+	virtual void __unk87() = 0;
 };
