@@ -1,0 +1,4 @@
+[submodule "libs/readline"]
+	path = libs/readline
+	url = git://git.savannah.gnu.org/readline.git
+	ignore = dirty

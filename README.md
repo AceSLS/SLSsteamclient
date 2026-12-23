@@ -31,7 +31,6 @@ entirely from/within wrappers.
 
 ### How to
 
-- Move (not symlink!) all shared libraries into ~/.local/share/Steam/steamrt64/extra. At the moment this is only necessary for gnu's readline.
 - To start a global steam instance run: ```USERNAME="youraccountname ./wrap.sh```
 - To connect to a global steam instance run: ```./run.sh -client``` This will start a repl where you can enter commands (get a list by entering help). Output of commands can be filtered by using ~. For example to list installed apps with "Dark" in their name you would run ```ami~dark```.
 - To connect to a global steam instance in single command mode run ```./run.sh -client +your command goes here```. Remember to escape quotes as neccessary when doing this
