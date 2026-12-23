@@ -1,8 +1,7 @@
 #!/bin/bash
 
 SCRIPT_DIR="$(dirname "$(realpath "$0")")"
-STEAM_DIR="$HOME/.steam/root"
-STEAMRT_DIR="$STEAM_DIR/steamrt64"
+source "$SCRIPT_DIR/env.sh"
 
 cd "$STEAM_DIR"
 
