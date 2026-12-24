@@ -16,6 +16,8 @@ enum class ECommandArgument
 	Number,
 	String,
 
+	Command,
+
 	//Apps
 	App,
 	InstalledApp,
@@ -38,9 +40,10 @@ const char* ECommandArgument_ToString(const ECommandArgument type);
 struct Argument_t
 {
 	const ECommandArgument type;
+	const std::string description;
 	const bool optional;
 
-	Argument_t(const ECommandArgument type, const bool optional = false);
+	Argument_t(const ECommandArgument type, const std::string& description, const bool optional = false);
 
 	//Apps
 	bool parseApp(const std::string& arg, App_t& out, std::string& err) const;
@@ -69,7 +72,7 @@ struct Argument_t
 		return true;
 	}
 
-	std::string toString() const;
+	std::string toString(const bool verbose = false) const;
 };
 
 class CCommand
@@ -85,7 +88,7 @@ public:
 	CCommand(const std::string& cmd, const std::string& description, const std::vector<Argument_t>& args, const RunFn_t runFn);
 
 	std::vector<std::string> autocomplete(const std::vector<std::string>& args, const std::string& input) const;
-	std::string getHelp() const;
+	std::string getHelp(const bool verbose = false) const;
 	std::string run(const std::vector<std::string>& args) const;
 };
 

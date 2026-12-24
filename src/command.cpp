@@ -27,6 +27,8 @@ const std::unordered_map<ECommandArgument, const char*> ECommandArgumentStrings
 	std::make_pair(ECommandArgument::Number, "number"),
 	std::make_pair(ECommandArgument::String, "string"),
 
+	std::make_pair(ECommandArgument::Command, "cmd"),
+
 	std::make_pair(ECommandArgument::App, "app"),
 	std::make_pair(ECommandArgument::InstalledApp, "app"),
 	std::make_pair(ECommandArgument::LaunchOption, "exe"),
@@ -50,7 +52,7 @@ const char* ECommandArgument_ToString(const ECommandArgument type)
 	return "unknown";
 }
 
-Argument_t::Argument_t(const ECommandArgument type, const bool optional) : type(type), optional(optional) { }
+Argument_t::Argument_t(const ECommandArgument type, const std::string& description, const bool optional) : type(type), description(description), optional(optional) { }
 
 bool Argument_t::parseApp(const std::string& arg, App_t& out, std::string& err) const
 {
@@ -189,14 +191,25 @@ bool Argument_t::parseBoolean(const std::string& arg, bool& out, std::string& er
 	return true;
 }
 
-std::string Argument_t::toString() const
+std::string Argument_t::toString(const bool verbose) const
 {
-	if (optional)
+	std::string ret;
+
+	if (verbose)
 	{
-		return Utils::format("[%s]", ECommandArgument_ToString(type));
+		ret = Utils::format("%s -> %s", description.c_str(), ECommandArgument_ToString(type));
+	}
+	else
+	{
+		ret = Utils::format("%s", ECommandArgument_ToString(type));
 	}
 
-	return Utils::format("%s", ECommandArgument_ToString(type));
+	if (optional)
+	{
+		return Utils::format("[%s]", ret.c_str());
+	}
+
+	return ret;
 }
 
 CCommand::CCommand(const std::string& cmd, const std::string& description, const std::vector<Argument_t>& args, const RunFn_t runFn)
@@ -228,6 +241,13 @@ std::vector<std::string> CCommand::autocomplete(const std::vector<std::string>& 
 		for (const auto& option : options)
 		{
 			collectArg(option);
+		}
+	}
+	else if (arg.type == ECommandArgument::Command)
+	{
+		for (const auto& option : Commands::commands)
+		{
+			collectArg(option.command);
 		}
 	}
 	else if (arg.type == ECommandArgument::App || arg.type == ECommandArgument::InstalledApp)
@@ -316,7 +336,7 @@ std::vector<std::string> CCommand::autocomplete(const std::vector<std::string>& 
 	return matches;
 }
 
-std::string CCommand::getHelp() const
+std::string CCommand::getHelp(const bool verbose) const
 {
 	std::ostringstream argsSS;
 
@@ -324,10 +344,10 @@ std::string CCommand::getHelp() const
 	{
 		if (argsSS.str().size() > 0)
 		{
-			argsSS << " ";
+			argsSS << (verbose ? ", " : " ");
 		}
 
-		argsSS << arg.toString();
+		argsSS << arg.toString(verbose);
 	}
 
 	auto argsStr = argsSS.str();
@@ -346,14 +366,27 @@ std::string CCommand::run(const std::vector<std::string>& args) const
 
 static std::string help(const CCommand& cmd, const std::vector<std::string>& args)
 {
-	std::ostringstream ss;
-
-	for (const auto& cmd : Commands::commands)
+	if (args.size() < 1)
 	{
-		ss << cmd.getHelp();
+		std::ostringstream ss;
+
+		for (const auto& cmd : Commands::commands)
+		{
+			ss << cmd.getHelp();
+		}
+
+		return ss.str();
 	}
 
-	return ss.str();
+	for (const auto& icmd : Commands::commands)
+	{
+		if (icmd.command == args[0])
+		{
+			return icmd.getHelp(true);
+		}
+	}
+
+	return Utils::format("Command %s not found!\n", args[0].c_str());
 }
 
 static std::string exit(const CCommand& cmd, const std::vector<std::string>& args)
@@ -1191,8 +1224,10 @@ void Commands::init()
 	addCommand
 	(
 		"help",
-		"List all commands",
-		{ },
+		"Get brief overview of all commands or verbose overview of a single command",
+		{
+			Argument_t(ECommandArgument::Command, "command", true)
+		},
 		help
 	);
 
@@ -1225,7 +1260,7 @@ void Commands::init()
 		"ai",
 		"Print appInfo",
 		{
-			Argument_t { ECommandArgument::App }
+			Argument_t(ECommandArgument::App, "app")
 		},
 		apps_info
 	);
@@ -1243,7 +1278,7 @@ void Commands::init()
 		"an",
 		"Get app name",
 		{
-			Argument_t(ECommandArgument::App)
+			Argument_t(ECommandArgument::App, "app")
 		},
 		apps_name
 	);
@@ -1253,8 +1288,8 @@ void Commands::init()
 		"amb",
 		"List beta(s) or set beta",
 		{
-			Argument_t { ECommandArgument::InstalledApp },
-			Argument_t { ECommandArgument::String, true }
+			Argument_t(ECommandArgument::InstalledApp, "installed app"),
+			Argument_t(ECommandArgument::String, "beta name", true)
 		},
 		am_betas
 	);
@@ -1264,8 +1299,8 @@ void Commands::init()
 		"ami",
 		"List installed apps or install app",
 		{
-			Argument_t(ECommandArgument::App, true),
-			Argument_t(ECommandArgument::Library, true)
+			Argument_t(ECommandArgument::App, "app to install", true),
+			Argument_t(ECommandArgument::Library, "library", true)
 		},
 		am_install
 	);
@@ -1283,8 +1318,8 @@ void Commands::init()
 		"amdp",
 		"Set downloading app's queue index",
 		{
-			Argument_t { ECommandArgument::App },
-			Argument_t { ECommandArgument::Number }
+			Argument_t(ECommandArgument::App, "app"),
+			Argument_t(ECommandArgument::Number, "queue index")
 		},
 		am_downloads_priority
 	);
@@ -1302,7 +1337,7 @@ void Commands::init()
 		"amdu",
 		"Update app(s)",
 		{
-			Argument_t { ECommandArgument::InstalledApp, true }
+			Argument_t(ECommandArgument::InstalledApp, "installed app", true)
 		},
 		am_downloads_update
 	);
@@ -1312,8 +1347,8 @@ void Commands::init()
 		"aml",
 		"Launch app",
 		{
-			Argument_t { ECommandArgument::InstalledApp },
-			Argument_t { ECommandArgument::LaunchOption, true }
+			Argument_t(ECommandArgument::InstalledApp, "installed app"),
+			Argument_t(ECommandArgument::LaunchOption, "launch option", true)
 		},
 		am_launch
 	);
@@ -1323,8 +1358,8 @@ void Commands::init()
 		"amla",
 		"Get or set app launch options",
 		{
-			Argument_t(ECommandArgument::App, true),
-			Argument_t(ECommandArgument::String, true)
+			Argument_t(ECommandArgument::App, "app", true),
+			Argument_t(ECommandArgument::String, "launch arguments", true)
 		},
 		am_launch_args
 	);
@@ -1334,7 +1369,7 @@ void Commands::init()
 		"amu",
 		"Uninstall app",
 		{
-			Argument_t(ECommandArgument::InstalledApp)
+			Argument_t(ECommandArgument::InstalledApp, "installed app")
 		},
 		am_uninstall
 	);
@@ -1344,8 +1379,8 @@ void Commands::init()
 		"ce",
 		"Get or set cloud enabled for apps",
 		{
-			Argument_t(ECommandArgument::InstalledApp, true),
-			Argument_t(ECommandArgument::Boolean, true)
+			Argument_t(ECommandArgument::InstalledApp, "installed app", true),
+			Argument_t(ECommandArgument::Boolean, "enable", true)
 		},
 		cloud_enable
 	);
@@ -1355,7 +1390,7 @@ void Commands::init()
 		"cea",
 		"Get or set cloud enabled for the currently logged in account",
 		{
-			Argument_t(ECommandArgument::Boolean, true)
+			Argument_t(ECommandArgument::Boolean, "enable", true)
 		},
 		cloud_enable_account
 	);
@@ -1365,8 +1400,8 @@ void Commands::init()
 		"cs",
 		"Synchronize cloud for app",
 		{
-			Argument_t(ECommandArgument::CloudDirection),
-			Argument_t(ECommandArgument::InstalledApp)
+			Argument_t(ECommandArgument::CloudDirection, "up/down"),
+			Argument_t(ECommandArgument::InstalledApp, "installed app")
 		},
 		cloud_sync
 	);
@@ -1376,8 +1411,8 @@ void Commands::init()
 		"ct",
 		"List, get or set compatibility tools",
 		{
-			Argument_t(ECommandArgument::InstalledApp, true),
-			Argument_t(ECommandArgument::String, true)
+			Argument_t(ECommandArgument::InstalledApp, "installed app", true),
+			Argument_t(ECommandArgument::String, "compat-tool", true)
 		},
 		compat_tool
 	);
@@ -1387,7 +1422,7 @@ void Commands::init()
 		"fi",
 		"Print invite link or invite friend",
 		{
-			Argument_t { ECommandArgument::Friend, true }
+			Argument_t(ECommandArgument::Friend, "friend", true)
 		},
 		friends_invite
 	);
@@ -1397,7 +1432,7 @@ void Commands::init()
 		"fl",
 		"List friends",
 		{
-			Argument_t { ECommandArgument::Boolean, true }
+			Argument_t(ECommandArgument::Boolean, "show offline", true)
 		},
 		friends_list
 	);
@@ -1407,8 +1442,8 @@ void Commands::init()
 		"fm",
 		"List all messages, a friend's chat room or send message to friend",
 		{
-			Argument_t { ECommandArgument::Friend, true},
-			Argument_t { ECommandArgument::String, true }
+			Argument_t(ECommandArgument::Friend, "friend", true),
+			Argument_t(ECommandArgument::String, "message", true)
 		},
 		friends_message
 	);
@@ -1418,7 +1453,7 @@ void Commands::init()
 		"fp",
 		"Get or set own persona state",
 		{
-			Argument_t(ECommandArgument::PersonaState, true)
+			Argument_t(ECommandArgument::PersonaState, "state", true)
 		},
 		friends_persona
 	);
@@ -1428,9 +1463,9 @@ void Commands::init()
 		"s",
 		"Recursively list config store keys or set value",
 		{
-			Argument_t { ECommandArgument::ConfigStore },
-			Argument_t { ECommandArgument::String },
-			Argument_t { ECommandArgument::String, true }
+			Argument_t(ECommandArgument::ConfigStore, "config store"),
+			Argument_t(ECommandArgument::String, "key"),
+			Argument_t(ECommandArgument::String, "value", true)
 		},
 		store
 	);
