@@ -45,6 +45,7 @@ namespace Steam
 	extern bool exit;
 	extern bool serverMode;
 
+	extern std::filesystem::path steamDir;
 	extern std::string webAcessToken;
 
 	std::filesystem::path getPidFilePath();

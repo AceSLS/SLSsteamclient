@@ -40,6 +40,7 @@ namespace Steam
 	bool exit;
 	bool serverMode;
 
+	std::filesystem::path steamDir;
 	std::string webAcessToken;
 }
 
@@ -102,6 +103,7 @@ bool Steam::setGlobalInstancePId()
 bool Steam::init(const bool server)
 {
 	serverMode = server;
+	steamDir = getenv("STEAM_DIR");
 
 	const auto steamclient = dlopen("steamclient.so", RTLD_NOW);
 	const auto vstdlib = dlopen("libvstdlib_s.so", RTLD_NOW);

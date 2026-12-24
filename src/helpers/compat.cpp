@@ -4,9 +4,11 @@
 #include "keyvalues.hpp"
 
 #include "../input.hpp"
+#include "../utils.hpp"
 
 #include <algorithm>
 #include <cstdint>
+#include <fstream>
 #include <string>
 
 
@@ -53,7 +55,7 @@ std::vector<CompatTool_t> Compat::getTools(const bool installedOnly)
 				continue;
 			}
 
-			const auto pos = std::find_if(installed.begin(), installed.end(), [&appIdKV](const auto& app) { return app.gameId == appIdKV->i; });
+			const auto pos = std::find_if(installed.begin(), installed.end(), [&appIdKV](const auto& app) { return app.gameId == static_cast<AppId_t>(appIdKV->i); });
 			if (pos == installed.end())
 			{
 				continue;
@@ -62,6 +64,47 @@ std::vector<CompatTool_t> Compat::getTools(const bool installedOnly)
 
 		tools.emplace_back(tool.name, displayName->str);
 	}
+
+	auto extra = Steam::steamDir;
+	extra.append("compatibilitytools.d");
+
+	for (const auto& dir : std::filesystem::directory_iterator { extra })
+	{
+		auto vdf = dir.path();
+		vdf.append("compatibilitytool.vdf");
+
+		std::ifstream ifs(vdf);
+		if (!ifs.is_open())
+		{
+			continue;
+		}
+
+		const auto content = std::string(std::istreambuf_iterator(ifs), {});
+
+		KeyValues_t kv { };
+		if (!KeyValues_t::loadFromBuffer(content, kv))
+		{
+			continue;
+		}
+
+		auto toolKv = kv.findKey("compat_tools");
+		if (!toolKv || toolKv->children.size() < 1)
+		{
+			continue;
+		}
+
+		toolKv = &toolKv->children[0];
+
+		const auto displayName = toolKv->findKey("display_name");
+		tools.emplace_back(toolKv->name, displayName->str);
+	}
+
+	std::sort(tools.begin(), tools.end(), [](const auto& lhs, const auto& rhs)
+	{
+		const auto llhs = Utils::tolower(lhs.displayName);
+		const auto lrhs = Utils::tolower(rhs.displayName);
+		return llhs < lrhs;
+	});
 
 	return tools;
 }

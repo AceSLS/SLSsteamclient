@@ -1,7 +1,7 @@
 #!/bin/bash
 
 ARCH="$(uname -m)"
-STEAM_DIR="$HOME/.steam/root"
+export STEAM_DIR="$HOME/.steam/root"
 
 if [ "$ARCH" == "x86_64" ]; then
 	STEAMRT_DIR="$STEAM_DIR/steamrt64"
