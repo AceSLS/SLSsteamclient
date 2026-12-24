@@ -145,4 +145,115 @@ public:
 
 		return kvs;
 	}
+
+	static bool loadFromBuffer(const std::string& buf, KeyValues_t& out)
+	{
+		auto comment = false;
+		std::ostringstream sanitizedSS;
+
+		//Remove whitespaces (newlines included) & comments
+		for (auto i = 0u; i < buf.size(); i++)
+		{
+			const auto ch = buf[i];
+			const auto next = i >= buf.size() ? '\r' : buf[i + 1];
+
+			if (ch == '/' && next == '/')
+			{
+				comment = true;
+			}
+			else if (ch == '\n')
+			{
+				comment = false;
+			}
+
+			if (comment)
+			{
+				continue;
+			}
+		
+			if (std::isspace(ch))
+			{
+				continue;
+			}
+
+			sanitizedSS << ch;
+		}
+
+		auto sanitized = sanitizedSS.str();
+		size_t offset = 0;
+
+		const auto kv = __loadFromBuffer(sanitized, offset);
+
+		if (kv.size() < 1)
+		{
+			return false;
+		}
+
+		out = kv[0];
+		return true;
+	}
+
+	static std::vector<KeyValues_t> __loadFromBuffer(const std::string& buf, size_t& offset)
+	{
+		std::vector<KeyValues_t> kvs;
+		std::istringstream is(buf);
+
+		//Extract value & return total bytes read to advance offset
+		const auto extractVal = [](const std::string& str, std::string& val)
+		{
+			for (auto i = 1ul; i < str.size(); i++)
+			{
+				const auto& prev = str[i - 1];
+				const auto& cur = str[i];
+
+				if (cur == '"' && prev != '\\')
+				{
+					val = str.substr(1, i - 1);
+					return i;
+				}
+			}
+
+			return std::string::npos;
+		};
+
+		while (offset < buf.size())
+		{
+			if (buf[offset] == '}')
+			{
+				offset++;
+				break;
+			}
+
+			KeyValues_t kv { };
+			const auto nameSize = extractVal(buf.substr(offset), kv.name);
+
+			if (kv.name.size() == std::string::npos)
+			{
+				break;
+			}
+
+			offset += nameSize + 1;
+
+			if (buf[offset] == '{')
+			{
+				kv.type = KEY_VALUE_TYPE_NONE;
+
+				offset++;
+				kv.children = __loadFromBuffer(buf, offset);
+			}
+			else if (buf[offset] == '"')
+			{
+				kv.type = KEY_VALUE_TYPE_STRING;
+
+				const auto valueSize = extractVal(buf.substr(offset), kv.str);
+				offset += valueSize + 1;
+				//Input::print("%s: %s\n", kv.name.c_str(), kv.str.c_str());
+			}
+
+
+			kvs.emplace_back(std::move(kv));
+		}
+
+		return kvs;
+	}
 };
