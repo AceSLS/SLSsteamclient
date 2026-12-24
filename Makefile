@@ -1,22 +1,26 @@
 CXXFLAGS := -g -O3 -std=c++20 -fvisibility=hidden -rdynamic -Wall -Wpedantic $(shell pkg-config --cflags --libs dbus-1 libcurl ncursesw)
 LDFLAGS := -Wl,--no-undefined -Wl,--as-needed
 
-srcs := $(shell fd "\.cpp" -t f src/)
+srcs := $(shell find src/ -type f -iname "*\.cpp")
 objs := $(srcs:src/%.cpp=obj/%.o)
 deps := $(objs:%.o=%.d)
 
 binary := SLSsteamclient
 
+ifneq (,$(shell command -v ccache))
+	#CXX := ccache $(CXX)
+endif
+
 build:
 	make -j $(nproc) $(binary)
 
 $(binary): $(objs) libs/readline/libreadline.a
-	ccache $(CXX) $(CXXFLAGS) $^ -o $@
+	$(CXX) $(CXXFLAGS) $^ -o $@
 
 -include $(deps)
 obj/%.o: src/%.cpp
 	@mkdir -p $(dir $@)
-	ccache $(CXX) $(CXXFLAGS) -MMD -MP -c $< -o $@
+	$(CXX) $(CXXFLAGS) -MMD -MP -c $< -o $@
 
 libs/readline/libreadline.a:
 	cd libs/readline && ./configure && make -j $(nproc)
