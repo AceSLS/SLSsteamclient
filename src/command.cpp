@@ -30,6 +30,7 @@ const std::unordered_map<ECommandArgument, const char*> ECommandArgumentStrings
 
 	std::make_pair(ECommandArgument::App, "app"),
 	std::make_pair(ECommandArgument::InstalledApp, "app"),
+	std::make_pair(ECommandArgument::CompatTool, "tool"),
 	std::make_pair(ECommandArgument::LaunchOption, "exe"),
 	std::make_pair(ECommandArgument::Library, "library"),
 
@@ -68,6 +69,22 @@ bool Argument_t::parseApp(const std::string& arg, App_t& out, std::string& err) 
 	}
 
 	err = Utils::format("App %s not found!\n", arg.c_str());
+	return false;
+}
+	
+bool Argument_t::parseCompat(const std::string& arg, CompatTool_t& out, std::string& err) const
+{
+	const auto tools = Compat::getTools();
+	for (const auto& tool : tools)
+	{
+		if (tool.name == arg || tool.displayName == arg)
+		{
+			out = tool;
+			return true;
+		}
+	}
+
+	err = Utils::format("Compatibility tool %s not found!\n", arg.c_str());
 	return false;
 }
 
@@ -258,6 +275,15 @@ std::vector<std::string> CCommand::autocomplete(const std::vector<std::string>& 
 		{
 			collectArg(app.name);
 			collectArg(std::to_string(app.gameId));
+		}
+	}
+	else if (arg.type == ECommandArgument::CompatTool)
+	{
+		const auto tools = Compat::getTools();
+		for (const auto& tool : tools)
+		{
+			collectArg(tool.displayName);
+			collectArg(tool.name);
 		}
 	}
 	else if (arg.type == ECommandArgument::LaunchOption)
@@ -958,27 +984,12 @@ static std::string compat_tool(const CCommand& cmd, const std::vector<std::strin
 		return "Compatibility layer is disabled!\n";
 	}
 
-	std::vector<App_t> apps;
 
 	if (args.size() < 1)
 	{
-		apps = Apps::getApps(true);
+		auto apps = Apps::getApps(true);
 		apps.emplace_back(0, "Default");
-	}
-	else
-	{
-		App_t app;
-		std::string err;
-		if (!cmd.args[0].parseApp(args[0], app, err))
-		{
-			return err;
-		}
 
-		apps.emplace_back(app);
-	}
-
-	if (args.size() < 2)
-	{
 		std::ostringstream out;
 
 		for (const auto& app : apps)
@@ -993,22 +1004,33 @@ static std::string compat_tool(const CCommand& cmd, const std::vector<std::strin
 			}
 
 			const auto name = Steam::compat->getDisplayName(tool);
-			out << name << "(" << tool << ")\n";
+			out << name << " (" << tool << ")\n";
 		}
 
 		return out.str();
 	}
 
-	const auto& app = apps[0];
-	const auto& tool = args[1];
-
-	Steam::compat->specifyCompatTool(app.gameId, tool.c_str(), "", 250);
-	if (tool.size() < 1)
+	App_t app;
+	std::string err;
+	if (!cmd.args[0].parseApp(args[0], app, err))
 	{
+		return err;
+	}
+
+	if (args.size() < 2)
+	{
+		Steam::compat->specifyCompatTool(app.gameId, "", "", 250);
 		return Utils::format("Cleared compat tool for %s\n", app.name.c_str());
 	}
 
-	return Utils::format("Set compat tool for %s to %s\n", app.name.c_str(), tool.c_str());
+	CompatTool_t tool;
+	if (!cmd.args[1].parseCompat(args[1], tool, err))
+	{
+		return err;
+	}
+
+	Steam::compat->specifyCompatTool(app.gameId, tool.name.c_str(), "", 250);
+	return Utils::format("Set compat tool for %s to %s\n", app.name.c_str(), tool.displayName.c_str());
 }
 
 static std::string compat_tool_list(const CCommand& cmd, const std::vector<std::string>& args)
@@ -1018,7 +1040,7 @@ static std::string compat_tool_list(const CCommand& cmd, const std::vector<std::
 
 	for (const auto& tool : tools)
 	{
-		out << Utils::format("%s (%s)\n", tool.displayName.c_str(), tool.name.c_str());
+		out << tool.displayName << " (" << tool.name << ")\n";
 	}
 
 	return out.str();
@@ -1421,10 +1443,10 @@ void Commands::init()
 	addCommand
 	(
 		"ct",
-		"List, get or set compatibility tools",
+		"List, clear or set game(s)' compatibility tools",
 		{
 			Argument_t(ECommandArgument::InstalledApp, "installed app", true),
-			Argument_t(ECommandArgument::String, "compat-tool", true)
+			Argument_t(ECommandArgument::CompatTool, "compat-tool", true)
 		},
 		compat_tool
 	);

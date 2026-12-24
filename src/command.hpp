@@ -1,6 +1,7 @@
 #pragma once
 
 #include "helpers/apps.hpp"
+#include "helpers/compat.hpp"
 #include "helpers/friends.hpp"
 
 #include "utils.hpp"
@@ -21,6 +22,7 @@ enum class ECommandArgument
 	//Apps
 	App,
 	InstalledApp,
+	CompatTool,
 	LaunchOption,
 	Library,
 
@@ -47,6 +49,7 @@ struct Argument_t
 
 	//Apps
 	bool parseApp(const std::string& arg, App_t& out, std::string& err) const;
+	bool parseCompat(const std::string& arg, CompatTool_t& out, std::string& err) const;
 	bool parseLaunchOption(const std::string& arg, const App_t& app, LaunchOption_t& out, std::string& err) const;
 	bool parseLibrary(const std::string& arg, Library_t& out, std::string& err) const;
 
