@@ -2,6 +2,19 @@
 #include <sstream>
 
 
+const KeyValues_t* KeyValues_t::findKey(const std::string& name) const
+{
+	for (const auto& chld : children)
+	{
+		if (chld.name == name)
+		{
+			return &chld;
+		}
+	}
+
+	return nullptr;
+}
+
 std::string KeyValues_t::toString(const std::string& prefix) const
 {
 	std::ostringstream out;

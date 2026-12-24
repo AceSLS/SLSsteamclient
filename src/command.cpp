@@ -1,8 +1,7 @@
 #include "command.hpp"
 
-#include "sdk/sdk.hpp"
-
 #include "helpers/apps.hpp"
+#include "helpers/compat.hpp"
 #include "helpers/config.hpp"
 #include "helpers/friends.hpp"
 #include "helpers/keyvalues.hpp"
@@ -1012,6 +1011,19 @@ static std::string compat_tool(const CCommand& cmd, const std::vector<std::strin
 	return Utils::format("Set compat tool for %s to %s\n", app.name.c_str(), tool.c_str());
 }
 
+static std::string compat_tool_list(const CCommand& cmd, const std::vector<std::string>& args)
+{
+	std::ostringstream out;
+	const auto tools = Compat::getTools();
+
+	for (const auto& tool : tools)
+	{
+		out << Utils::format("%s (%s)\n", tool.displayName.c_str(), tool.name.c_str());
+	}
+
+	return out.str();
+}
+
 static std::string friends_invite(const CCommand& cmd, const std::vector<std::string>& args)
 {
 	GamePlayed_t gamePlayed { };
@@ -1415,6 +1427,14 @@ void Commands::init()
 			Argument_t(ECommandArgument::String, "compat-tool", true)
 		},
 		compat_tool
+	);
+
+	addCommand
+	(
+		"ctl",
+		"List installed compatibility tools",
+		{ },
+		compat_tool_list
 	);
 
 	addCommand

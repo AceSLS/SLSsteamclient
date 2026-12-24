@@ -27,6 +27,8 @@ public:
 	uint32_t ui32;
 	int64_t i64;
 
+	const KeyValues_t* findKey(const std::string& name) const;
+
 	std::string toString(const std::string& prefix = "") const;
 
 	static bool readAsBinary(uint8_t* buf, KeyValues_t& out)

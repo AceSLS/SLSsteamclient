@@ -16,7 +16,7 @@ const std::map<EKeyValueType, const char*> EKeyValueType_Strings
 		std::make_pair(KEY_VALUE_TYPE_INT64, "Int64"),
 };
 
-const char* EKeyValueTypeToString(const EKeyValueType type)
+const char* EKeyValueType_ToString(const EKeyValueType type)
 {
 	if (EKeyValueType_Strings.contains(type))
 	{
