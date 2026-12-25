@@ -81,6 +81,11 @@ bool Utils::isNumber(const std::string& str)
 	{
 		const char c = str[i];
 
+		if (i == 0 && (c == '-' || c == '+'))
+		{
+			continue;
+		}
+
 		if (!isdigit(c))
 		{
 			return false;
