@@ -743,7 +743,12 @@ static std::string am_downloads_update(const CCommand& cmd, const std::vector<st
 	for (const auto& app : needsUpdate)
 	{
 		const auto library = Steam::appMan->getAppLibraryFolder(app.gameId);
-		Steam::appMan->installApp(app.gameId, library, false);
+		const auto error = Steam::appMan->installApp(app.gameId, library, false);
+		if (error != EAppUpdateError::NoError)
+		{
+			out << "Failed updating " << app.name << ": " << EAppUpdateError_ToString(error);
+			continue;
+		}
 		out << "Updating " << app.name << "\n";
 	}
 
