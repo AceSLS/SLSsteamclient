@@ -227,8 +227,9 @@ public:
 			KeyValues_t kv { };
 			const auto nameSize = extractVal(buf.substr(offset), kv.name);
 
-			if (kv.name.size() == std::string::npos)
+			if (nameSize == std::string::npos)
 			{
+				offset = buf.size();
 				break;
 			}
 
@@ -246,10 +247,15 @@ public:
 				kv.type = KEY_VALUE_TYPE_STRING;
 
 				const auto valueSize = extractVal(buf.substr(offset), kv.str);
+				if (valueSize == std::string::npos)
+				{
+					offset = buf.size();
+					break;
+				}
+
 				offset += valueSize + 1;
 				//Input::print("%s: %s\n", kv.name.c_str(), kv.str.c_str());
 			}
-
 
 			kvs.emplace_back(std::move(kv));
 		}
