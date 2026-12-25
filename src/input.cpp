@@ -3,67 +3,109 @@
 
 #include <cstdarg>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <string>
+#include <sys/wait.h>
+#include <unistd.h>
 
 #include <readline/readline.h>
 #include <readline/history.h>
 
 
-static size_t currentEnd = 0;
-
-static char* completeCommand(const char* text, int state)
+static bool fzf(const std::string& input, const std::vector<std::string>& options, std::string& choice)
 {
-	static std::vector<std::string> matches;
-	static size_t index;
+	int pipeIn[2];
+	int pipeOut[2];
 
-	if (!state)
+	if (pipe(pipeIn) == -1 || pipe(pipeOut) == -1)
 	{
-		matches.clear();
-		index = 0;
-
-		std::vector<std::string> args;
-		const std::string buf(rl_line_buffer, currentEnd);
-		const auto cmd = Commands::getCmd(buf, args);
-
-		if (cmd)
-		{
-			const auto completions = cmd->autocomplete(args, text);
-			for (const auto& completion : completions)
-			{
-				matches.emplace_back(completion);
-			}
-		}
-		else
-		{
-			const auto len = strlen(text);
-
-			for (const auto& cmd : Commands::commands)
-			{
-				if (strncmp(text, cmd.command.c_str(), len) == 0)
-				{
-					matches.emplace_back(cmd.command);
-				}
-			}
-		}
+		return false;
 	}
 
-	if (index >= matches.size())
+	const auto pid = fork();
+	if (pid == 0)
 	{
-		return nullptr;
+		dup2(pipeIn[0], STDIN_FILENO);
+		dup2(pipeOut[1], STDOUT_FILENO);
+		execlp("fzf", "fzf", "--query", input.c_str(), nullptr);
+		exit(1);
 	}
-	else
+
+	//Close read end
+	close(pipeIn[0]);
+	//Close write end
+	close(pipeOut[1]);
+
+	for (const auto& option : options)
 	{
-		return strdup(matches[index++].c_str());
+		write(pipeIn[1], option.c_str(), option.size());
+		write(pipeIn[1], "\n", 1);
 	}
+
+	close(pipeIn[1]);
+
+	int status;
+	waitpid(pid, &status, 0);
+
+	if (!WIFEXITED(status))
+	{
+		close(pipeOut[0]);
+		return false;
+	}
+
+	std::ostringstream ss;
+	size_t numRead;
+	char buf[8192];
+
+	while ((numRead = read(pipeOut[0], buf, sizeof(buf))) > 0)
+	{
+		ss << std::string(buf, numRead);
+	}
+
+	close(pipeOut[0]);
+
+	choice = ss.str();
+	choice = choice.substr(0, choice.size() - 1); //Cut off newline
+
+	return true;
 }
 
 static char** completeCommand(const char* text, int start, int end)
 {
-	rl_attempted_completion_over = 1;
-	currentEnd = end;
+	std::vector<std::string> args;
+	const std::string buf(rl_line_buffer, end);
+	const auto cmd = Commands::getCmd(buf, args);
 
-	return rl_completion_matches(text, completeCommand);
+	std::vector<std::string> options;
+
+	if (cmd)
+	{
+		const auto completions = cmd->autocomplete(args, text);
+		for (const auto& completion : completions)
+		{
+			options.emplace_back(completion);
+		}
+	}
+	else
+	{
+		for (const auto& cmd : Commands::commands)
+		{
+			options.emplace_back(cmd.command);
+		}
+	}
+
+	std::string choice;
+	if (!fzf(text, options, choice) || choice.size() < 1)
+	{
+		return nullptr;
+	}
+
+	char** out = reinterpret_cast<char**>(malloc(sizeof(char*) * 2));
+	out[0] = strdup(choice.c_str());
+	out[1] = nullptr;
+
+	return out;
 }
 
 std::vector<std::string> Input::inputs;
