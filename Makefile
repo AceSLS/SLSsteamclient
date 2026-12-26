@@ -5,6 +5,7 @@ LDFLAGS := -Wl,--no-undefined -Wl,--as-needed
 srcs := $(shell find src/ -type f -iname "*\.cpp")
 objs := $(srcs:src/%.cpp=obj/%.o)
 deps := $(objs:%.o=%.d)
+libs := libs/readline/libreadline.a libs/tree-sitter/libtree-sitter.a libs/tree-sitter-slssteamclient/libtree-sitter-slssteamclient.a
 
 binary := SLSsteamclient
 
@@ -12,10 +13,10 @@ ifneq (,$(shell command -v ccache))
 	#CXX := ccache $(CXX)
 endif
 
-build:
+build: sub-makes
 	make -j $(nproc) $(binary)
 
-$(binary): $(objs) libs/readline/libreadline.a libs/tree-sitter/libtree-sitter.a libs/tree-sitter-slssteamclient/libtree-sitter-slssteamclient.a
+$(binary): $(objs) $(libs)
 	$(CXX) $(CXXFLAGS) $^ -o $@
 
 -include $(deps)
@@ -23,23 +24,22 @@ obj/%.o: src/%.cpp
 	@mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) -MMD -MP -c $< -o $@
 
-libs/readline/libreadline.a:
-	cd libs/readline && ./configure && make -j $(nproc)
+libs/readline/Makefile:
+	cd libs/readline && ./configure
 
-libs/tree-sitter/libtree-sitter.a:
+sub-makes: libs/readline/Makefile
+	cd libs/readline && make -j $(nproc)
 	cd libs/tree-sitter && make -j $(nproc)
-
-libs/tree-sitter-slssteamclient/libtree-sitter-slssteamclient.a:
 	cd libs/tree-sitter-slssteamclient && tree-sitter generate && make -j $(nproc)
 
-run-client: $(binary)
+run-client: build
 	./run.sh -client
 
-run-server: $(binary)
+run-server: build
 	./wrap.sh
 
 clean:
 	-rm $(binary)
 	-rm -rfv "obj/"
 
-.PHONY: build run
+.PHONY: build run sub-makes configure
