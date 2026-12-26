@@ -1,10 +1,12 @@
 #include "input.hpp"
 #include "command.hpp"
+#include "utils.hpp"
 
 #include <cstdarg>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
 #include <string>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -162,6 +164,35 @@ void Input::inputLoop()
 
 bool Input::init()
 {
+	const auto path = getenv("PATH");
+
+	if (!path)
+	{
+		Input::print("Failed to get PATH!\n");
+		return false;
+	}
+
+	const auto dirs = Utils::strsplit(path, ":");
+	auto fzf = false;
+
+	for (const auto& dir : dirs)
+	{
+		std::filesystem::path path(dir);
+		path.append("fzf");
+
+		if (std::filesystem::exists(path))
+		{
+			fzf = true;
+			break;
+		}
+	}
+
+	if (!fzf)
+	{
+		Input::print("fzf not in PATH! Please install fzf\n");
+		return false;
+	}
+
 	try
 	{
 		inputThread = std::thread(inputLoop);
