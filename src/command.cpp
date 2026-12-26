@@ -1545,6 +1545,14 @@ const CCommand* Commands::getCmd(const std::string& input, std::vector<std::stri
 			return;
 		}
 
+		const auto escaped = std::string("\\") + kind;
+		size_t pos;
+
+		while ((pos = string.find(escaped)) != std::string::npos)
+		{
+			string.erase(pos, 1);
+		}
+
 		string = string.substr(1, string.size() - 2);
 	};
 
