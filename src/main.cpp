@@ -119,7 +119,7 @@ int main(int nArgs, const char** ppChArgs)
 		for (const auto& input : inputs)
 		{
 			std::vector<std::string> args, grep;
-			const auto cmd = Commands::getCmd(input, args, grep);
+			const auto cmd = Commands::getCmd(input, args, &grep);
 
 			if (!cmd)
 			{

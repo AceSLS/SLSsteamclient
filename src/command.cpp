@@ -1526,16 +1526,16 @@ void Commands::addCommand(const std::string& cmd, const std::string& desc, const
 	commands.emplace_back(cmd, desc, args, run);
 }
 
-const CCommand* Commands::getCmd(const std::string& input, std::vector<std::string>& args, std::vector<std::string>& grep)
+const CCommand* Commands::getCmd(const std::string& input, std::vector<std::string>& args, std::vector<std::string>* grep, const bool stripQuotes, const bool keepTrailingSpace)
 {
 	if (input.size() < 1)
 	{
 		return nullptr;
 	}
 
-	static const auto cleanQuotes = [](std::string& string, const char kind)
+	const auto cleanQuotes = [&stripQuotes](std::string& string, const char kind)
 	{
-		if (string.size() < 2)
+		if (!stripQuotes || string.size() < 2)
 		{
 			return;
 		}
@@ -1557,6 +1557,8 @@ const CCommand* Commands::getCmd(const std::string& input, std::vector<std::stri
 	const auto tree = ts_parser_parse_string(parser, nullptr, input.c_str(), input.size());
 	const auto root = ts_tree_root_node(tree);
 
+	auto appendEmpty = false;
+
 	for (auto i = 0u; i < ts_node_child_count(root); i++)
 	{
 		const auto node = ts_node_child(root, i);
@@ -1576,10 +1578,22 @@ const CCommand* Commands::getCmd(const std::string& input, std::vector<std::stri
 		{
 			_grep.emplace_back(std::move(val.substr(1)));
 		}
+		else if (keepTrailingSpace && strcmp(ts_node_type(node), "space") == 0)
+		{
+			appendEmpty = true;
+			continue;
+		}
+
+		appendEmpty = false;
 	}
 
 	ts_tree_delete(tree);
 	ts_parser_delete(parser);
+
+	if (appendEmpty)
+	{
+		statements.emplace_back("");
+	}
 
 	for (const auto& cmd : commands)
 	{
@@ -1588,7 +1602,10 @@ const CCommand* Commands::getCmd(const std::string& input, std::vector<std::stri
 			statements.erase(statements.begin());
 
 			args = std::move(statements);
-			grep = std::move(_grep);
+			if (grep)
+			{
+				*grep = std::move(_grep);
+			}
 
 			return &cmd;
 		}

@@ -73,18 +73,39 @@ static bool fzf(const std::string& input, const std::vector<std::string>& option
 
 static char** completeCommand(const char* text, int start, int end)
 {
-	std::vector<std::string> args, grep;
+	std::vector<std::string> args, argsUnstripped;
 	const std::string buf(rl_line_buffer, end);
-	const auto cmd = Commands::getCmd(buf, args, grep);
+
+	const auto cmd = Commands::getCmd(buf, args, nullptr, false, true);
+	Commands::getCmd(buf, argsUnstripped, nullptr, false);
 
 	std::vector<std::string> options;
 
 	if (cmd)
 	{
 		const auto completions = cmd->autocomplete(args, text);
+		auto addQuotes = false;
+
+		if (argsUnstripped.size() > 0)
+		{
+			const auto arg = argsUnstripped[argsUnstripped.size() - 1];
+
+			if (arg.starts_with("\""))
+			{
+				addQuotes = true;
+			}
+		}
+
 		for (const auto& completion : completions)
 		{
-			options.emplace_back(completion);
+			if (addQuotes)
+			{
+				options.emplace_back("\"" + completion + "\"");
+			}
+			else
+			{
+				options.emplace_back(completion);
+			}
 		}
 	}
 	else
@@ -99,6 +120,18 @@ static char** completeCommand(const char* text, int start, int end)
 	if (!fzf(text, options, choice) || choice.size() < 1)
 	{
 		return nullptr;
+	}
+
+	if (choice.find(" ") != std::string::npos)
+	{
+		if (!choice.starts_with("\""))
+		{
+			choice.insert(choice.begin(), '\"');
+		}
+		if (!choice.ends_with("\""))
+		{
+			choice.insert(choice.end(), '\"');
+		}
 	}
 
 	char** out = reinterpret_cast<char**>(malloc(sizeof(char*) * 2));

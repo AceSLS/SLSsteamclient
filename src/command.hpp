@@ -104,5 +104,5 @@ namespace Commands
 	void init();
 
 	void addCommand(const std::string& cmd, const std::string& desc, const std::vector<Argument_t>& args, const CCommand::RunFn_t run);
-	const CCommand* getCmd(const std::string& input, std::vector<std::string>& args, std::vector<std::string>& grep);
+	const CCommand* getCmd(const std::string& input, std::vector<std::string>& args, std::vector<std::string>* grep = nullptr, const bool stripQuotes = true, const bool keepTrailingSpace = false);
 }
