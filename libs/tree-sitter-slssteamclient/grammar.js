@@ -9,12 +9,16 @@
 
 export default grammar({
   name: "slssteamclient",
+  //extras: $ => [/[\n\r]/],
 
   rules: {
+
     source_file: $ => repeat1(choice(
-      prec(0, $.statement),
-      prec(1, $.grep)
+      prec(2, $.statement),
+      prec(5, $.grep)
     )),
+
+    whitespace: $ => /\s/,
 
     grep: $ => token(seq("~", /[^\n~]+/)),
 
@@ -35,6 +39,7 @@ export default grammar({
       )),
       "'"
     ),
-    _statement: $ => /[^\s"'~]+/
+    //Do not classify greps as statements
+    _statement: $ => /[^\s~]+/
   }
 });

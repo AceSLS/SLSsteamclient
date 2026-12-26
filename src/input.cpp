@@ -73,9 +73,9 @@ static bool fzf(const std::string& input, const std::vector<std::string>& option
 
 static char** completeCommand(const char* text, int start, int end)
 {
-	std::vector<std::string> args;
+	std::vector<std::string> args, grep;
 	const std::string buf(rl_line_buffer, end);
-	const auto cmd = Commands::getCmd(buf, args);
+	const auto cmd = Commands::getCmd(buf, args, grep);
 
 	std::vector<std::string> options;
 

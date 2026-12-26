@@ -17,6 +17,9 @@
 
 #include <readline/readline.h>
 
+#include "tree-sitter-slssteamclient.h"
+#include <tree_sitter/api.h>
+
 
 constexpr static const char* TIME_FORMAT = "%Y-%m-%d %H:%M:%S";
 
@@ -1523,77 +1526,69 @@ void Commands::addCommand(const std::string& cmd, const std::string& desc, const
 	commands.emplace_back(cmd, desc, args, run);
 }
 
-const CCommand* Commands::getCmd(const std::string& input, std::vector<std::string>& argsOut)
+const CCommand* Commands::getCmd(const std::string& input, std::vector<std::string>& args, std::vector<std::string>& grep)
 {
 	if (input.size() < 1)
 	{
 		return nullptr;
 	}
 
-	std::vector<std::string> split;
-	std::istringstream in(input);
-	std::string seq;
-	std::ostringstream out;
-
-	auto quoted = 0u;
-	//Don't use rl_ var, since it might not be initialized
-	//TODO: Split input into setup & init
-	//const auto quotes = rl_completer_quote_characters;
-	const auto quotes = "\"'";
-	const auto quotesSize = strlen(quotes);
-
-	while(in >> seq)
+	static const auto cleanQuotes = [](std::string& string, const char kind)
 	{
-		for (auto i = 0u; i < quotesSize; i++)
+		if (string.size() < 2)
 		{
-			const auto num = i + 1;
-			if (quoted && quoted != num)
-			{
-				continue;
-			}
-
-			const auto& quote = quotes[i];
-
-			//We don't use indexes to prevent out of bounds accesses
-			if (seq.starts_with(quote))
-			{
-				quoted = num;
-				seq.erase(seq.begin());
-			}
-			if (seq.ends_with(quote))
-			{
-				quoted = 0;
-				seq.erase(seq.end() - 1);
-			}
+			return;
 		}
 
-		out << seq;
-
-		if (quoted)
+		if (!string.starts_with(kind) || !string.ends_with(kind))
 		{
-			out << " ";
+			return;
 		}
 
-		if (!quoted)
+		string = string.substr(1, string.size() - 2);
+	};
+
+	std::vector<std::string> statements;
+	std::vector<std::string> _grep;
+
+	auto parser = ts_parser_new();
+	ts_parser_set_language(parser, tree_sitter_slssteamclient());
+
+	const auto tree = ts_parser_parse_string(parser, nullptr, input.c_str(), input.size());
+	const auto root = ts_tree_root_node(tree);
+
+	for (auto i = 0u; i < ts_node_child_count(root); i++)
+	{
+		const auto node = ts_node_child(root, i);
+		const auto start = ts_node_start_byte(node);
+		const auto end = ts_node_end_byte(node);
+		const auto size = end - start;
+
+		auto val = input.substr(start, size);
+
+		if (strcmp(ts_node_type(node), "statement") == 0)
 		{
-			split.emplace_back(out.str());
-			out.str("");
-			out.clear();
+			cleanQuotes(val, '\"');
+			cleanQuotes(val, '\'');
+			statements.emplace_back(std::move(val));
+		}
+		else if (strcmp(ts_node_type(node), "grep") == 0)
+		{
+			_grep.emplace_back(std::move(val.substr(1)));
 		}
 	}
 
-	const auto left = out.str();
-	if (left.size() > 0)
-	{
-		split.emplace_back(left);
-	}
+	ts_tree_delete(tree);
+	ts_parser_delete(parser);
 
 	for (const auto& cmd : commands)
 	{
-		if (split[0] == cmd.command)
+		if (statements[0] == cmd.command)
 		{
-			split.erase(split.begin());
-			argsOut = split;
+			statements.erase(statements.begin());
+
+			args = std::move(statements);
+			grep = std::move(_grep);
 
 			return &cmd;
 		}

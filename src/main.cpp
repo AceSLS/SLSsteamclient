@@ -118,11 +118,8 @@ int main(int nArgs, const char** ppChArgs)
 
 		for (const auto& input : inputs)
 		{
-			auto split = Utils::strsplit(input, "~");
-
-			std::vector<std::string> args;
-			const auto cmd = Commands::getCmd(split.at(0), args);
-			split.erase(split.begin());
+			std::vector<std::string> args, grep;
+			const auto cmd = Commands::getCmd(input, args, grep);
 
 			if (!cmd)
 			{
@@ -130,17 +127,17 @@ int main(int nArgs, const char** ppChArgs)
 				continue;
 			}
 
-			std::transform(split.begin(), split.end(), split.begin(), [](const auto& filter)
+			std::transform(grep.begin(), grep.end(), grep.begin(), [](const auto& filter)
 			{
 				return Utils::tolower(filter);
 			});
 
 			auto lines = Utils::strsplit(cmd->run(args), "\n");
-			lines.erase(std::remove_if(lines.begin(), lines.end(), [&split](const auto& line)
+			lines.erase(std::remove_if(lines.begin(), lines.end(), [&grep](const auto& line)
 			 {
 				const auto lowerline = Utils::tolower(line);
 
-				for (const auto& filter : split)
+				for (const auto& filter : grep)
 				{
 					if (!strstr(lowerline.c_str(), filter.c_str()))
 					{

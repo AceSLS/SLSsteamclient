@@ -9,7 +9,7 @@
         "members": [
           {
             "type": "PREC",
-            "value": 0,
+            "value": 2,
             "content": {
               "type": "SYMBOL",
               "name": "statement"
@@ -17,7 +17,7 @@
           },
           {
             "type": "PREC",
-            "value": 1,
+            "value": 5,
             "content": {
               "type": "SYMBOL",
               "name": "grep"
@@ -25,6 +25,10 @@
           }
         ]
       }
+    },
+    "whitespace": {
+      "type": "PATTERN",
+      "value": "\\s"
     },
     "grep": {
       "type": "TOKEN",
@@ -122,7 +126,7 @@
     },
     "_statement": {
       "type": "PATTERN",
-      "value": "[^\\s\"'~]+"
+      "value": "[^\\s~]+"
     }
   },
   "extras": [

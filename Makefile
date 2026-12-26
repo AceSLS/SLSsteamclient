@@ -1,4 +1,5 @@
 CXXFLAGS := -g -O3 -std=c++20 -fvisibility=hidden -rdynamic -Wall -Wpedantic $(shell pkg-config --cflags --libs dbus-1 libcurl ncursesw)
+CXXFLAGS += -I"libs/tree-sitter-slssteamclient/bindings/c/tree_sitter/"
 LDFLAGS := -Wl,--no-undefined -Wl,--as-needed
 
 srcs := $(shell find src/ -type f -iname "*\.cpp")
@@ -29,7 +30,7 @@ libs/tree-sitter/libtree-sitter.a:
 	cd libs/tree-sitter && make -j $(nproc)
 
 libs/tree-sitter-slssteamclient/libtree-sitter-slssteamclient.a:
-	cd libs/tree-sitter-slssteamclient && make -j $(nproc)
+	cd libs/tree-sitter-slssteamclient && tree-sitter generate && make -j $(nproc)
 
 run-client: $(binary)
 	./run.sh -client
