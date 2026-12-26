@@ -73,28 +73,21 @@ static bool fzf(const std::string& input, const std::vector<std::string>& option
 
 static char** completeCommand(const char* text, int start, int end)
 {
-	std::vector<std::string> args, argsUnstripped;
+	std::vector<std::string> args;
 	const std::string buf(rl_line_buffer, end);
-
 	const auto cmd = Commands::getCmd(buf, args, nullptr, false, true);
-	Commands::getCmd(buf, argsUnstripped, nullptr, false);
 
 	std::vector<std::string> options;
 
-	if (cmd)
+	if (cmd && args.size() > 0) //Only run cmd autocomplete when args begun
 	{
 		const auto completions = cmd->autocomplete(args, text);
-		auto addQuotes = false;
 
-		if (argsUnstripped.size() > 0)
-		{
-			const auto arg = argsUnstripped[argsUnstripped.size() - 1];
-
-			if (arg.starts_with("\""))
-			{
-				addQuotes = true;
-			}
-		}
+		//Reparse command, leaving quotes untouched for adding them to fzf if required
+		std::vector<std::string> argsUnstripped;
+		Commands::getCmd(buf, argsUnstripped, nullptr, false, true);
+		const auto unstripped = argsUnstripped[argsUnstripped.size() - 1];
+		const auto addQuotes = unstripped.starts_with("\"");
 
 		for (const auto& completion : completions)
 		{
