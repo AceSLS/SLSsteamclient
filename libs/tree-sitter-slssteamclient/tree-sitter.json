@@ -1,0 +1,41 @@
+{
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/config.schema.json",
+  "grammars": [
+    {
+      "name": "slssteamclient",
+      "camelcase": "SLSsteamclient",
+      "title": "SLSsteamclient",
+      "scope": "source.slssteamclient",
+      "file-types": [
+        "slssteamclient"
+      ],
+      "injection-regex": "^slssteamclient$",
+      "class-name": "TreeSitterSlssteamclient"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "AGPL 3.0",
+    "description": "Slssteamclient grammar for tree-sitter",
+    "authors": [
+      {
+        "name": "AceSLS",
+        "url": ""
+      }
+    ],
+    "links": {
+      "repository": "https://github.com/tree-sitter/tree-sitter-slssteamclient",
+      "funding": ""
+    }
+  },
+  "bindings": {
+    "c": true,
+    "go": false,
+    "java": false,
+    "node": false,
+    "python": false,
+    "rust": false,
+    "swift": false,
+    "zig": false
+  }
+}

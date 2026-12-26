@@ -14,7 +14,7 @@ endif
 build:
 	make -j $(nproc) $(binary)
 
-$(binary): $(objs) libs/readline/libreadline.a
+$(binary): $(objs) libs/readline/libreadline.a libs/tree-sitter/libtree-sitter.a libs/tree-sitter-slssteamclient/libtree-sitter-slssteamclient.a
 	$(CXX) $(CXXFLAGS) $^ -o $@
 
 -include $(deps)
@@ -24,6 +24,12 @@ obj/%.o: src/%.cpp
 
 libs/readline/libreadline.a:
 	cd libs/readline && ./configure && make -j $(nproc)
+
+libs/tree-sitter/libtree-sitter.a:
+	cd libs/tree-sitter && make -j $(nproc)
+
+libs/tree-sitter-slssteamclient/libtree-sitter-slssteamclient.a:
+	cd libs/tree-sitter-slssteamclient && make -j $(nproc)
 
 run-client: $(binary)
 	./run.sh -client
