@@ -244,7 +244,7 @@ std::vector<std::string> CCommand::autocomplete(const std::vector<std::string>& 
 
 	std::vector<std::string> matches;
 
-	const static auto collectArg = [&matches, &input](const std::string& arg)
+	const auto collectArg = [&matches, &input](const std::string& arg)
 	{
 		if (arg.compare(0, input.size(), input) == 0)
 		{
