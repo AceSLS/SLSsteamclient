@@ -73,6 +73,8 @@ static bool fzf(const std::string& input, const std::vector<std::string>& option
 
 static char** completeCommand(const char* text, int start, int end)
 {
+	rl_attempted_completion_over = 1;
+
 	std::vector<std::string> args;
 	const std::string buf(rl_line_buffer, end);
 	const auto cmd = Commands::getCmd(buf, args, nullptr, false, true);
