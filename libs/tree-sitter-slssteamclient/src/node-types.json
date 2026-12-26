@@ -13,6 +13,10 @@
           "named": true
         },
         {
+          "type": "space",
+          "named": true
+        },
+        {
           "type": "statement",
           "named": true
         }
@@ -25,11 +29,11 @@
     "fields": {}
   },
   {
-    "type": "'",
-    "named": false
+    "type": "grep",
+    "named": true
   },
   {
-    "type": "grep",
+    "type": "space",
     "named": true
   }
 ]
