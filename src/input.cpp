@@ -145,6 +145,38 @@ static char** completeCommand(const char* text, int start, int end)
 	return out;
 }
 
+static int history(int, int)
+{
+	const auto list = history_list();
+	if (!list)
+	{
+		return 0;
+	}
+
+	std::vector<std::string> hist;
+
+	auto i = 0u;
+	HIST_ENTRY* entry;
+
+	while ((entry = list[i++]))
+	{
+		if (entry->line)
+		{
+			hist.emplace_back(entry->line);
+		}
+	}
+
+	std::string choice;
+	if (fzf(rl_line_buffer, hist, choice))
+	{
+		rl_replace_line(choice.c_str(), 0);
+		rl_point = rl_end;
+		rl_redisplay();
+	}
+
+	return 0;
+}
+
 std::vector<std::string> Input::inputs;
 std::mutex Input::inputsMutex;
 std::thread Input::inputThread;
@@ -156,6 +188,8 @@ void Input::inputLoop()
 	rl_filename_quoting_desired = 1;
 	rl_sort_completion_matches = 0;
 	rl_attempted_completion_function = completeCommand;
+
+	rl_bind_keyseq("\\C-r", history);
 
 	for (;;)
 	{
