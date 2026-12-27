@@ -9,6 +9,7 @@
 #include "utils.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <cstring>
 #include <sstream>
 #include <unistd.h>
@@ -591,7 +592,7 @@ static std::string am_downloads(const CCommand& cmd, const std::vector<std::stri
 
 	constexpr const char* format =
 R"(
-Connections %u
+Connections: %u
 Speed: %s/s
 Total Downloaded: %s
 )";
@@ -640,6 +641,7 @@ Total Downloaded: %s
 	}
 
 	uint64_t totalBytes = 0;
+	uint64_t totalDownloaded = 0;
 
 	for (const auto& app : queue)
 	{
@@ -659,13 +661,22 @@ Total Downloaded: %s
 		{
 			out << " " << EAppUpdateError_ToString(info.info.updateError);
 		}
-		
+
 		totalBytes += info.info.download.bytesTotal;
+		totalDownloaded += info.info.download.bytesDownloaded;
+
+		const auto eta = (static_cast<double>(totalBytes - totalDownloaded) / stats.bytesPerSecond) * 1000.0;
+		if (std::isnan(eta) || std::isinf(eta))
+		{
+			continue;
+		}
+
+		out << " (" << Utils::durationToString(eta) << ")";
 	}
 
 	if (totalBytes)
 	{
-		out << "\n \nTotal bytes to download: " << Utils::bytesToString(totalBytes);
+		out << "\n \nTotal bytes to download: " << Utils::bytesToString(totalDownloaded) << "/" << Utils::bytesToString(totalBytes);
 	}
 
 	if (needsUpdate.size() > 0)

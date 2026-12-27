@@ -16,10 +16,10 @@
 std::string Utils::bytesToString(const uint64_t num)
 {
 	constexpr auto UNIT_SIZE = 1000;
-	const std::vector<std::string> UNITS { "B", "KB", "MB", "GB", "TB", "PT" };
+	const std::vector<std::string> units { "B", "KB", "MB", "GB", "TB", "PT" };
 
 	auto i = 0u;
-	while (i < UNITS.size())
+	while (i < units.size())
 	{
 		const auto unitSize = num / pow(UNIT_SIZE, i);
 		if (unitSize < UNIT_SIZE)
@@ -32,8 +32,44 @@ std::string Utils::bytesToString(const uint64_t num)
 
 	const auto unitSize = num / pow(1024, i);
 	char format[32];
-	snprintf(format, sizeof(format), "%.2f%s", unitSize, UNITS[i].c_str());
+	snprintf(format, sizeof(format), "%.2f%s", unitSize, units[i].c_str());
 	return format;
+}
+
+std::string Utils::durationToString(const double ms)
+{
+	const std::vector<std::pair<std::string, uint64_t>> units
+	{
+		std::make_pair("Y", 1000lu * 60 * 60 * 24 * 30 * 12),
+		std::make_pair("M", 1000lu * 60 * 60 * 24 * 30),
+		std::make_pair("D", 1000lu * 60 * 60 * 24),
+		std::make_pair("h", 1000lu * 60 * 60),
+		std::make_pair("m", 1000lu * 60),
+		std::make_pair("s", 1000lu),
+		//std::make_pair("ms", 1)
+	};
+
+	std::ostringstream out;
+	auto left = ms;
+
+	for (const auto& unit : units)
+	{
+		const auto floored = floor(left / unit.second);
+		if (floored < 1.0)
+		{
+			continue;
+		}
+
+		if (out.str().size() > 0)
+		{
+			out << ", ";
+		}
+
+		out << floored << unit.first;
+		left -= floored * unit.second;
+	}
+
+	return out.str();
 }
 
 std::string Utils::format(const char* format, ...)
