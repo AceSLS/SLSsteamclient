@@ -21,7 +21,7 @@ bool DownloadInfo_t::update()
 	{
 		return false;
 	}
-	
+
 	stateFlags = Steam::appMan->getAppInstallState(gameId);
 	downloadQueueIndex = Steam::appMan->getAppDownloadQueueIndex(gameId);
 

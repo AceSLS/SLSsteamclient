@@ -1267,7 +1267,7 @@ static std::string store(const CCommand& cmd, const std::vector<std::string>& ar
 		return Utils::format("Failed to set %s to %s!\n", args[1].c_str(), args[2].c_str());
 	}
 
-	return Utils::format("Set %s to %s!\n", args[1].c_str(), args[2].c_str());
+	return Utils::format("Set %s to %s\n", args[1].c_str(), args[2].c_str());
 }
 
 std::vector<CCommand> Commands::commands = std::vector<CCommand>();
