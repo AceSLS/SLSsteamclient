@@ -86,7 +86,7 @@ static char** completeCommand(const char* text, int start, int end)
 
 	std::vector<std::string> args;
 	const std::string buf(rl_line_buffer, end);
-	const auto cmd = Commands::getCmd(buf, args, nullptr, false, true);
+	const auto cmd = Commands::getCmd(buf, args, nullptr, true, true);
 
 	std::vector<std::string> options;
 
