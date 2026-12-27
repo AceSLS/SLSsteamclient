@@ -31,8 +31,9 @@ struct DownloadInfo_t : App_t
 
 struct LaunchOption_t
 {
-	std::string exe;
 	int32_t index;
+	std::string exe;
+	std::string descrption;
 };
 
 struct Library_t

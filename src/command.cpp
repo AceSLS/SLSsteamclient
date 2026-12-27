@@ -97,7 +97,7 @@ bool Argument_t::parseLaunchOption(const std::string& arg, const App_t& app, Lau
 	const auto options = Apps::getLaunchOptions(app.gameId);
 	for (const auto& option : options)
 	{
-		if (arg == option.exe || std::to_string(option.index) == arg)
+		if (arg == option.exe || arg == option.descrption || std::to_string(option.index) == arg)
 		{
 			out = option;
 			return true;
@@ -304,7 +304,7 @@ std::vector<std::string> CCommand::autocomplete(const std::vector<std::string>& 
 			App_t app;
 			std::string err;
 
-			if (!arg.parseApp(inputArgs[0], app, err))
+			if (!arg.parseApp(inputArgs[i], app, err))
 			{
 				break;
 			}
@@ -314,6 +314,7 @@ std::vector<std::string> CCommand::autocomplete(const std::vector<std::string>& 
 			for (const auto& option : options)
 			{
 				collectArg(option.exe);
+				collectArg(option.descrption);
 				collectArg(std::to_string(option.index));
 			}
 
@@ -820,7 +821,7 @@ static std::string am_launch(const CCommand& cmd, const std::vector<std::string>
 	}
 
 	App_t app;
-	LaunchOption_t opt { "Default", -1 };
+	LaunchOption_t opt { -1, "Default" };
 	std::string err;
 
 	if (!cmd.args[0].parseApp(args[0], app, err))

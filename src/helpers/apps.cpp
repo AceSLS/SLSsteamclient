@@ -344,15 +344,23 @@ std::vector<LaunchOption_t> Apps::getLaunchOptions(const AppId_t appId)
 	{
 		const auto& option = optionNums[i];
 		const auto exeKey = "config/launch/" + std::to_string(option) + "/executable";
+		const auto descKey = "config/launch/" + std::to_string(option) + "/description";
+		const auto typeKey = "config/launch/" + std::to_string(option) + "/type";
 
-		char exe[256]; //Idk how long filenames can get. Probably max path length
-	
-		if (!Steam::apps->getAppData(appId, exeKey.c_str(), exe, sizeof(exe)))
+		char exe[128];
+		char desc[256] { };
+
+		if (Steam::apps->getAppData(appId, exeKey.c_str(), exe, sizeof(exe)) < 1)
 		{
 			continue;
 		}
 
-		options.emplace_back(std::move(exe), option);
+		if (Steam::apps->getAppData(appId, descKey.c_str(), desc, sizeof(desc)) < 1)
+		{
+			Steam::apps->getAppData(appId, typeKey.c_str(), desc, sizeof(desc));
+		}
+
+		options.emplace_back(option, std::move(exe), std::move(desc));
 	}
 
 	return options;
