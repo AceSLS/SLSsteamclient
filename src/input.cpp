@@ -20,8 +20,16 @@ static bool fzf(const std::string& input, const std::vector<std::string>& option
 	int pipeIn[2];
 	int pipeOut[2];
 
-	if (pipe(pipeIn) == -1 || pipe(pipeOut) == -1)
+	if (pipe(pipeIn) == -1)
 	{
+		return false;
+	}
+
+	if (pipe(pipeOut) == -1)
+	{
+		close(pipeIn[0]);
+		close(pipeIn[1]);
+
 		return false;
 	}
 
