@@ -55,15 +55,6 @@ static bool fzf(const std::string& input, const std::vector<std::string>& option
 
 	close(pipeIn[1]);
 
-	int status;
-	waitpid(pid, &status, 0);
-
-	if (!WIFEXITED(status))
-	{
-		close(pipeOut[0]);
-		return false;
-	}
-
 	std::ostringstream ss;
 	size_t numRead;
 	char buf[8192];
@@ -74,6 +65,14 @@ static bool fzf(const std::string& input, const std::vector<std::string>& option
 	}
 
 	close(pipeOut[0]);
+
+	int status;
+	waitpid(pid, &status, 0);
+
+	if (!WIFEXITED(status))
+	{
+		return false;
+	}
 
 	choice = ss.str();
 	choice = choice.substr(0, choice.size() - 1); //Cut off newline
