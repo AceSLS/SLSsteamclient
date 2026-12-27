@@ -27,10 +27,13 @@ obj/%.o: src/%.cpp
 libs/readline/Makefile:
 	cd libs/readline && ./configure
 
-sub-makes: libs/readline/Makefile
+# Make extra target, since it's own makefile does not check stuff
+libs/tree-sitter-slssteamclient/libtree-sitter-slssteamclient.a: libs/tree-sitter-slssteamclient/grammar.js
+	cd libs/tree-sitter-slssteamclient && tree-sitter generate && make -j $(nproc)
+
+sub-makes: libs/readline/Makefile libs/tree-sitter-slssteamclient/libtree-sitter-slssteamclient.a
 	cd libs/readline && make -j $(nproc)
 	cd libs/tree-sitter && make -j $(nproc)
-	cd libs/tree-sitter-slssteamclient && tree-sitter generate && make -j $(nproc)
 
 run-client: build
 	./run.sh -client
