@@ -6,6 +6,7 @@
 #include "utils.hpp"
 
 #include <algorithm>
+#include <atomic>
 #include <csignal>
 #include <cstdlib>
 #include <cstring>
@@ -80,9 +81,10 @@ int main(int nArgs, const char** ppChArgs)
 		Commands::init();
 	}
 
-	static bool exit = false;
+	static std::atomic_bool exit = false;
+	static_assert(std::atomic_bool::is_always_lock_free, "main::exit must be always lock free");
 
-	std::signal(SIGTERM, [](int sig)
+	std::signal(SIGTERM, [](const int sig)
 	{
 		exit = true;
 	});

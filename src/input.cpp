@@ -196,7 +196,8 @@ static void inputLine(char* line)
 
 namespace Input
 {
-	bool _clear = false;
+	std::atomic_bool _clear;
+	static_assert(std::atomic_int::is_always_lock_free, "Atomic int must be lock free");
 
 	std::vector<std::string> inputs;
 	std::mutex inputsMutex;
@@ -227,7 +228,7 @@ void Input::mainLoop(const int timeOut)
 
 	if (_clear)
 	{
-		_clear = false;
+		_clear = 0;
 		printf("\n");
 		rl_on_new_line();
 		rl_replace_line("", 0);
@@ -277,7 +278,7 @@ bool Input::init()
 	
 	std::signal(SIGINT, [](const int signal)
 	{
-		_clear = true;
+		_clear = 1;
 	});
 	
 	rl_completer_quote_characters = "\"'";
