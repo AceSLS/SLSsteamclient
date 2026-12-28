@@ -360,6 +360,7 @@ void IO::print(const char* format, ...)
 	va_end(args);
 	va_end(copy);
 
+	std::lock_guard guard(outputMutex);
 	outputs.emplace_back(std::move(formatted));
 }
 
