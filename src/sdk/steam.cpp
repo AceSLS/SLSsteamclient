@@ -3,7 +3,7 @@
 #include "../helpers/apps.hpp"
 #include "../helpers/friends.hpp"
 
-#include "../input.hpp"
+#include "../io.hpp"
 #include "../task.hpp"
 #include "../utils.hpp"
 
@@ -49,7 +49,7 @@ std::filesystem::path Steam::getPidFilePath()
 	const auto home = getenv("HOME");
 	if (!home)
 	{
-		Input::print("No HOME set!\n");
+		IO::print("No HOME set!\n");
 		return "";
 	}
 
@@ -90,7 +90,7 @@ bool Steam::setGlobalInstancePId()
 	std::ofstream ofstream(path);
 	if (!ofstream.is_open())
 	{
-		Input::print("Failed to open steam.pid!\n");
+		IO::print("Failed to open steam.pid!\n");
 		return false;
 	}
 
@@ -110,7 +110,7 @@ bool Steam::init(const bool server)
 
 	if (!steamclient || !vstdlib)
 	{
-		Input::print("Failed to open required steam libraries.so!\n");
+		IO::print("Failed to open required steam libraries.so!\n");
 		return 1;
 	}
 
@@ -123,7 +123,7 @@ bool Steam::init(const bool server)
 
 	if (!CreateInterface || !FreeLastCallback || !GetCallback || !KeyValuesSystemSteam)
 	{
-		Input::print("Failed to find all of steam's exports!\n");
+		IO::print("Failed to find all of steam's exports!\n");
 		return false;
 	}
 
@@ -132,7 +132,7 @@ bool Steam::init(const bool server)
 
 	if (!client)
 	{
-		Input::print("Failed to CreateInterface(%s, %i)!", STEAMENGINE_INTERFACE, createInterfaceRes);
+		IO::print("Failed to CreateInterface(%s, %i)!", STEAMENGINE_INTERFACE, createInterfaceRes);
 		return false;
 	}
 
@@ -146,7 +146,7 @@ bool Steam::init(const bool server)
 
 		if (!hPipe)
 		{
-			Input::print("Failed to create steam pipe!\n");
+			IO::print("Failed to create steam pipe!\n");
 			return false;
 		}
 
@@ -155,11 +155,11 @@ bool Steam::init(const bool server)
 
 	if (!hUser)
 	{
-		Input::print("Failed to create hUser!\n");
+		IO::print("Failed to create hUser!\n");
 		return false;
 	}
 
-	Input::print("hPipe %u, hUser %u\n", hPipe, hUser);
+	IO::print("hPipe %u, hUser %u\n", hPipe, hUser);
 
 	appMan = client->getAppManager(hUser, hPipe);
 	apps = client->getApps(hUser, hPipe);
@@ -180,7 +180,7 @@ bool Steam::init(const bool server)
 	//TODO: Add launch arg to change
 	if (!user->setLanguage("english"))
 	{
-		Input::print("Failed to set language!\n");
+		IO::print("Failed to set language!\n");
 		return false;
 	}
 
@@ -204,7 +204,7 @@ bool Steam::login(const char* username, const char* password)
 	{
 		if (!user->setAccountNameForCachedCredentialLogin(username, false))
 		{
-			Input::print("Failed to set account name for cached credential login!\n");
+			IO::print("Failed to set account name for cached credential login!\n");
 			return false;
 		}
 	}
@@ -214,14 +214,14 @@ bool Steam::login(const char* username, const char* password)
 	}
 	else
 	{
-		Input::print("No credentials cached for %s and no password provided!\n", username);
+		IO::print("No credentials cached for %s and no password provided!\n", username);
 		return false;
 	}
 
 	const auto loginRes = user->logOn(user->getSteamId());
 	if (loginRes != EResult::OK)
 	{
-		Input::print("Login failed %s!\n", EResult_ToString(loginRes));
+		IO::print("Login failed %s!\n", EResult_ToString(loginRes));
 		return false;
 	}
 
@@ -242,17 +242,17 @@ void Steam::processCallbacks()
 			break;
 		}
 
-		//Input::printf("Received callback %x\n", cb.type);
-		//Input::printf("%s\n", hexdump(cb.callback, cb.callbackSize).c_str());
+		//IO::printf("Received callback %x\n", cb.type);
+		//IO::printf("%s\n", hexdump(cb.callback, cb.callbackSize).c_str());
 		
 		switch (cb.type)
 		{
 			//case ECallback::SteamServersConnected:
-			//	Input::printf("Connected to steam!\n");
+			//	IO::printf("Connected to steam!\n");
 			//	break;
 
 			//case ECallback::LicensesUpdated:
-			//	Input::printf("Licenses updated!\n");
+			//	IO::printf("Licenses updated!\n");
 			//	break;
 			
 			case ECallback::AppEventStateChange:
@@ -261,19 +261,19 @@ void Steam::processCallbacks()
 
 				if (!static_cast<bool>(aeCb->oldState & EAppState::FullyInstalled) && static_cast<bool>(aeCb->newState & EAppState::FullyInstalled))
 				{
-					Input::print("App %s installed!\n", Apps::getName(aeCb->appId).c_str());
+					IO::print("App %s installed!\n", Apps::getName(aeCb->appId).c_str());
 				}
 				else if (static_cast<bool>(aeCb->oldState & EAppState::FullyInstalled) && !static_cast<bool>(aeCb->newState & EAppState::FullyInstalled))
 				{
-					Input::print("App %s uninstalled!\n", Apps::getName(aeCb->appId).c_str());
+					IO::print("App %s uninstalled!\n", Apps::getName(aeCb->appId).c_str());
 				}
 				else if (!static_cast<bool>(aeCb->oldState & EAppState::UpdateRequired) && static_cast<bool>(aeCb->newState & EAppState::UpdateRequired))
 				{
-					Input::print("App %s requires forced update!\n", Apps::getName(aeCb->appId).c_str());
+					IO::print("App %s requires forced update!\n", Apps::getName(aeCb->appId).c_str());
 				}
 				else if (static_cast<bool>(aeCb->oldState & EAppState::UpdateRequired) && !static_cast<bool>(aeCb->newState & EAppState::UpdateRequired))
 				{
-					Input::print("App %s finished it's required update!\n", Apps::getName(aeCb->appId).c_str());
+					IO::print("App %s finished it's required update!\n", Apps::getName(aeCb->appId).c_str());
 				}
 				break;
 			}
@@ -290,7 +290,7 @@ void Steam::processCallbacks()
 					Utils::notify("Family share", msg.c_str());
 				}
 
-				Input::print("%s\n", msg.c_str());
+				IO::print("%s\n", msg.c_str());
 				break;
 			}
 
@@ -299,13 +299,13 @@ void Steam::processCallbacks()
 				const auto warCb = reinterpret_cast<const WebAuthRequestCallback_t*>(cb.callback);
 				if (!warCb->success)
 				{
-					Input::print("Failed to get web access token!\n");
+					IO::print("Failed to get web access token!\n");
 					break;
 				}
 
 				const auto prefix = std::to_string(user->getSteamId().id64) + "||";
 				webAcessToken = std::string(warCb->token + prefix.size());
-				//Input::print("Got web access token %s\n", webAcessToken.c_str());
+				//IO::print("Got web access token %s\n", webAcessToken.c_str());
 				break;
 			}
 
@@ -346,12 +346,12 @@ void Steam::shutdown(const bool full)
 	const auto pid = getGlobalInstancePId();
 	if (pid == -1)
 	{
-		Input::print("Failed to stop global instance!\n");
+		IO::print("Failed to stop global instance!\n");
 		return;
 	}
 
 	if (kill(pid, SIGTERM) != 0)
 	{
-		Input::print("Failed to kill the global steam instance! Error %s\n", std::strerror(errno));
+		IO::print("Failed to kill the global steam instance! Error %s\n", std::strerror(errno));
 	}
 }

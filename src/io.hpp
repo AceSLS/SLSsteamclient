@@ -7,14 +7,14 @@
 #include <vector>
 
 
-namespace Input
+namespace IO
 {
 	constexpr int TIMEOUT = 100;
 
 	extern std::atomic_bool clear;
 	extern std::atomic_bool exit;
-	static_assert(std::atomic_bool::is_always_lock_free, "Input::clear must be always lock free");
-	static_assert(std::atomic_bool::is_always_lock_free, "Input::exit must be always lock free");
+	static_assert(std::atomic_bool::is_always_lock_free, "IO::clear must be always lock free");
+	static_assert(std::atomic_bool::is_always_lock_free, "IO::exit must be always lock free");
 
 	extern std::vector<std::string> inputs;
 	extern std::mutex inputsMutex;

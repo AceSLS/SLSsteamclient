@@ -1,5 +1,5 @@
 #include "curl.hpp"
-#include "input.hpp"
+#include "io.hpp"
 
 #include <curl/curl.h>
 
@@ -17,7 +17,7 @@ CURLcode Curl::downloadString(const std::string& url, std::string& result)
 	auto curl = curl_easy_init();
 	if (!curl)
 	{
-		Input::print("Failed to initialize curl!\n");
+		IO::print("Failed to initialize curl!\n");
 		return CURLE_FAILED_INIT;
 	}
 
@@ -30,7 +30,7 @@ CURLcode Curl::downloadString(const std::string& url, std::string& result)
 
 	if (res != CURLE_OK)
 	{
-		Input::print("Curl %s failed with curlcode %i\n", url.c_str(), res);
+		IO::print("Curl %s failed with curlcode %i\n", url.c_str(), res);
 	}
 
 	return res;

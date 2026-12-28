@@ -1,7 +1,7 @@
 #include "friends.hpp"
 
 #include "../curl.hpp"
-#include "../input.hpp"
+#include "../io.hpp"
 #include "../utils.hpp"
 
 #include <algorithm>
@@ -41,7 +41,7 @@ std::vector<Friend_t::Message_t> Friend_t::fetchMessages()
 
 	if (res != CURLE_OK)
 	{
-		Input::print("Failed to get recent messages with %s!\n", name.c_str());
+		IO::print("Failed to get recent messages with %s!\n", name.c_str());
 		return list;
 	}
 
@@ -53,7 +53,7 @@ std::vector<Friend_t::Message_t> Friend_t::fetchMessages()
 		const auto resp = js.at("response");
 		if (!resp.contains("messages"))
 		{
-			Input::print("No messages in server response\n");
+			IO::print("No messages in server response\n");
 			return list;
 		}
 
@@ -74,7 +74,7 @@ std::vector<Friend_t::Message_t> Friend_t::fetchMessages()
 	}
 	catch (...)
 	{
-		Input::print("Failed friend messages parsing response json!\n");
+		IO::print("Failed friend messages parsing response json!\n");
 		return { };
 	}
 
@@ -221,7 +221,7 @@ void Friends::onCallback(const CCallback& cb)
 
 			if (msgSize < 1)
 			{
-				Input::print("Failed to get last chat message from %s!\n", name);
+				IO::print("Failed to get last chat message from %s!\n", name);
 				break;
 			}
 
@@ -233,7 +233,7 @@ void Friends::onCallback(const CCallback& cb)
 					Utils::notify("Friends", formatted.c_str());
 				}
 
-				Input::print("%s\n", formatted.c_str());
+				IO::print("%s\n", formatted.c_str());
 			}
 
 			const std::unique_lock lock(messageHistoryMutex);

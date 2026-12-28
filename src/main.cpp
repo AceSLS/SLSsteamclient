@@ -1,7 +1,7 @@
 #include "sdk/sdk.hpp"
 
 #include "command.hpp"
-#include "input.hpp"
+#include "io.hpp"
 #include "task.hpp"
 #include "utils.hpp"
 
@@ -48,31 +48,31 @@ int main(int nArgs, const char** ppChArgs)
 	const char* username = getenv("USERNAME");
 	const char* password = getenv("PASSWORD");
 
-	if (!Input::init(!server && !oneTimeCmd))
+	if (!IO::init(!server && !oneTimeCmd))
 	{
 		printf("Failed to initialize I/O!\n");
 		goto done;
 	}
 
-	Input::print("Starting in %s\n", workingDir);
+	IO::print("Starting in %s\n", workingDir);
 
 	if (server && !username)
 	{
-		Input::print("No username specified! Please set the USERNAME environment variable\n");
+		IO::print("No username specified! Please set the USERNAME environment variable\n");
 		goto done;
 	}
 
-	Input::print("LD_LIBRARY_PATH: %s\n", getenv("LD_LIBRARY_PATH"));
+	IO::print("LD_LIBRARY_PATH: %s\n", getenv("LD_LIBRARY_PATH"));
 	
 	if (!Steam::init(server))
 	{
-		Input::print("Failed to initialize steam!\n");
+		IO::print("Failed to initialize steam!\n");
 		goto done;
 	}
 
 	if (!Steam::login(username, password))
 	{
-		Input::print("Login failed!\n");
+		IO::print("Login failed!\n");
 		goto shutdown;
 	}
 
@@ -106,7 +106,7 @@ int main(int nArgs, const char** ppChArgs)
 		}
 		else
 		{
-			inputs = Input::getInputs();
+			inputs = IO::getInputs();
 		}
 
 		for (const auto& input : inputs)
@@ -116,7 +116,7 @@ int main(int nArgs, const char** ppChArgs)
 
 			if (!cmd)
 			{
-				Input::print("Unknown command!\n");
+				IO::print("Unknown command!\n");
 				continue;
 			}
 
@@ -148,7 +148,7 @@ int main(int nArgs, const char** ppChArgs)
 					continue;
 				}
 
-				Input::print("%s\n", line.c_str());
+				IO::print("%s\n", line.c_str());
 			}
 		}
 	}
@@ -156,8 +156,8 @@ int main(int nArgs, const char** ppChArgs)
 	result = 0;
 
 shutdown:
-	Input::print("Shutting down\n");
-	Input::shutdown();
+	IO::print("Shutting down\n");
+	IO::shutdown();
 	Steam::shutdown();
 
 done:

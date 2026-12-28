@@ -1,6 +1,6 @@
 #include "apps.hpp"
 
-#include "../input.hpp"
+#include "../io.hpp"
 #include "../utils.hpp"
 
 #include <algorithm>
@@ -54,7 +54,7 @@ bool CTaskSyncCloud::run()
 
 	if (!Steam::storage->isCloudEnabledForAccount() || !Steam::storage->isCloudEnabledForApp(appId))
 	{
-		Input::print("Cloud disabled for %u. Skipping\n", appId);
+		IO::print("Cloud disabled for %u. Skipping\n", appId);
 		__completed = true;
 		goto done;
 	}
@@ -64,19 +64,19 @@ bool CTaskSyncCloud::run()
 	//No quota usually means cloud is disabled
 	if (!Steam::storage->getQuota(appId, &quota, &maxFiles))
 	{
-		Input::print("Failed to get quota for %u! Skipping\n", appId);
+		IO::print("Failed to get quota for %u! Skipping\n", appId);
 		__completed = true;
 		goto done;
 	}
 
 	if (!Steam::storage->synchronizeApp(appId, direction, flags))
 	{
-		Input::print("Failed to synchronize cloud for %u!\n", appId);
+		IO::print("Failed to synchronize cloud for %u!\n", appId);
 		__failed = true;
 	}
 	else
 	{
-		Input::print("Started cloud sync for %u\n", appId);
+		IO::print("Started cloud sync for %u\n", appId);
 		__waitingForCallback = true;
 	}
 
@@ -111,7 +111,7 @@ bool CTaskSyncCloud::onCallback(const CCallback& cb)
 		__failed = true;
 	}
 
-	Input::print("Cloud sync for %u %s\n", appId, EResult_ToString(syncCb->result));
+	IO::print("Cloud sync for %u %s\n", appId, EResult_ToString(syncCb->result));
 
 	CTask::run();
 	return true;
@@ -131,7 +131,7 @@ bool CTaskLaunchApp::run()
 
 		if (!num)
 		{
-			Input::print("No launch options for %u found!\n", appId);
+			IO::print("No launch options for %u found!\n", appId);
 			goto failed;
 		}
 
@@ -146,11 +146,11 @@ bool CTaskLaunchApp::run()
 
 	if (!launchHandle)
 	{
-		Input::print("Failed to launch app %u!\n", appId);
+		IO::print("Failed to launch app %u!\n", appId);
 		goto failed;
 	}
 
-	Input::print("Launching %u with launch option %u\n", appId, option);
+	IO::print("Launching %u with launch option %u\n", appId, option);
 	__waitingForAPICallResult = true;
 	goto done;
 
@@ -176,19 +176,19 @@ bool CTaskLaunchApp::onAPICallResult()
 	if (failed)
 	{
 		const auto reason = Steam::utils->getAPICallFailureReason(launchHandle);
-		Input::print("Launch app failed with reason %u!\n", static_cast<uint32_t>(reason));
+		IO::print("Launch app failed with reason %u!\n", static_cast<uint32_t>(reason));
 		goto failed;
 	}
 
 	if (!Steam::utils->getAPIcallResult(launchHandle, &result, sizeof(result), EAPICall::LaunchApp, &failed))
 	{
-		Input::print("Failed to get API call result for app launch of %u!\n", appId);
+		IO::print("Failed to get API call result for app launch of %u!\n", appId);
 		goto failed;
 	}
 
 	if (result.error != EAppUpdateError::NoError)
 	{
-		Input::print("App launch failed for %u with %s\n", appId, EAppUpdateError_ToString(result.error));
+		IO::print("App launch failed for %u with %s\n", appId, EAppUpdateError_ToString(result.error));
 		goto failed;
 	}
 
@@ -233,7 +233,7 @@ bool CTaskLaunchApp::onCallback(const CCallback& cb)
 		return false;
 	}
 
-	Input::print("Game %lu stopped!\n", gpcCb->gameId);
+	IO::print("Game %lu stopped!\n", gpcCb->gameId);
 	__completed = true;
 	return true;
 }
@@ -244,7 +244,7 @@ bool CTaskUpdateTicket::run()
 {
 	if (Steam::user->updateAppOwnershipTicket(appId, true))
 	{
-		Input::print("Requested AppTicket for %u\n", appId);
+		IO::print("Requested AppTicket for %u\n", appId);
 		__waitingForCallback = true;
 	}
 	else
@@ -279,7 +279,7 @@ bool CTaskUpdateTicket::onCallback(const CCallback& cb)
 	//	__failed = true;
 	//}
 
-	Input::print("Update AppOwnershipTicket for %u %s\n", ticketCb->appId, EResult_ToString(ticketCb->result));
+	IO::print("Update AppOwnershipTicket for %u %s\n", ticketCb->appId, EResult_ToString(ticketCb->result));
 
 	__completed = true;
 	return true;
@@ -410,7 +410,7 @@ bool Apps::syncCloud(const AppId_t appId, const ERemoteStorageSyncDirection dire
 {
 	if (!Steam::user->isSubscribed(appId))
 	{
-		Input::print("Not subscribed to %u!\n", appId);
+		IO::print("Not subscribed to %u!\n", appId);
 		return false;
 	}
 

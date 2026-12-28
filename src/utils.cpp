@@ -1,6 +1,6 @@
 #include "utils.hpp"
 
-#include "input.hpp"
+#include "io.hpp"
 
 #include <cmath>
 #include <cstdarg>
@@ -201,7 +201,7 @@ bool Utils::notify(const char* title, const char* text, const int timeOut)
 
 	if (dbus_error_is_set(&error))
 	{
-		Input::print("DBus connection error: %s\n", error.message);
+		IO::print("DBus connection error: %s\n", error.message);
 		goto failed;
 	}
 
@@ -215,7 +215,7 @@ bool Utils::notify(const char* title, const char* text, const int timeOut)
 
 	if (!msg)
 	{
-		Input::print("Failed to create new dbus method call!\n");
+		IO::print("Failed to create new dbus method call!\n");
 		goto failed;
 	}
 
@@ -239,7 +239,7 @@ bool Utils::notify(const char* title, const char* text, const int timeOut)
 
 	if (!dbus_connection_send(conn, msg, nullptr))
 	{
-		Input::print("Failed to send msg to dbus connection!\n");
+		IO::print("Failed to send msg to dbus connection!\n");
 		goto failed;
 	}
 

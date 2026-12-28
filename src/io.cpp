@@ -1,4 +1,4 @@
-#include "input.hpp"
+#include "io.hpp"
 #include "command.hpp"
 #include "utils.hpp"
 
@@ -188,13 +188,13 @@ static void inputLine(char* line)
 
 	add_history(line);
 
-	std::lock_guard guard(Input::inputsMutex);
-	Input::inputs.emplace_back(line);
+	std::lock_guard guard(IO::inputsMutex);
+	IO::inputs.emplace_back(line);
 
 	free(line);
 }
 
-namespace Input
+namespace IO
 {
 	std::atomic_bool clear;
 	std::atomic_bool exit;
@@ -210,7 +210,7 @@ namespace Input
 	bool input;
 }
 
-void Input::mainLoop()
+void IO::mainLoop()
 {
 	while (!exit)
 	{
@@ -254,7 +254,7 @@ void Input::mainLoop()
 	}
 }
 
-bool Input::init(const bool enableInput)
+bool IO::init(const bool enableInput)
 {
 	if (enableInput)
 	{
@@ -262,7 +262,7 @@ bool Input::init(const bool enableInput)
 
 		if (!path)
 		{
-			Input::print("Failed to get PATH!\n");
+			IO::print("Failed to get PATH!\n");
 			return false;
 		}
 
@@ -283,7 +283,7 @@ bool Input::init(const bool enableInput)
 
 		if (!fzf)
 		{
-			Input::print("fzf not in PATH! Please install fzf\n");
+			IO::print("fzf not in PATH! Please install fzf\n");
 			return false;
 		}
 
@@ -314,7 +314,7 @@ bool Input::init(const bool enableInput)
 	return true;
 }
 
-std::vector<std::string> Input::getInputs()
+std::vector<std::string> IO::getInputs()
 {
 	std::lock_guard guard(inputsMutex);
 
@@ -324,7 +324,7 @@ std::vector<std::string> Input::getInputs()
 	return ret;
 }
 
-void Input::print(const char* format, ...)
+void IO::print(const char* format, ...)
 {
 	va_list args, copy;
 	va_start(args, format);
@@ -342,7 +342,7 @@ void Input::print(const char* format, ...)
 	outputs.emplace_back(std::move(formatted));
 }
 
-void Input::shutdown()
+void IO::shutdown()
 {
 	exit = true;
 	thread.join();
