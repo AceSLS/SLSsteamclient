@@ -196,7 +196,8 @@ static void inputLine(char* line)
 
 namespace Input
 {
-	std::atomic_bool _clear;
+	std::atomic_bool clear;
+	std::atomic_bool exit;
 	static_assert(std::atomic_int::is_always_lock_free, "Atomic int must be lock free");
 
 	std::vector<std::string> inputs;
@@ -204,91 +205,111 @@ namespace Input
 
 	std::vector<std::string> outputs;
 	std::mutex outputMutex;
+
+	std::thread thread;
+	bool input;
 }
 
-void Input::mainLoop(const int timeOut)
+void Input::mainLoop()
 {
-	rl_clear_visible_line();
-
-	std::lock_guard guard(outputMutex);
-	for (const auto& outputs : outputs)
+	while (!exit)
 	{
-		printf("%s", outputs.c_str());
-	}
+		if (rl_instream)
+		{
+			if (clear)
+			{
+				clear = false;
+				printf("\n");
+				rl_on_new_line();
+				rl_replace_line("", 0);
+				rl_redisplay();
+			}
 
-	outputs.clear();
+			pollfd fd { };
+			fd.fd = fileno(rl_instream);
+			fd.events = POLLIN;
 
-	rl_on_new_line();
-	rl_redisplay();
+			if (poll(&fd, 1, TIMEOUT) > 0 && fd.revents & POLLIN)
+			{
+				rl_callback_read_char();
+			}
+		}
+		else
+		{
+			usleep(1000 * TIMEOUT);
+		}
 
-	if (!rl_instream)
-	{
-		return;
-	}
+		rl_clear_visible_line();
 
-	if (_clear)
-	{
-		_clear = 0;
-		printf("\n");
+		std::lock_guard guard(outputMutex);
+		for (const auto& outputs : outputs)
+		{
+			printf("%s", outputs.c_str());
+		}
+
+		outputs.clear();
+
 		rl_on_new_line();
-		rl_replace_line("", 0);
 		rl_redisplay();
 	}
-
-	pollfd fd { };
-	fd.fd = fileno(rl_instream);
-	fd.events = POLLIN;
-
-	if (poll(&fd, 1, timeOut) > 0 && fd.revents & POLLIN)
-	{
-		rl_callback_read_char();
-	}
 }
 
-bool Input::init()
+bool Input::init(const bool enableInput)
 {
-	const auto path = getenv("PATH");
-
-	if (!path)
+	if (enableInput)
 	{
-		Input::print("Failed to get PATH!\n");
-		return false;
-	}
+		const auto path = getenv("PATH");
 
-	const auto dirs = Utils::strsplit(path, ":");
-	auto fzf = false;
-
-	for (const auto& dir : dirs)
-	{
-		std::filesystem::path path(dir);
-		path.append("fzf");
-
-		if (std::filesystem::exists(path))
+		if (!path)
 		{
-			fzf = true;
-			break;
+			Input::print("Failed to get PATH!\n");
+			return false;
 		}
+
+		const auto dirs = Utils::strsplit(path, ":");
+		auto fzf = false;
+
+		for (const auto& dir : dirs)
+		{
+			std::filesystem::path path(dir);
+			path.append("fzf");
+
+			if (std::filesystem::exists(path))
+			{
+				fzf = true;
+				break;
+			}
+		}
+
+		if (!fzf)
+		{
+			Input::print("fzf not in PATH! Please install fzf\n");
+			return false;
+		}
+
+		std::signal(SIGINT, [](const int signal)
+		{
+			clear = true;
+		});
+		
+		rl_completer_quote_characters = "\"'";
+		rl_filename_quoting_desired = 1;
+		rl_sort_completion_matches = 0;
+		rl_attempted_completion_function = completeCommand;
+
+		rl_bind_keyseq("\\C-r", history);
+
+		rl_callback_handler_install("> ", inputLine);
 	}
 
-	if (!fzf)
+	try
 	{
-		Input::print("fzf not in PATH! Please install fzf\n");
+		thread = std::thread(mainLoop);
+	}
+	catch (...)
+	{
 		return false;
 	}
-	
-	std::signal(SIGINT, [](const int signal)
-	{
-		_clear = 1;
-	});
-	
-	rl_completer_quote_characters = "\"'";
-	rl_filename_quoting_desired = 1;
-	rl_sort_completion_matches = 0;
-	rl_attempted_completion_function = completeCommand;
-
-	rl_bind_keyseq("\\C-r", history);
-
-	rl_callback_handler_install("> ", inputLine);
 
 	return true;
 }
@@ -319,4 +340,10 @@ void Input::print(const char* format, ...)
 	va_end(copy);
 
 	outputs.emplace_back(std::move(formatted));
+}
+
+void Input::shutdown()
+{
+	exit = true;
+	thread.join();
 }

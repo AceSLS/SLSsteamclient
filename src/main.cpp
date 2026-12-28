@@ -43,18 +43,24 @@ int main(int nArgs, const char** ppChArgs)
 	}
 
 	const char* workingDir = getenv("PWD");
-	Input::print("Starting in %s\n", workingDir);
 
 	const auto oneTimeCmd = cmd.size() > 0;
 	const char* username = getenv("USERNAME");
 	const char* password = getenv("PASSWORD");
+
+	if (!Input::init(!server && !oneTimeCmd))
+	{
+		printf("Failed to initialize I/O!\n");
+		goto done;
+	}
+
+	Input::print("Starting in %s\n", workingDir);
 
 	if (server && !username)
 	{
 		Input::print("No username specified! Please set the USERNAME environment variable\n");
 		goto done;
 	}
-
 
 	Input::print("LD_LIBRARY_PATH: %s\n", getenv("LD_LIBRARY_PATH"));
 	
@@ -70,16 +76,7 @@ int main(int nArgs, const char** ppChArgs)
 		goto shutdown;
 	}
 
-	if (!Steam::serverMode)
-	{
-		if (!oneTimeCmd && !Input::init())
-		{
-			Input::print("Failed to initialize input!\n");
-			goto shutdown;
-		}
-
-		Commands::init();
-	}
+	Commands::init();
 
 	static std::atomic_bool exit = false;
 	static_assert(std::atomic_bool::is_always_lock_free, "main::exit must be always lock free");
@@ -91,13 +88,8 @@ int main(int nArgs, const char** ppChArgs)
 
 	while (!Steam::exit && !exit)
 	{
-		//Server does not wait in Input::mainLoop, so we add artificial delay
-		if (server)
-		{
-			usleep(1000 * 100);
-		}
+		usleep(1000 * 100);
 
-		Input::mainLoop(100); //Wait 100ms for potential input
 		Tasks::runTasks();
 		Steam::processCallbacks();
 
@@ -165,11 +157,9 @@ int main(int nArgs, const char** ppChArgs)
 
 shutdown:
 	Input::print("Shutting down\n");
+	Input::shutdown();
 	Steam::shutdown();
 
 done:
-	//Print pending messages
-	Input::mainLoop(0);
-
 	return result;
 }
