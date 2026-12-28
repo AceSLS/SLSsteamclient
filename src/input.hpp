@@ -16,7 +16,7 @@ namespace Input
 	extern std::mutex outputMutex;
 
 	bool init();
-	void mainLoop();
+	void mainLoop(const int timeOut);
 
 	std::vector<std::string> getInputs();
 

@@ -205,7 +205,7 @@ namespace Input
 	std::mutex outputMutex;
 }
 
-void Input::mainLoop()
+void Input::mainLoop(const int timeOut)
 {
 	rl_clear_visible_line();
 
@@ -238,7 +238,7 @@ void Input::mainLoop()
 	fd.fd = fileno(rl_instream);
 	fd.events = POLLIN;
 
-	if (poll(&fd, 1, 0) > 0 && fd.revents & POLLIN)
+	if (poll(&fd, 1, timeOut) > 0 && fd.revents & POLLIN)
 	{
 		rl_callback_read_char();
 	}

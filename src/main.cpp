@@ -89,9 +89,13 @@ int main(int nArgs, const char** ppChArgs)
 
 	while (!Steam::exit && !exit)
 	{
-		usleep(1000 * 1);
+		//Server does not wait in Input::mainLoop, so we add artificial delay
+		if (server)
+		{
+			usleep(1000 * 100);
+		}
 
-		Input::mainLoop();
+		Input::mainLoop(100); //Wait 100ms for potential input
 		Tasks::runTasks();
 		Steam::processCallbacks();
 
@@ -163,7 +167,7 @@ shutdown:
 
 done:
 	//Print pending messages
-	Input::mainLoop();
+	Input::mainLoop(0);
 
 	return result;
 }
