@@ -51,7 +51,7 @@ int main(int nArgs, const char** ppChArgs)
 	if (!IO::init(!server && !oneTimeCmd))
 	{
 		printf("Failed to initialize I/O!\n");
-		goto done;
+		goto iofailure;
 	}
 
 	IO::print("Starting in %s\n", workingDir);
@@ -59,7 +59,7 @@ int main(int nArgs, const char** ppChArgs)
 	if (server && !username)
 	{
 		IO::print("No username specified! Please set the USERNAME environment variable\n");
-		goto done;
+		goto steamfailure;
 	}
 
 	IO::print("LD_LIBRARY_PATH: %s\n", getenv("LD_LIBRARY_PATH"));
@@ -67,13 +67,13 @@ int main(int nArgs, const char** ppChArgs)
 	if (!Steam::init(server))
 	{
 		IO::print("Failed to initialize steam!\n");
-		goto done;
+		goto steamfailure;
 	}
 
 	if (!Steam::login(username, password))
 	{
 		IO::print("Login failed!\n");
-		goto shutdown;
+		goto failure;
 	}
 
 	Commands::init();
@@ -154,12 +154,14 @@ int main(int nArgs, const char** ppChArgs)
 	}
 
 	result = 0;
-
-shutdown:
 	IO::print("Shutting down\n");
-	IO::shutdown();
+
+failure:
 	Steam::shutdown();
 
-done:
+steamfailure:
+	IO::shutdown();
+
+iofailure:
 	return result;
 }
