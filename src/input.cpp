@@ -207,10 +207,28 @@ namespace Input
 
 void Input::mainLoop()
 {
+	rl_clear_visible_line();
+
+	std::lock_guard guard(outputMutex);
+	for (const auto& outputs : outputs)
+	{
+		printf("%s", outputs.c_str());
+	}
+
+	outputs.clear();
+
+	rl_on_new_line();
+	rl_redisplay();
+
+	if (!rl_instream)
+	{
+		return;
+	}
+
 	if (_clear)
 	{
 		_clear = false;
-		printf("\n"); //Use printf instead of Input::print
+		printf("\n");
 		rl_on_new_line();
 		rl_replace_line("", 0);
 		rl_redisplay();
@@ -224,19 +242,6 @@ void Input::mainLoop()
 	{
 		rl_callback_read_char();
 	}
-
-	rl_clear_visible_line();
-
-	std::lock_guard guard(outputMutex);
-	for (const auto& outputs : outputs)
-	{
-		printf("%s\n", outputs.c_str());
-	}
-
-	outputs.clear();
-
-	rl_on_new_line();
-	rl_redisplay();
 }
 
 bool Input::init()
@@ -303,7 +308,7 @@ void Input::print(const char* format, ...)
 	va_start(args, format);
 	va_copy(copy, args);
 
-	const auto size = vsnprintf(nullptr, 0, format, args);
+	const auto size = vsnprintf(nullptr, 0, format, args) + 1;
 	std::string formatted;
 	formatted.resize(size);
 	vsnprintf(formatted.data(), formatted.size(), format, copy);

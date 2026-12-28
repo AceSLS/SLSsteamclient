@@ -6,7 +6,6 @@
 #include "utils.hpp"
 
 #include <algorithm>
-#include <atomic>
 #include <csignal>
 #include <cstdlib>
 #include <cstring>
@@ -17,6 +16,7 @@
 int main(int nArgs, const char** ppChArgs)
 {
 	auto server = true;
+	auto result = 1;
 
 	std::string cmd;
 
@@ -41,6 +41,9 @@ int main(int nArgs, const char** ppChArgs)
 		}
 	}
 
+	const char* workingDir = getenv("PWD");
+	Input::print("Starting in %s\n", workingDir);
+
 	const auto oneTimeCmd = cmd.size() > 0;
 	const char* username = getenv("USERNAME");
 	const char* password = getenv("PASSWORD");
@@ -48,24 +51,22 @@ int main(int nArgs, const char** ppChArgs)
 	if (server && !username)
 	{
 		Input::print("No username specified! Please set the USERNAME environment variable\n");
-		return 1;
+		goto done;
 	}
 
-	const char* workingDir = getenv("PWD");
-	Input::print("Starting in %s\n", workingDir);
 
 	Input::print("LD_LIBRARY_PATH: %s\n", getenv("LD_LIBRARY_PATH"));
 	
 	if (!Steam::init(server))
 	{
 		Input::print("Failed to initialize steam!\n");
-		return 1;
+		goto done;
 	}
 
 	if (!Steam::login(username, password))
 	{
 		Input::print("Login failed!\n");
-		return 1;
+		goto shutdown;
 	}
 
 	if (!Steam::serverMode)
@@ -73,13 +74,13 @@ int main(int nArgs, const char** ppChArgs)
 		if (!oneTimeCmd && !Input::init())
 		{
 			Input::print("Failed to initialize input!\n");
-			return 1;
+			goto shutdown;
 		}
 
 		Commands::init();
 	}
 
-	static std::atomic_bool exit = false;
+	static bool exit = false;
 
 	std::signal(SIGTERM, [](int sig)
 	{
@@ -154,8 +155,15 @@ int main(int nArgs, const char** ppChArgs)
 		}
 	}
 
+	result = 0;
+
+shutdown:
 	Input::print("Shutting down\n");
 	Steam::shutdown();
 
-	return 0;
+done:
+	//Print pending messages
+	Input::mainLoop();
+
+	return result;
 }
