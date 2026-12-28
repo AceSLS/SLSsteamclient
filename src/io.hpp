@@ -13,8 +13,10 @@ namespace IO
 
 	extern std::atomic_bool clear;
 	extern std::atomic_bool exit;
+	extern std::atomic_bool winch;
 	static_assert(std::atomic_bool::is_always_lock_free, "IO::clear must be always lock free");
 	static_assert(std::atomic_bool::is_always_lock_free, "IO::exit must be always lock free");
+	static_assert(std::atomic_bool::is_always_lock_free, "IO::winch must be always lock free");
 
 	extern std::vector<std::string> inputs;
 	extern std::mutex inputsMutex;

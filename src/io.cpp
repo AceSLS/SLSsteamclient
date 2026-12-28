@@ -198,6 +198,7 @@ namespace IO
 {
 	std::atomic_bool clear;
 	std::atomic_bool exit;
+	std::atomic_bool winch;
 	static_assert(std::atomic_int::is_always_lock_free, "Atomic int must be lock free");
 
 	std::vector<std::string> inputs;
@@ -223,6 +224,11 @@ void IO::mainLoop()
 				rl_on_new_line();
 				rl_replace_line("", 0);
 				rl_redisplay();
+			}
+			if (winch)
+			{
+				winch = false;
+				rl_resize_terminal();
 			}
 
 			pollfd fd { };
@@ -290,6 +296,10 @@ bool IO::init(const bool enableInput)
 		std::signal(SIGINT, [](const int signal)
 		{
 			clear = true;
+		});
+		std::signal(SIGWINCH, [](const int signal)
+		{
+			winch = true;
 		});
 		
 		rl_completer_quote_characters = "\"'";
