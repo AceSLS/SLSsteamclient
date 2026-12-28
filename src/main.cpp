@@ -162,7 +162,11 @@ int main(int nArgs, const char** ppChArgs)
 	}
 
 	result = 0;
-	IO::print("Shutting down\n");
+
+	if (Steam::serverMode)
+	{
+		IO::print("Shutting down\n");
+	}
 
 failure:
 	Steam::shutdown();
