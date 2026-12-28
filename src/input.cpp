@@ -2,6 +2,7 @@
 #include "command.hpp"
 #include "utils.hpp"
 
+#include <csignal>
 #include <cstdarg>
 #include <cstdio>
 #include <cstdlib>

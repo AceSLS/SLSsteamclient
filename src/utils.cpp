@@ -86,6 +86,9 @@ std::string Utils::format(const char* format, ...)
 
 	ret.resize(size - 1);
 
+	va_end(args);
+	va_end(copy);
+
 	return ret;
 }
 
