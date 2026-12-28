@@ -48,6 +48,8 @@ int main(int nArgs, const char** ppChArgs)
 	const char* username = getenv("USERNAME");
 	const char* password = getenv("PASSWORD");
 
+	sighandler_t exitHandler;
+
 	if (!IO::init(!server && !oneTimeCmd))
 	{
 		printf("Failed to initialize I/O!\n");
@@ -81,10 +83,16 @@ int main(int nArgs, const char** ppChArgs)
 	static std::atomic_bool exit = false;
 	static_assert(std::atomic_bool::is_always_lock_free, "main::exit must be always lock free");
 
-	std::signal(SIGTERM, [](const int sig)
+	exitHandler = std::signal(SIGTERM, [](const int sig)
 	{
 		exit = true;
 	});
+
+	if (exitHandler == SIG_ERR)
+	{
+		IO::print("Failed to create exit signal handler!\n");
+		goto failure;
+	}
 
 	while (!Steam::exit && !exit)
 	{

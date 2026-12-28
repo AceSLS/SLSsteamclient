@@ -268,7 +268,7 @@ bool IO::init(const bool enableInput)
 
 		if (!path)
 		{
-			IO::print("Failed to get PATH!\n");
+			printf("Failed to get PATH for IO::init fzf checking!\n");
 			return false;
 		}
 
@@ -289,18 +289,23 @@ bool IO::init(const bool enableInput)
 
 		if (!fzf)
 		{
-			IO::print("fzf not in PATH! Please install fzf\n");
+			printf("fzf not in PATH! Please install fzf\n");
 			return false;
 		}
 
-		std::signal(SIGINT, [](const int signal)
+		const auto sigIntHandler = std::signal(SIGINT, [](const int signal)
 		{
 			clear = true;
 		});
-		std::signal(SIGWINCH, [](const int signal)
+		const auto sigWinchHandler = std::signal(SIGWINCH, [](const int signal)
 		{
 			winch = true;
 		});
+
+		if (sigIntHandler == SIG_ERR || sigWinchHandler == SIG_ERR)
+		{
+			printf("Failed to setup IO signal handlers!\n");
+		}
 		
 		rl_completer_quote_characters = "\"'";
 		rl_filename_quoting_desired = 1;
