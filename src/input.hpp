@@ -2,21 +2,21 @@
 
 #include <mutex>
 #include <string>
-#include <thread>
 #include <vector>
 
 
 namespace Input
 {
+	extern bool _clear;
+
 	extern std::vector<std::string> inputs;
 	extern std::mutex inputsMutex;
-	extern std::thread inputThread;
 
-	extern bool running;
+	extern std::vector<std::string> outputs;
+	extern std::mutex outputMutex;
 
 	bool init();
-	void inputLoop();
-	void shutdown();
+	void mainLoop();
 
 	std::vector<std::string> getInputs();
 

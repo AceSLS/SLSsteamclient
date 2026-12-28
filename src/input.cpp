@@ -7,6 +7,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
+#include <poll.h>
 #include <string>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -177,30 +178,64 @@ static int history(int, int)
 	return 0;
 }
 
-std::vector<std::string> Input::inputs;
-std::mutex Input::inputsMutex;
-std::thread Input::inputThread;
-bool Input::running = false;
-
-void Input::inputLoop()
+static void inputLine(char* line)
 {
-	rl_completer_quote_characters = "\"'";
-	rl_filename_quoting_desired = 1;
-	rl_sort_completion_matches = 0;
-	rl_attempted_completion_function = completeCommand;
-
-	rl_bind_keyseq("\\C-r", history);
-
-	for (;;)
+	if (!line)
 	{
-		const auto input = readline("> ");
-		add_history(input);
-
-		std::lock_guard guard(inputsMutex);
-		inputs.emplace_back(input);
-
-		free(input);
+		return;
 	}
+
+	add_history(line);
+
+	std::lock_guard guard(Input::inputsMutex);
+	Input::inputs.emplace_back(line);
+
+	free(line);
+}
+
+namespace Input
+{
+	bool _clear = false;
+
+	std::vector<std::string> inputs;
+	std::mutex inputsMutex;
+
+	std::vector<std::string> outputs;
+	std::mutex outputMutex;
+}
+
+void Input::mainLoop()
+{
+	if (_clear)
+	{
+		_clear = false;
+		printf("\n"); //Use printf instead of Input::print
+		rl_on_new_line();
+		rl_replace_line("", 0);
+		rl_redisplay();
+	}
+
+	pollfd fd { };
+	fd.fd = fileno(rl_instream);
+	fd.events = POLLIN;
+
+	if (poll(&fd, 1, 0) > 0 && fd.revents & POLLIN)
+	{
+		rl_callback_read_char();
+	}
+
+	rl_clear_visible_line();
+
+	std::lock_guard guard(outputMutex);
+	for (const auto& outputs : outputs)
+	{
+		printf("%s\n", outputs.c_str());
+	}
+
+	outputs.clear();
+
+	rl_on_new_line();
+	rl_redisplay();
 }
 
 bool Input::init()
@@ -233,30 +268,22 @@ bool Input::init()
 		Input::print("fzf not in PATH! Please install fzf\n");
 		return false;
 	}
+	
+	std::signal(SIGINT, [](const int signal)
+	{
+		_clear = true;
+	});
+	
+	rl_completer_quote_characters = "\"'";
+	rl_filename_quoting_desired = 1;
+	rl_sort_completion_matches = 0;
+	rl_attempted_completion_function = completeCommand;
 
-	try
-	{
-		inputThread = std::thread(inputLoop);
-		running = true;
-	}
-	catch (...)
-	{
-		Input::print("Failed to start input thread! Aborting...\n");
-		return false;
-	}
+	rl_bind_keyseq("\\C-r", history);
+
+	rl_callback_handler_install("> ", inputLine);
 
 	return true;
-}
-
-void Input::shutdown()
-{
-	if (!running)
-	{
-		return;
-	}
-
-	//TODO: Use sigaction to abort blocking call in inputLoop
-	inputThread.detach();
 }
 
 std::vector<std::string> Input::getInputs()
@@ -271,13 +298,18 @@ std::vector<std::string> Input::getInputs()
 
 void Input::print(const char* format, ...)
 {
-	rl_clear_visible_line();
-
-	va_list args;
+	va_list args, copy;
 	va_start(args, format);
-	vprintf(format, args);
-	va_end(args);
+	va_copy(copy, args);
 
-	rl_on_new_line();
-	rl_redisplay();
+	const auto size = vsnprintf(nullptr, 0, format, args);
+	std::string formatted;
+	formatted.resize(size);
+	vsnprintf(formatted.data(), formatted.size(), format, copy);
+	formatted.resize(formatted.size() - 1); //Cut off \0
+
+	va_end(args);
+	va_end(copy);
+
+	outputs.emplace_back(std::move(formatted));
 }

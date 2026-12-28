@@ -84,19 +84,13 @@ int main(int nArgs, const char** ppChArgs)
 	std::signal(SIGTERM, [](int sig)
 	{
 		exit = true;
-		Input::print("SIGTERM received! Shutting down...\n");
-	});
-
-	std::signal(SIGINT, [](int sig)
-	{
-		exit = true;
-		Input::print("SIGINT received! Shutting down...!\n");
 	});
 
 	while (!Steam::exit && !exit)
 	{
-		usleep(1000 * 100);
+		usleep(1000 * 1);
 
+		Input::mainLoop();
 		Tasks::runTasks();
 		Steam::processCallbacks();
 
@@ -160,8 +154,8 @@ int main(int nArgs, const char** ppChArgs)
 		}
 	}
 
+	Input::print("Shutting down\n");
 	Steam::shutdown();
-	Input::shutdown();
 
 	return 0;
 }
