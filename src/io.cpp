@@ -38,9 +38,15 @@ static bool fzf(const std::string& input, const std::vector<std::string>& option
 	const auto pid = fork();
 	if (pid == 0)
 	{
+		//Close write end
+		close(pipeIn[1]);
+		//Close read end
+		close(pipeOut[0]);
+
 		dup2(pipeIn[0], STDIN_FILENO);
 		dup2(pipeOut[1], STDOUT_FILENO);
-		execlp("fzf", "fzf", "--query", input.c_str(), nullptr);
+
+		execlp("fzf", "fzf", "--select-1", "--exit-0", "--query", input.c_str(), nullptr);
 		exit(1);
 	}
 
