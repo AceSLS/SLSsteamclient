@@ -46,53 +46,6 @@ struct Library_t
 	Library_t(const uint32_t index);
 };
 
-class CTaskSyncCloud : public CTask
-{
-public:
-
-	const AppId_t appId;
-	const ERemoteStorageSyncDirection direction;
-	CTaskSyncCloud(const AppId_t appId, const ERemoteStorageSyncDirection direction);
-
-	bool run() override;
-	bool onCallback(const CCallback& cb) override;
-};
-
-class CTaskLaunchApp : public CTask
-{
-public:
-
-	const AppId_t appId;
-	const int32_t launchOption;
-	HAPICall launchHandle;
-
-	CTaskLaunchApp(const AppId_t appId, const int32_t launchOption = -1);
-
-	bool run() override;
-	bool onAPICallResult() override;
-	bool onCallback(const CCallback& cb) override;
-};
-
-class CTaskUpdateTicket : public CTask
-{
-public:
-
-	const AppId_t appId;
-	CTaskUpdateTicket(const AppId_t appId);
-
-	bool run() override;
-	bool onCallback(const CCallback& cb) override;
-};
-
-class CTaskListLaunchApp : public CTaskList
-{
-public:
-
-	const AppId_t appId;
-	const int32_t launchOption;
-	CTaskListLaunchApp(const AppId_t appId, const int32_t launchOption = -1);
-};
-
 namespace Apps
 {
 	constexpr size_t MAX_TITLE_LENGTH = 128;
@@ -103,6 +56,10 @@ namespace Apps
 	std::vector<LaunchOption_t> getLaunchOptions(const AppId_t appId);
 	std::vector<Library_t> getLibraries();
 	std::string getName(const AppId_t appId);
-	bool launchApp(const GameId_t gameId, const int32_t launchOption = -1);
-	bool syncCloud(const AppId_t appId, const ERemoteStorageSyncDirection direction);
+	Task_t launchApp(const App_t& app, const LaunchOption_t& launchOption);
+	Task_t syncCloud(const App_t& app, const ERemoteStorageSyncDirection direction);
+
+	SymmetricTask_t<EResult> asyncSyncCloud(const App_t app, const ERemoteStorageSyncDirection direction);
+	SymmetricTask_t<bool> asyncLaunchApp(const App_t app, const LaunchOption_t option);
+	SymmetricTask_t<EResult> asyncUpdateTicket(const App_t app);
 }

@@ -44,255 +44,6 @@ Library_t::Library_t(const uint32_t index) : index(index)
 	path.resize(pathSize);
 }
 
-CTaskSyncCloud::CTaskSyncCloud(const AppId_t appId, const ERemoteStorageSyncDirection direction) : appId(appId), direction(direction) {}
-
-bool CTaskSyncCloud::run()
-{
-	const ERemoteStorageSyncFlags flags =
-		direction == ERemoteStorageSyncDirection::Up
-		? ERemoteStorageSyncFlags::ACExit : ERemoteStorageSyncFlags::ACLaunch;
-
-	if (!Steam::storage->isCloudEnabledForAccount() || !Steam::storage->isCloudEnabledForApp(appId))
-	{
-		IO::print("Cloud disabled for %u. Skipping\n", appId);
-		__completed = true;
-		goto done;
-	}
-
-	uint64_t quota, maxFiles;
-
-	//No quota usually means cloud is disabled
-	if (!Steam::storage->getQuota(appId, &quota, &maxFiles))
-	{
-		IO::print("Failed to get quota for %u! Skipping\n", appId);
-		__completed = true;
-		goto done;
-	}
-
-	if (!Steam::storage->synchronizeApp(appId, direction, flags))
-	{
-		IO::print("Failed to synchronize cloud for %u!\n", appId);
-		__failed = true;
-	}
-	else
-	{
-		IO::print("Started cloud sync for %u\n", appId);
-		__waitingForCallback = true;
-	}
-
-done:
-	CTask::run();
-	return true;
-}
-
-bool CTaskSyncCloud::onCallback(const CCallback& cb)
-{
-	if (direction == ERemoteStorageSyncDirection::Down && cb.type != ECallback::RemoteStorageAppSyncedClient)
-	{
-		return false;
-	}
-	else if (direction == ERemoteStorageSyncDirection::Up && cb.type != ECallback::RemoteStorageAppSyncedServer)
-	{
-		return false;
-	}
-
-	const auto syncCb = reinterpret_cast<const RemoteStorageSynced_t*>(cb.callback);
-	if (syncCb->appId != appId)
-	{
-		return false;
-	}
-
-	if (syncCb->result == EResult::OK)
-	{
-		__completed = true;
-	}
-	else
-	{
-		__failed = true;
-	}
-
-	IO::print("Cloud sync for %u %s\n", appId, EResult_ToString(syncCb->result));
-
-	CTask::run();
-	return true;
-}
-
-CTaskLaunchApp::CTaskLaunchApp(const AppId_t appId, const int32_t launchOption) : appId(appId), launchOption(launchOption) { }
-
-bool CTaskLaunchApp::run()
-{
-	const CGameId gameId(appId);
-	uint32_t option = 0;
-
-	if (launchOption == -1)
-	{
-		uint32_t options[Apps::MAX_LAUNCH_OPTIONS];
-		const steamsize_t num = Steam::apps->getAvailableLaunchOptions(appId, options, Apps::MAX_LAUNCH_OPTIONS);
-
-		if (!num)
-		{
-			IO::print("No launch options for %u found!\n", appId);
-			goto failed;
-		}
-
-		option = options[0];
-	}
-	else
-	{
-		option = launchOption;
-	}
-
-	launchHandle = Steam::appMan->launchApp(&gameId, option, 100, "");
-
-	if (!launchHandle)
-	{
-		IO::print("Failed to launch app %u!\n", appId);
-		goto failed;
-	}
-
-	IO::print("Launching %u with launch option %u\n", appId, option);
-	__waitingForAPICallResult = true;
-	goto done;
-
-failed:
-	__failed = true;
-
-done:
-	CTask::run();
-	return true;
-}
-
-bool CTaskLaunchApp::onAPICallResult()
-{
-	auto failed = false;
-
-	if (!Steam::utils->isAPICallCompleted(launchHandle, &failed) && failed)
-	{
-		return false;
-	}
-
-	AppLaunchResult_t result { };
-
-	if (failed)
-	{
-		const auto reason = Steam::utils->getAPICallFailureReason(launchHandle);
-		IO::print("Launch app failed with reason %u!\n", static_cast<uint32_t>(reason));
-		goto failed;
-	}
-
-	if (!Steam::utils->getAPIcallResult(launchHandle, &result, sizeof(result), EAPICall::LaunchApp, &failed))
-	{
-		IO::print("Failed to get API call result for app launch of %u!\n", appId);
-		goto failed;
-	}
-
-	if (result.error != EAppUpdateError::NoError)
-	{
-		IO::print("App launch failed for %u with %s\n", appId, EAppUpdateError_ToString(result.error));
-		goto failed;
-	}
-
-	__waitingForCallback = true;
-	goto done;
-
-failed:
-	__failed = true;
-
-done:
-	CTask::onAPICallResult();
-	return true;
-}
-
-bool CTaskLaunchApp::onCallback(const CCallback& cb)
-{
-	if (cb.type != ECallback::GameProcessListChange)
-	{
-		return false;
-	}
-
-	const auto gpcCb = reinterpret_cast<const GameProcessListChanged_t*>(cb.callback);
-	if (gpcCb->gameId != appId)
-	{
-		return false;
-	}
-
-	auto isRunning = false;
-
-	const auto numGames = Steam::user->getNumRunningGames();
-	for (auto i = 0u; i < numGames; i++)
-	{
-		const auto game = Steam::user->getRunningGameId(i);
-		if (game.appId == appId)
-		{
-			isRunning = true;
-		}
-	}
-
-	if (isRunning)
-	{
-		return false;
-	}
-
-	IO::print("Game %lu stopped!\n", gpcCb->gameId);
-	__completed = true;
-	return true;
-}
-
-CTaskUpdateTicket::CTaskUpdateTicket(const AppId_t appId) : appId(appId) { }
-
-bool CTaskUpdateTicket::run()
-{
-	if (Steam::user->updateAppOwnershipTicket(appId, true))
-	{
-		IO::print("Requested AppTicket for %u\n", appId);
-		__waitingForCallback = true;
-	}
-	else
-	{
-		__completed = true;
-	}
-
-	CTask::run();
-	return true;
-}
-
-bool CTaskUpdateTicket::onCallback(const CCallback& cb)
-{
-	if (cb.type != ECallback::AppOwnershipTicketReceived)
-	{
-		return false;
-	}
-
-	const auto ticketCb = reinterpret_cast<const AppOwnershipTicketReceived_t*>(cb.callback);
-	if (ticketCb->appId != appId)
-	{
-		return false;
-	}
-
-	//Steam does not check the result, and we shouldn't either
-	//if (ticketCb->result == EResult::OK)
-	//{
-	//	__completed = true;
-	//}
-	//else
-	//{
-	//	__failed = true;
-	//}
-
-	IO::print("Update AppOwnershipTicket for %u %s\n", ticketCb->appId, EResult_ToString(ticketCb->result));
-
-	__completed = true;
-	return true;
-}
-
-CTaskListLaunchApp::CTaskListLaunchApp(const AppId_t appId, const int32_t launchOption) : appId(appId), launchOption(launchOption)
-{
-	tasks.emplace_back(std::make_shared<CTaskUpdateTicket>(appId));
-	tasks.emplace_back(std::make_shared<CTaskSyncCloud>(appId, ERemoteStorageSyncDirection::Down));
-	tasks.emplace_back(std::make_shared<CTaskLaunchApp>(appId, launchOption));
-	tasks.emplace_back(std::make_shared<CTaskSyncCloud>(appId, ERemoteStorageSyncDirection::Up));
-}
-
 std::vector<App_t> Apps::getApps(const bool installedOnly)
 {
 	std::vector<AppId_t> appIds;
@@ -399,21 +150,130 @@ std::string Apps::getName(const AppId_t appId)
 	return cache.at(appId);
 }
 
-bool Apps::launchApp(const GameId_t gameId, const int32_t launchOption)
+Task_t Apps::launchApp(const App_t& app, const LaunchOption_t& launchOption)
 {
-	//TODO: Add handling for non-steam games
-	Tasks::addTask(std::make_shared<CTaskListLaunchApp>(gameId, launchOption));
-	return true;
-}
-
-bool Apps::syncCloud(const AppId_t appId, const ERemoteStorageSyncDirection direction)
-{
-	if (!Steam::user->isSubscribed(appId))
+	if (launchOption.index != -1)
 	{
-		IO::print("Not subscribed to %u!\n", appId);
-		return false;
+		co_await asyncLaunchApp(app, launchOption);
+		co_return;
 	}
 
-	Tasks::addTask(std::make_shared<CTaskSyncCloud>(appId, direction));
-	return true;
+	const auto options = getLaunchOptions(app.gameId);
+	if (options.size() < 1)
+	{
+		IO::print("Failed to get default launch option for %s!\n", app.name.c_str());
+		co_return;
+	}
+
+	co_await asyncLaunchApp(app.gameId, options[0]);
+}
+
+Task_t Apps::syncCloud(const App_t& app, const ERemoteStorageSyncDirection direction)
+{
+	co_await asyncSyncCloud(app, direction);
+}
+
+SymmetricTask_t<EResult> Apps::asyncSyncCloud(const App_t app, const ERemoteStorageSyncDirection direction)
+{
+	uint64_t quota, files;
+	if (!Steam::storage->isCloudEnabledForAccount() || !Steam::storage->isCloudEnabledForApp(app.gameId) || !Steam::storage->getQuota(app.gameId, &quota, &files) || !quota)
+	{
+		co_return EResult::OK;
+	}
+
+	const auto type = direction == ERemoteStorageSyncDirection::Down ? ECallback::RemoteStorageAppSyncedClient : ECallback::RemoteStorageAppSyncedServer;
+	const auto flags = direction == ERemoteStorageSyncDirection::Down ? ERemoteStorageSyncFlags::ACLaunch : ERemoteStorageSyncFlags::ACExit;
+
+	if (!Steam::storage->synchronizeApp(app.gameId, direction, flags))
+	{
+		IO::print("Failed to start cloud sync for %s!\n", app.name.c_str());
+		co_return EResult::Failure;
+	}
+
+	IO::print("Started cloud %s for %s\n", direction == ERemoteStorageSyncDirection::Up ? "upload" : "download", app.name.c_str());
+
+	const auto cb = co_await WaitForCallback_t<RemoteStorageSynced_t>(type, [&app](const RemoteStorageSynced_t* cb)
+	{
+		return cb->appId == app.gameId;
+	});
+
+	IO::print("Cloud sync result for %s: %s\n", app.name.c_str(), EResult_ToString(cb->result));
+
+	co_return cb->result;
+}
+
+SymmetricTask_t<bool> Apps::asyncLaunchApp(const App_t app, const LaunchOption_t option)
+{
+	co_await asyncUpdateTicket(app);
+	const auto cloud = co_await asyncSyncCloud(app, ERemoteStorageSyncDirection::Down);
+
+	if (cloud != EResult::OK)
+	{
+		IO::print("Failed to sync cloud!\n");
+		co_return false;
+	}
+
+	const CGameId id(app.gameId);
+	const auto launchHandle = Steam::appMan->launchApp(&id, option.index, 100, "");
+
+	AppLaunchResult_t launchCb { };
+	const auto launchRes = co_await WaitForAPICall_t(EAPICall::LaunchApp, launchHandle, &launchCb, sizeof(launchCb));
+
+	if (launchRes.failed || !launchRes.hasResult)
+	{
+		IO::print("Failed launching %s: %u", app.name.c_str(), launchRes.failureReason);
+		co_return false;
+	}
+
+	if (launchCb.error != EAppUpdateError::NoError)
+	{
+		IO::print("Failed launching %s: %s\n", app.name.c_str(), EAppUpdateError_ToString(launchCb.error));
+		co_return false;
+	}
+
+	co_await WaitForCallback_t<GameProcessListChanged_t>(ECallback::GameProcessListChange, [&app](const GameProcessListChanged_t* cb)
+	{
+		if (cb->gameId != app.gameId)
+		{
+			return false;
+		}
+
+		const auto num = Steam::user->getNumRunningGames();
+		auto running = false;
+
+		for (auto i = 0u; i < num; i++)
+		{
+			const auto game = Steam::user->getRunningGameId(i);
+			if (game.gameId == app.gameId)
+			{
+				running = true;
+				break;
+			}
+		}
+
+		return !running;
+	});
+
+	IO::print("App %s exited\n", app.name.c_str());
+
+	co_await asyncSyncCloud(app, ERemoteStorageSyncDirection::Up);
+
+	co_return true;
+}
+
+SymmetricTask_t<EResult> Apps::asyncUpdateTicket(const App_t app)
+{
+	if (!Steam::user->updateAppOwnershipTicket(app.gameId, true))
+	{
+		co_return EResult::OK;
+	}
+
+	const auto ticketRes = co_await WaitForCallback_t<AppOwnershipTicketReceived_t>(ECallback::AppOwnershipTicketReceived, [&app](const AppOwnershipTicketReceived_t* cb)
+	{
+		return cb->appId == app.gameId;
+	});
+
+	IO::print("Ticket response for %s -> %s\n", app.name.c_str(), EResult_ToString(ticketRes->result));
+
+	co_return ticketRes->result;
 }

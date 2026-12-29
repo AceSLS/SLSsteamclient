@@ -8,6 +8,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
+#include <fstream>
 #include <poll.h>
 #include <string>
 #include <sys/wait.h>
@@ -359,6 +360,10 @@ void IO::print(const char* format, ...)
 
 	va_end(args);
 	va_end(copy);
+
+	static std::ofstream fs("/home/acesls/log.txt");
+	fs << formatted;
+	fs.flush();
 
 	std::lock_guard guard(outputMutex);
 	outputs.emplace_back(std::move(formatted));

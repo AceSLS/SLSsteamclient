@@ -834,7 +834,7 @@ static std::string am_launch(const CCommand& cmd, const std::vector<std::string>
 		return err;
 	}
 
-	Apps::launchApp(app.gameId, opt.index);
+	Apps::launchApp(app, opt);
 	return Utils::format("Queued applaunch for %s with %s\n", app.name.c_str(), opt.exe.c_str());
 }
 
@@ -993,7 +993,7 @@ static std::string cloud_sync(const CCommand& cmd, const std::vector<std::string
 		return err;
 	}
 
-	Apps::syncCloud(app.gameId, direction);
+	Apps::syncCloud(app, direction);
 	return "";
 }
 

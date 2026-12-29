@@ -1,164 +1,107 @@
 #include "task.hpp"
+#include "io.hpp"
 
 #include <algorithm>
+#include <set>
 
 
-bool CTaskList::waitingForAPICall()
+void WaitForAPICall_t::await_suspend(std::coroutine_handle<> h)
 {
-	for (const auto& task : tasks)
-	{
-		if (task->completed())
-		{
-			continue;
-		}
-
-		return task->waitingForAPICall();
-	}
-
-	return false;
+	handle = h;
+	Tasks::addAPICall(*this);
 }
 
-bool CTaskList::waitingForCallback()
+void WaitForCallbackBase_t::await_suspend(std::coroutine_handle<> h)
 {
-	//Do not continue when child failed
-	for (const auto& task : tasks)
-	{
-		if (task->completed())
-		{
-			continue;
-		}
-
-		return task->waitingForCallback();
-	}
-
-	return false;
+	handle = h;
+	Tasks::addCallback(*this);
 }
 
-bool CTaskList::run()
+namespace Tasks
 {
-	for(auto& task : tasks)
-	{
-		if (task->completed())
-		{
-			continue;
-		}
-
-		if (task->ran())
-		{
-			return false;
-		}
-
-		const auto ran = task->run();
-		updateStates();
-		return ran;
-	}
-
-	__completed = true;
-	return true;
+	std::vector<WaitForAPICall_t*> apicalls;
+	std::vector<WaitForCallbackBase_t*> callbacks;
+	std::mutex apicallsMutex;
+	std::mutex callbacksMutex;
 }
 
-bool CTaskList::onAPICallResult()
+void Tasks::addAPICall(WaitForAPICall_t& cb)
 {
-	for (const auto& task : tasks)
-	{
-		if (task->completed())
-		{
-			continue;
-		}
-
-		if (!task->waitingForAPICall())
-		{
-			return false;
-		}
-
-		const auto ran = task->onAPICallResult();
-		updateStates();
-		return ran;
-	}
-
-	return false;
+	std::lock_guard guard(apicallsMutex);
+	apicalls.emplace_back(&cb);
 }
 
-bool CTaskList::onCallback(const CCallback& cb)
+void Tasks::addCallback(WaitForCallbackBase_t& cb)
 {
-	for (const auto& task : tasks)
-	{
-		if (task->completed())
-		{
-			continue;
-		}
-
-		if (!task->waitingForCallback())
-		{
-			return false;
-		}
-
-		const auto ran = task->onCallback(cb);
-		updateStates();
-		return ran;
-	}
-
-	return false;
-}
-
-void CTaskList::updateStates()
-{
-	for (const auto& task : tasks)
-	{
-		__failed |= task->failed();
-	}
-}
-
-std::vector<std::shared_ptr<CTask>> Tasks::tasks;
-std::mutex Tasks::tasksMutex;
-
-void Tasks::addTask(const std::shared_ptr<CTask>& task)
-{
-	const auto guard = std::lock_guard(tasksMutex);
-	tasks.emplace_back(task);
-}
-
-void Tasks::runTasks()
-{
-	const std::lock_guard guard(tasksMutex);
-
-	tasks.erase(std::remove_if(tasks.begin(), tasks.end(), [](const auto& task)
-	{
-		return task->completed() || task->failed();
-
-	}), tasks.end());
-
-	for (const auto& task : tasks)
-	{
-		if (!task->ran())
-		{
-			task->run();
-		}
-	}
+	std::lock_guard guard(callbacksMutex);
+	callbacks.emplace_back(&cb);
 }
 
 void Tasks::onAPICallResult()
 {
-	const std::lock_guard guard(tasksMutex);
+	//Collect resumable coroutines, unlock the mutex then resume them
+	std::set<WaitForAPICall_t*> resume;
 
-	for (const auto& task : tasks)
+	apicallsMutex.lock();
+
+	for (auto iter = apicalls.begin(); iter != apicalls.end(); )
 	{
-		if (task->waitingForAPICall())
+		auto apicall = *iter;
+		auto& result = apicall->result;
+		auto& failed = result.failed;
+
+		if (!Steam::utils->isAPICallCompleted(result.handle, &failed))
 		{
-			task->onAPICallResult();
+			iter++;
+			continue;
 		}
+
+		if (failed)
+		{
+			result.failureReason = Steam::utils->getAPICallFailureReason(result.handle);
+		}
+		else
+		{
+			result.hasResult = Steam::utils->getAPIcallResult(result.handle, result.callback, result.callbackSize, result.type, &failed);
+		}
+
+		apicalls.erase(iter);
+		resume.emplace(apicall);
+	}
+
+	apicallsMutex.unlock();
+
+	for (auto& res : resume)
+	{
+		res->handle.resume();
 	}
 }
 
 void Tasks::onCallback(const CCallback& cb)
 {
-	const std::lock_guard guard(tasksMutex);
+	std::set<WaitForCallbackBase_t*> resume;
 
-	for (const auto& task : tasks)
+	callbacksMutex.lock();
+
+	for (auto iter = callbacks.begin(); iter != callbacks.end(); )
 	{
-		if (task->waitingForCallback())
+		auto task = *iter;
+
+		if (task->type != cb.type || !task->check(cb.callback))
 		{
-			task->onCallback(cb);
+			iter++;
+			continue;
 		}
+
+		callbacks.erase(iter);
+		task->callback = cb.callback;
+		resume.emplace(task);
+	}
+
+	callbacksMutex.unlock();
+
+	for (auto& res : resume)
+	{
+		res->handle.resume();
 	}
 }
