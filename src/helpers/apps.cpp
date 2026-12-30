@@ -221,7 +221,7 @@ SymmetricTask_t<bool> Apps::asyncLaunchApp(const App_t app, const LaunchOption_t
 
 	if (launchRes.failed || !launchRes.hasResult)
 	{
-		IO::print("Failed launching %s: %u", app.name.c_str(), launchRes.failureReason);
+		IO::print("Failed launching %s: %u", app.name.c_str(), static_cast<uint32_t>(launchRes.failureReason));
 		co_return false;
 	}
 
