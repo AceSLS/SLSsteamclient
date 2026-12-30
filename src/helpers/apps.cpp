@@ -175,9 +175,22 @@ Task_t Apps::syncCloud(const App_t& app, const ERemoteStorageSyncDirection direc
 
 SymmetricTask_t<EResult> Apps::asyncSyncCloud(const App_t app, const ERemoteStorageSyncDirection direction)
 {
-	uint64_t quota, files;
-	if (!Steam::storage->isCloudEnabledForAccount() || !Steam::storage->isCloudEnabledForApp(app.gameId) || !Steam::storage->getQuota(app.gameId, &quota, &files) || !quota)
+	if (!Steam::storage->isCloudEnabledForAccount())
 	{
+		IO::print("Cloud is disabled globally. Skipping sync\n");
+		co_return EResult::OK;
+	}
+
+	if (!Steam::storage->isCloudEnabledForApp(app.gameId))
+	{
+		IO::print("Cloud is disabled for %s. Skipping sync\n", app.name.c_str());
+		co_return EResult::OK;
+	}
+
+	uint64_t quota, files;
+	if (!Steam::storage->getQuota(app.gameId, &quota, &files) || !quota)
+	{
+		IO::print("Failed to get remote storage quota for %s. Skipping sync\n", app.name.c_str());
 		co_return EResult::OK;
 	}
 
@@ -186,11 +199,11 @@ SymmetricTask_t<EResult> Apps::asyncSyncCloud(const App_t app, const ERemoteStor
 
 	if (!Steam::storage->synchronizeApp(app.gameId, direction, flags))
 	{
-		IO::print("Failed to start cloud sync for %s!\n", app.name.c_str());
+		IO::print("Failed to start sync for %s!\n", app.name.c_str());
 		co_return EResult::Failure;
 	}
 
-	IO::print("Started cloud %s for %s\n", direction == ERemoteStorageSyncDirection::Up ? "upload" : "download", app.name.c_str());
+	IO::print("Cloud %s started for %s\n", direction == ERemoteStorageSyncDirection::Up ? "upload" : "download", app.name.c_str());
 
 	const auto cb = co_await WaitForCallback_t<RemoteStorageSynced_t>(type, [&app](const RemoteStorageSynced_t* cb)
 	{
