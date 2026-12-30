@@ -67,6 +67,7 @@ struct SymmetricTask_t
 	~SymmetricTask_t() { if (handle) { handle.destroy(); }}
 
 	bool await_ready() const { return handle.done(); }
+
 	void await_suspend(std::coroutine_handle<> h)
 	{
 		handle.promise().linked = h;
@@ -74,6 +75,11 @@ struct SymmetricTask_t
 
 	T await_resume() const
 	{
+		if (handle.promise().exception)
+		{
+			std::rethrow_exception(handle.promise().exception);
+		}
+
 		return *handle.promise().value;
 	}
 };
@@ -100,7 +106,6 @@ struct WaitForAPICall_t
 
 	constexpr bool await_ready() { return false; }
 	void await_suspend(std::coroutine_handle<> h);
-
 	constexpr auto await_resume()
 	{
 		return std::move(result);
