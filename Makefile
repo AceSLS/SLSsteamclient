@@ -1,5 +1,6 @@
 CXXFLAGS := -g -O3 -std=c++20 -fvisibility=hidden -rdynamic -Wall -Wpedantic $(shell pkg-config --cflags --libs dbus-1 libcurl ncursesw)
 CXXFLAGS += -I"libs/tree-sitter-slssteamclient/bindings/c/tree_sitter/"
+#CXXFLAGS += -fsanitize=address,undefined
 LDFLAGS := -Wl,--no-undefined -Wl,--as-needed
 
 srcs := $(shell find src/ -type f -iname "*\.cpp")

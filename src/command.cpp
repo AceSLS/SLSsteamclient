@@ -6,6 +6,7 @@
 #include "helpers/friends.hpp"
 #include "helpers/keyvalues.hpp"
 
+#include "io.hpp"
 #include "utils.hpp"
 
 #include <algorithm>
@@ -24,414 +25,36 @@
 
 constexpr static const char* TIME_FORMAT = "%Y-%m-%d %H:%M:%S";
 
-const std::unordered_map<ECommandArgument, const char*> ECommandArgumentStrings
+static std::string help(const CommandBase& cmd, const std::optional<const CommandBase*>& verbose)
 {
-	std::make_pair(ECommandArgument::Boolean, "boolean"),
-	std::make_pair(ECommandArgument::Number, "number"),
-	std::make_pair(ECommandArgument::String, "string"),
-
-	std::make_pair(ECommandArgument::Command, "cmd"),
-
-	std::make_pair(ECommandArgument::App, "app"),
-	std::make_pair(ECommandArgument::InstalledApp, "app"),
-	std::make_pair(ECommandArgument::CompatTool, "tool"),
-	std::make_pair(ECommandArgument::LaunchOption, "exe"),
-	std::make_pair(ECommandArgument::Library, "library"),
-
-	std::make_pair(ECommandArgument::ConfigStore, "store"),
-
-	std::make_pair(ECommandArgument::CloudDirection, "direction"),
-
-	std::make_pair(ECommandArgument::Friend, "friend"),
-	std::make_pair(ECommandArgument::PersonaState, "state")
-};
-
-const char* ECommandArgument_ToString(const ECommandArgument type)
-{
-	if (ECommandArgumentStrings.contains(type))
+	if (verbose.has_value())
 	{
-		return ECommandArgumentStrings.at(type);
+		return verbose.value()->getHelp();
 	}
 
-	return "unknown";
+	std::ostringstream ss;
+
+	for (const auto& cmd : Commands::commands)
+	{
+		ss << cmd->getHelp() << "\n";
+	}
+
+	return ss.str();
 }
 
-Argument_t::Argument_t(const ECommandArgument type, const std::string& description, const bool optional) : type(type), description(description), optional(optional) { }
-
-bool Argument_t::parseApp(const std::string& arg, App_t& out, std::string& err) const
-{
-	const auto installedOnly = type == ECommandArgument::InstalledApp;
-	const auto apps = Apps::getApps(installedOnly);
-
-	for (const auto& app : apps)
-	{
-		if (arg == app.name || arg == std::to_string(app.gameId))
-		{
-			out = app;
-			return true;
-		}
-	}
-
-	err = Utils::format("App %s not found!\n", arg.c_str());
-	return false;
-}
-	
-bool Argument_t::parseCompat(const std::string& arg, CompatTool_t& out, std::string& err) const
-{
-	const auto tools = Compat::getTools();
-	for (const auto& tool : tools)
-	{
-		if (tool.name == arg || tool.displayName == arg)
-		{
-			out = tool;
-			return true;
-		}
-	}
-
-	err = Utils::format("Compatibility tool %s not found!\n", arg.c_str());
-	return false;
-}
-
-bool Argument_t::parseLaunchOption(const std::string& arg, const App_t& app, LaunchOption_t& out, std::string& err) const
-{
-	const auto options = Apps::getLaunchOptions(app.gameId);
-	for (const auto& option : options)
-	{
-		if (arg == option.exe || arg == option.descrption || std::to_string(option.index) == arg)
-		{
-			out = option;
-			return true;
-		}
-	}
-
-	err = Utils::format("Launch option %s not found!\n", arg.c_str());
-	return false;
-}
-
-bool Argument_t::parseLibrary(const std::string& arg, Library_t& out, std::string& err) const
-{
-	const auto libraries = Apps::getLibraries();
-
-	for (const auto& library : libraries)
-	{
-		if (arg == library.path || arg == std::to_string(library.index))
-		{
-			out = library;
-			return true;
-		}
-	}
-
-	err = Utils::format("Library %s not found!\n", arg.c_str());
-	return false;
-}
-
-bool Argument_t::parseConfigStore(const std::string& arg, EConfigStore& out, std::string& err) const
-{
-	for (const auto& store : EConfigStoreStrings)
-	{
-		if (arg == store.second)
-		{
-			out = store.first;
-			return true;
-		}
-	}
-
-	err = Utils::format("ConfigStore %s not found!\n", arg.c_str());
-	return false;
-}
-
-bool Argument_t::parseCloudDirection(const std::string& arg, ERemoteStorageSyncDirection& out, std::string& err) const
-{
-	if (arg == "up")
-	{
-		out = ERemoteStorageSyncDirection::Up;
-	}
-	else if (arg == "down")
-	{
-		out = ERemoteStorageSyncDirection::Down;
-	}
-	else
-	{
-		err = Utils::format("Invalid cloud sync direction %s!\n", arg.c_str());
-		return false;
-	}
-
-
-	return true;
-}
-
-bool Argument_t::parseFriend(const std::string& arg, Friend_t& out, std::string& err) const
-{
-	const auto friends = Friends::getFriends(true);
-
-	for (const auto& frnd : friends)
-	{
-		if (arg == frnd.name || arg == std::to_string(frnd.steamId.id64))
-		{
-			out = frnd;
-			return true;
-		}
-	}
-
-	err = Utils::format("Friend %s not found!\n", arg.c_str());
-	return false;
-}
-
-bool Argument_t::parsePersonaState(const std::string& arg, EPersonaState& out, std::string& err) const
-{
-	for (const auto& state : EPersonaStateStrings)
-	{
-		if (arg == state.second)
-		{
-			out = state.first;
-			return true;
-		}
-	}
-
-	err = Utils::format("No persona state %s!\n", arg.c_str());
-	return false;
-}
-
-bool Argument_t::parseBoolean(const std::string& arg, bool& out, std::string& err) const
-{
-	if (arg == "true" || arg == "yes")
-	{
-		out = true;
-	}
-	else if (arg == "false" || arg == "no")
-	{
-		out = false;
-	}
-	else
-	{
-		err = Utils::format("%s is not a boolean!\n", arg.c_str());
-		return false;
-	}
-
-	return true;
-}
-
-std::string Argument_t::toString(const bool verbose) const
-{
-	std::string ret;
-
-	if (verbose)
-	{
-		ret = Utils::format("%s -> %s", description.c_str(), ECommandArgument_ToString(type));
-	}
-	else
-	{
-		ret = Utils::format("%s", ECommandArgument_ToString(type));
-	}
-
-	if (optional)
-	{
-		return Utils::format("[%s]", ret.c_str());
-	}
-
-	return ret;
-}
-
-CCommand::CCommand(const std::string& cmd, const std::string& description, const std::vector<Argument_t>& args, const RunFn_t runFn)
-: command(cmd), description(description), args(args), runFn(runFn) { }
-
-std::vector<std::string> CCommand::autocomplete(const std::vector<std::string>& inputArgs, const std::string& input) const
-{
-	const auto index = inputArgs.size() - 1;
-	if (args.size() <= index)
-	{
-		return { };
-	}
-
-	std::vector<std::string> matches;
-
-	const auto collectArg = [&matches, &input](const std::string& arg)
-	{
-		if (arg.compare(0, input.size(), input) == 0)
-		{
-			matches.emplace_back(arg);
-		}
-	};
-
-	const auto& arg = args.at(index);
-
-	if (arg.type == ECommandArgument::Boolean)
-	{
-		const auto options = std::vector<std::string> { "true", "yes", "false", "no" };
-		for (const auto& option : options)
-		{
-			collectArg(option);
-		}
-	}
-	else if (arg.type == ECommandArgument::Command)
-	{
-		for (const auto& option : Commands::commands)
-		{
-			collectArg(option.command);
-		}
-	}
-	else if (arg.type == ECommandArgument::App || arg.type == ECommandArgument::InstalledApp)
-	{
-		const bool installedOnly = arg.type == ECommandArgument::InstalledApp;
-		const auto apps = Apps::getApps(installedOnly);
-
-		for (const auto& app : apps)
-		{
-			collectArg(app.name);
-			collectArg(std::to_string(app.gameId));
-		}
-	}
-	else if (arg.type == ECommandArgument::CompatTool)
-	{
-		const auto tools = Compat::getTools();
-		for (const auto& tool : tools)
-		{
-			collectArg(tool.displayName);
-			collectArg(tool.name);
-		}
-	}
-	else if (arg.type == ECommandArgument::LaunchOption)
-	{
-		//Specify int since index is size_t
-		for (int i = index - 1; i >= 0; i--)
-		{
-			const auto& arg = args.at(i);
-			if (arg.type != ECommandArgument::App && arg.type != ECommandArgument::InstalledApp)
-			{
-				continue;
-			}
-
-			App_t app;
-			std::string err;
-
-			if (!arg.parseApp(inputArgs[i], app, err))
-			{
-				break;
-			}
-
-			const auto options = Apps::getLaunchOptions(app.gameId);
-
-			for (const auto& option : options)
-			{
-				collectArg(option.exe);
-				collectArg(option.descrption);
-				collectArg(std::to_string(option.index));
-			}
-
-			break;
-		}
-	}
-	else if (arg.type == ECommandArgument::Library)
-	{
-		const auto libraries = Apps::getLibraries();
-
-		for (const auto& library : libraries)
-		{
-			collectArg(library.path);
-			collectArg(std::to_string(library.index));
-		}
-	}
-	else if (arg.type == ECommandArgument::ConfigStore)
-	{
-		for (const auto& store : EConfigStoreStrings)
-		{
-			collectArg(store.second);
-		}
-	}
-	else if (arg.type == ECommandArgument::CloudDirection)
-	{
-		const auto dirs = std::vector<std::string> { "up", "down" };
-		for (const auto& dir : dirs)
-		{
-			collectArg(dir);
-		}
-	}
-	else if (arg.type == ECommandArgument::Friend)
-	{
-		const auto friends = Friends::getFriends(true);
-		for (const auto& frnd : friends)
-		{
-			collectArg(frnd.name);
-			collectArg(std::to_string(frnd.steamId.id64));
-		}
-	}
-	else if (arg.type == ECommandArgument::PersonaState)
-	{
-		for (const auto& state : EPersonaStateStrings)
-		{
-			collectArg(state.second);
-		}
-	}
-
-	return matches;
-}
-
-std::string CCommand::getHelp(const bool verbose) const
-{
-	std::ostringstream argsSS;
-
-	for (const auto& arg : args)
-	{
-		if (argsSS.str().size() > 0)
-		{
-			argsSS << (verbose ? ", " : " ");
-		}
-
-		argsSS << arg.toString(verbose);
-	}
-
-	auto argsStr = argsSS.str();
-	if (argsStr.size() > 0)
-	{
-		return Utils::format("%s %s: %s\n", command.c_str(), argsStr.c_str(), description.c_str());
-	}
-
-	return Utils::format("%s: %s\n", command.c_str(), description.c_str());
-}
-
-std::string CCommand::run(const std::vector<std::string>& args) const
-{
-	return runFn(*this, args);
-}
-
-static std::string help(const CCommand& cmd, const std::vector<std::string>& args)
-{
-	if (args.size() < 1)
-	{
-		std::ostringstream ss;
-
-		for (const auto& cmd : Commands::commands)
-		{
-			ss << cmd.getHelp();
-		}
-
-		return ss.str();
-	}
-
-	for (const auto& icmd : Commands::commands)
-	{
-		if (icmd.command == args[0])
-		{
-			return icmd.getHelp(true);
-		}
-	}
-
-	return Utils::format("Command %s not found!\n", args[0].c_str());
-}
-
-static std::string exit(const CCommand& cmd, const std::vector<std::string>& args)
+static std::string exit(const CommandBase& cmd)
 {
 	Steam::shutdown();
 	return "Bye\n";
 }
 
-static std::string shutdown(const CCommand& cmd, const std::vector<std::string>& args)
+static std::string shutdown(const CommandBase& cmd)
 {
 	Steam::shutdown(true);
 	return "Shutting down. Bye\n";
 }
 
-static std::string status(const CCommand& cmd, const std::vector<std::string>& args)
+static std::string status(const CommandBase& cmd)
 {
 	char name[128];
 	Steam::user->getAccountName(name, sizeof(name));
@@ -439,20 +62,8 @@ static std::string status(const CCommand& cmd, const std::vector<std::string>& a
 	return Utils::format("%s is %s", name, ELogonState_ToString(Steam::user->getLogonState()));
 }
 
-static std::string apps_info(const CCommand& cmd, const std::vector<std::string>& args)
+static std::string apps_info(const CommandBase& cmd, const App_t& app)
 {
-	if (args.size() < 1)
-	{
-		return cmd.getHelp();
-	}
-
-	App_t app;
-	std::string err;
-	if (!cmd.args[0].parseApp(args[0], app, err))
-	{
-		return err;
-	}
-
 	std::ostringstream out;
 
 	for (const auto& tpl : EAppInfoSectionStrings)
@@ -481,7 +92,7 @@ static std::string apps_info(const CCommand& cmd, const std::vector<std::string>
 	return out.str();
 }
 
-static std::string apps_list(const CCommand& cmd, const std::vector<std::string>& args)
+static std::string apps_list(const CommandBase& cmd)
 {
 	const auto apps = Apps::getApps();
 	std::ostringstream ss;
@@ -494,95 +105,70 @@ static std::string apps_list(const CCommand& cmd, const std::vector<std::string>
 	return ss.str();
 }
 
-static std::string apps_name(const CCommand& cmd, const std::vector<std::string>& args)
+static std::string apps_name(const CommandBase& cmd, const App_t& app)
 {
-	if (args.size() < 1)
-	{
-		return cmd.getHelp();
-	}
-
-	App_t app;
-	std::string err;
-
-	if (!cmd.args[0].parseApp(args[0], app, err))
-	{
-		return err;
-	}
-
 	return Utils::format("%s\n", app.name.c_str());
 }
 
-static std::string am_betas(const CCommand& cmd, const std::vector<std::string>& args)
+static std::string am_betas(const CommandBase& cmd, const App_t& app, const std::optional<std::string>& beta)
 {
-	if (args.size() < 1)
+	if (beta.has_value())
 	{
-		return cmd.getHelp();
-	}
+		if (!Steam::appMan->setActiveBeta(app.gameId, beta->c_str()))
+		{
+			return Utils::format("Failed to set beta for %s!\n", app.name.c_str());
+		}
 
-	App_t app;
-	std::string err;
-	if (!cmd.args[0].parseApp(args[0], app, err))
-	{
-		return err;
+		return Utils::format("Set beta to %s for %s\n", beta->c_str(), app.name.c_str());
 	}
 
 	char active[64];
 	const bool hasActive = Steam::appMan->getActiveBeta(app.gameId, active, sizeof(active));
 
-	if (args.size() < 2)
+	uint32_t pub, priv;
+	const auto num = Steam::appMan->getNumBetas(app.gameId, &pub, &priv);
+
+	std::ostringstream out;
+
+	for (auto i = 0u; i < num; i++)
 	{
-		uint32_t pub, priv;
-		const auto num = Steam::appMan->getNumBetas(app.gameId, &pub, &priv);
+		uint32_t flags, buildId;
+		char name[32];
+		char description[64];
+		timestamp_t timestamp;
 
-		std::ostringstream out;
-
-		for (auto i = 0u; i < num; i++)
+		if (!Steam::appMan->getBetaInfo(app.gameId, i, &flags, &buildId, name, sizeof(name), description, sizeof(description), &timestamp))
 		{
-			uint32_t flags, buildId;
-			char name[32];
-			char description[64];
-			timestamp_t timestamp;
-
-			if (!Steam::appMan->getBetaInfo(app.gameId, i, &flags, &buildId, name, sizeof(name), description, sizeof(description), &timestamp))
-			{
-				out << "Failed info for beta" << i << "\n";
-				continue;
-			}
-
-			const bool isActive = hasActive && strcmp(name, active) == 0;
-			const time_t time(timestamp);
-
-			if (isActive)
-			{
-				out << "[" << name << "]";
-			}
-			else
-			{
-				out << name;
-			}
-
-			out << ": ";
-
-			if (strlen(description) > 0)
-			{
-				out << description << ", ";
-			}
-
-			out << "build id " << buildId << ", updated at " << std::put_time(std::localtime(&time), TIME_FORMAT) << "\n";
+			out << "Failed info for beta" << i << "\n";
+			continue;
 		}
 
-		return out.str();
+		const bool isActive = hasActive && strcmp(name, active) == 0;
+		const time_t time(timestamp);
+
+		if (isActive)
+		{
+			out << "[" << name << "]";
+		}
+		else
+		{
+			out << name;
+		}
+
+		out << ": ";
+
+		if (strlen(description) > 0)
+		{
+			out << description << ", ";
+		}
+
+		out << "build id " << buildId << ", updated at " << std::put_time(std::localtime(&time), TIME_FORMAT) << "\n";
 	}
 
-	if (!Steam::appMan->setActiveBeta(app.gameId, args[1].c_str()))
-	{
-		return Utils::format("Failed to set beta for %s!\n", app.name.c_str());
-	}
-
-	return Utils::format("Set beta to %s for %s\n", args[1].c_str(), app.name.c_str());
+	return out.str();
 }
 
-static std::string am_downloads(const CCommand& cmd, const std::vector<std::string>& args)
+static std::string am_downloads(const CommandBase& cmd)
 {
 	DownloadStats_t stats { };
 
@@ -694,27 +280,13 @@ Total Downloaded: %s
 	return out.str();
 }
 
-static std::string am_downloads_priority(const CCommand& cmd, const std::vector<std::string>& args)
+static std::string am_downloads_priority(const CommandBase& cmd, const App_t& app, const int32_t queueIndex)
 {
-	if (args.size() < 2)
-	{
-		return cmd.getHelp();
-	}
-
-	App_t app;
-	int32_t queueIndex;
-	std::string err;
-
-	if (!cmd.args[0].parseApp(args[0], app, err) || !cmd.args[1].parseNumber(args[1], queueIndex, err))
-	{
-		return err;
-	}
-
 	Steam::appMan->setAppDownloadQueueIndex(app.gameId, queueIndex);
 	return Utils::format("Set download queue index for %s to %i\n", app.name.c_str(), queueIndex);
 }
 
-static std::string am_downloads_start_stop(const CCommand& cmd, const std::vector<std::string>& args)
+static std::string am_downloads_start_stop(const CommandBase& cmd)
 {
 	const bool newState = !Steam::appMan->isDownloadingEnabled();
 	Steam::appMan->setDownloadingEnabled(newState);
@@ -722,11 +294,15 @@ static std::string am_downloads_start_stop(const CCommand& cmd, const std::vecto
 	return Utils::format("Downloads %s\n", newState ? "enabled" : "disabled");
 }
 
-static std::string am_downloads_update(const CCommand& cmd, const std::vector<std::string>& args)
+static std::string am_downloads_update(const CommandBase& cmd, const std::optional<App_t>& app)
 {
 	std::vector<App_t> needsUpdate;
 
-	if (args.size() < 1)
+	if (app.has_value())
+	{
+		needsUpdate.emplace_back(app.value());
+	}
+	else
 	{
 		const auto apps = Apps::getApps(true);
 		for (const auto& app : apps)
@@ -739,18 +315,6 @@ static std::string am_downloads_update(const CCommand& cmd, const std::vector<st
 
 			needsUpdate.emplace_back(app);
 		}
-	}
-	else
-	{
-		App_t app;
-		std::string err;
-
-		if (!cmd.args[0].parseApp(args[0], app, err))
-		{
-			return err;
-		}
-
-		needsUpdate.emplace_back(app);
 	}
 
 	std::ostringstream out;
@@ -770,88 +334,49 @@ static std::string am_downloads_update(const CCommand& cmd, const std::vector<st
 	return out.str();
 }
 
-static std::string am_install(const CCommand& cmd, const std::vector<std::string>& args)
+static std::string am_install(const CommandBase& cmd, const std::optional<App_t>& app, const std::optional<Library_t>& library)
 {
-	if (args.size() < 1)
+	if (app.has_value())
 	{
-		const auto apps = Apps::getApps(true);
-		const auto libs = Apps::getLibraries();
-
-		std::ostringstream out;
-
-		for (const auto& app : apps)
+		if (!library.has_value())
 		{
-			char installDir[MAX_PATH_SIZE];
-			Steam::appMan->getAppInstallDir(app.gameId, installDir, sizeof(installDir));
-
-			out << Utils::format("%s -> %s\n", app.name.c_str(), installDir);
+			return cmd.getHelp();
 		}
 
-		return out.str();
+		const auto installErr = Steam::appMan->installApp(app->gameId, library->index, false);
+		if (installErr == EAppUpdateError::NoError)
+		{
+			return Utils::format("Installing %s into %s\n", app->name.c_str(), library->path.c_str());
+		}
+
+		return Utils::format("Failed installing %s, %s!\n", app->name.c_str(), EAppUpdateError_ToString(installErr));
 	}
 
-	if (args.size() < 2)
+	const auto apps = Apps::getApps(true);
+	const auto libs = Apps::getLibraries();
+
+	std::ostringstream out;
+
+	for (const auto& app : apps)
 	{
-		return cmd.getHelp();
+		char installDir[MAX_PATH_SIZE];
+		Steam::appMan->getAppInstallDir(app.gameId, installDir, sizeof(installDir));
+
+		out << Utils::format("%s -> %s\n", app.name.c_str(), installDir);
 	}
 
-	App_t app;
-	Library_t library;
-	std::string err;
-
-	if (!cmd.args[0].parseApp(args[0], app, err) || !cmd.args[1].parseLibrary(args[1], library, err))
-	{
-		return err;
-	}
-
-	const auto installErr = Steam::appMan->installApp(app.gameId, library.index, false);
-	if (installErr == EAppUpdateError::NoError)
-	{
-		return Utils::format("Installing %s into %s\n", app.name.c_str(), library.path.c_str());
-	}
-
-	return Utils::format("Failed installing %s, %s!\n", app.name.c_str(), EAppUpdateError_ToString(installErr));
+	return out.str();
 }
 
-static std::string am_launch(const CCommand& cmd, const std::vector<std::string>& args)
+static std::string am_launch(const CommandBase& cmd, const App_t& app, const std::optional<LaunchOption_t>& option)
 {
-	if (args.size() < 1)
-	{
-		return cmd.getHelp();
-	}
-
-	App_t app;
-	LaunchOption_t opt { -1, "Default" };
-	std::string err;
-
-	if (!cmd.args[0].parseApp(args[0], app, err))
-	{
-		return err;
-	}
-
-	if (args.size() >= 2 && !cmd.args[1].parseLaunchOption(args[1], app, opt, err))
-	{
-		return err;
-	}
-
+	const auto opt = option.value_or(LaunchOption_t { -1, "Default" });
 	Apps::launchApp(app, opt);
 	return Utils::format("Queued applaunch for %s with %s\n", app.name.c_str(), opt.exe.c_str());
 }
 
-static std::string am_uninstall(const CCommand& cmd, const std::vector<std::string>& args)
+static std::string am_uninstall(const CommandBase& cmd, const App_t& app)
 {
-	if (args.size() < 1)
-	{
-		return cmd.getHelp();
-	}
-
-	App_t app;
-	std::string err;
-	if (!cmd.args[0].parseApp(args[0], app, err))
-	{
-		return err;
-	}
-
 	const auto uninstallErr = Steam::appMan->uninstallApp(app.gameId);
 	if (uninstallErr == EAppUpdateError::NoError)
 	{
@@ -861,24 +386,18 @@ static std::string am_uninstall(const CCommand& cmd, const std::vector<std::stri
 	return Utils::format("Failed uninstalling %s, %s!\n", app.name.c_str(), EAppUpdateError_ToString(uninstallErr));
 }
 
-static std::string am_launch_args(const CCommand& cmd, const std::vector<std::string>& args)
+static std::string am_launch_args(const CommandBase& cmd, const std::optional<App_t>& app, const std::optional<std::string>& args)
 {
 	std::vector<App_t> apps;
 	std::string err;
 
-	if (args.size() < 1)
+	if (app.has_value())
 	{
-		apps = Apps::getApps();
+		apps.emplace_back(*app);
 	}
 	else
 	{
-		App_t app;
-		if (!cmd.args[0].parseApp(args[0], app, err))
-		{
-			return err;
-		}
-
-		apps.emplace_back(app);
+		apps = Apps::getApps();
 	}
 
 	const bool singleApp = apps.size() == 1;
@@ -891,12 +410,12 @@ static std::string am_launch_args(const CCommand& cmd, const std::vector<std::st
 
 		const auto storedArgs = Steam::config->getString(EConfigStore::UserLocal, keySS.str().c_str(), "");
 
-		if (singleApp && args.size() > 1)
+		if (singleApp && args.has_value())
 		{
-			Steam::config->setString(EConfigStore::UserLocal, keySS.str().c_str(), args[1].c_str());
+			Steam::config->setString(EConfigStore::UserLocal, keySS.str().c_str(), args->c_str());
 			Steam::config->flushToDisk(false);
 
-			out << Utils::format("Set launch arguments for %s to %s\n", app.name.c_str(), args[1].c_str());
+			out << Utils::format("Set launch arguments for %s to %s\n", app.name.c_str(), args->c_str());
 
 			break;
 		}
@@ -911,149 +430,92 @@ static std::string am_launch_args(const CCommand& cmd, const std::vector<std::st
 	return out.str();
 }
 
-static std::string cloud_enable(const CCommand& cmd, const std::vector<std::string>& args)
+static std::string cloud_enable(const CommandBase& cmd, const std::optional<App_t>& app, const std::optional<bool>& enable)
 {
 	std::vector<App_t> apps;
 
-	if (args.size() < 1)
+	if (app.has_value())
 	{
-		apps = Apps::getApps(true);
+		if (enable.has_value())
+		{
+			const auto& app = apps[0];
+			Steam::storage->setCloudEnabledForApp(app.gameId, *enable);
+
+			return Utils::format("%s cloud for %s\n", Steam::storage->isCloudEnabledForApp(app.gameId) ? "Enabled" : "Disabled", app.name.c_str());
+		}
+
+		apps.emplace_back(*app);
 	}
 	else
 	{
-		App_t app;
-		std::string err;
-		if (!cmd.args[0].parseApp(args[0], app, err))
-		{
-			return err;
-		}
-
-		apps.emplace_back(app);
+		apps = Apps::getApps(true);
 	}
 
-	if (args.size() < 2)
+	std::ostringstream out;
+
+	for (const auto& app : apps)
 	{
-		std::ostringstream out;
-
-		for (const auto& app : apps)
-		{
-			out << app.name << ": " << (Steam::storage->isCloudEnabledForApp(app.gameId) ? "yes" : "no") << "\n";
-		}
-
-		return out.str();
+		out << app.name << ": " << (Steam::storage->isCloudEnabledForApp(app.gameId) ? "yes" : "no") << "\n";
 	}
 
-	bool enable;
-	std::string err;
-	if (!cmd.args[1].parseBoolean(args[1], enable, err))
-	{
-		return err;
-	}
-
-	const auto& app = apps[0];
-	Steam::storage->setCloudEnabledForApp(app.gameId, enable);
-
-	return Utils::format("%s cloud for %s\n", Steam::storage->isCloudEnabledForApp(app.gameId) ? "Enabled" : "Disabled", app.name.c_str());
+	return out.str();
 }
 
-static std::string cloud_enable_account(const CCommand& cmd, const std::vector<std::string>& args)
+static std::string cloud_enable_account(const CommandBase& cmd, const bool enable)
 {
-	bool enable;
-	std::string err;
-
-	if (args.size() < 1)
-	{
-		goto done;
-	}
-
-	if (!cmd.args[0].parseBoolean(args[0], enable, err))
-	{
-		return err;
-	}
-
 	Steam::storage->setCloudEnabledForAccount(enable);
-
-done:
 	return Utils::format("Cloud %s globally\n", Steam::storage->isCloudEnabledForAccount() ? "enabled" : "disabled");
 }
 
-static std::string cloud_sync(const CCommand& cmd, const std::vector<std::string>& args)
+static std::string cloud_sync(const CommandBase& cmd, const ERemoteStorageSyncDirection dir, const App_t& app)
 {
-	if (args.size() < 2)
-	{
-		return cmd.getHelp();
-	}
-
-	ERemoteStorageSyncDirection direction;
-	App_t app;
-	std::string err;
-
-	if (!cmd.args[0].parseCloudDirection(args[0], direction, err) || !cmd.args[1].parseApp(args[1], app, err))
-	{
-		return err;
-	}
-
-	Apps::syncCloud(app, direction);
+	Apps::syncCloud(app, dir);
 	return "";
 }
 
-static std::string compat_tool(const CCommand& cmd, const std::vector<std::string>& args)
+static std::string compat_tool(const CommandBase& cmd, const std::optional<App_t>& app, const std::optional<CompatTool_t>& tool)
 {
 	if (!Steam::compat->isCompatLayerEnabled())
 	{
 		return "Compatibility layer is disabled!\n";
 	}
 
-
-	if (args.size() < 1)
+	if (app.has_value())
 	{
-		auto apps = Apps::getApps(true);
-		apps.emplace_back(0, "Default");
-
-		std::ostringstream out;
-
-		for (const auto& app : apps)
+		if (tool.has_value())
 		{
-			const auto tool = Steam::compat->getCompatToolName(app.gameId);
-			out << app.name << ": ";
-
-			if (!tool)
-			{
-				out << "Default\n";
-				continue;
-			}
-
-			const auto name = Steam::compat->getDisplayName(tool);
-			out << name << " (" << tool << ")\n";
+			Steam::compat->specifyCompatTool(app->gameId, tool->name.c_str(), "", 250);
+			return Utils::format("Set compat tool for %s to %s\n", app->name.c_str(), tool->displayName.c_str());
 		}
 
-		return out.str();
+		Steam::compat->specifyCompatTool(app->gameId, "", "", 250);
+		return Utils::format("Cleared compat tool for %s\n", app->name.c_str());
 	}
 
-	App_t app;
-	std::string err;
-	if (!cmd.args[0].parseApp(args[0], app, err))
+	auto apps = Apps::getApps(true);
+	apps.emplace_back(0, "Default");
+
+	std::ostringstream out;
+
+	for (const auto& app : apps)
 	{
-		return err;
+		const auto tool = Steam::compat->getCompatToolName(app.gameId);
+		out << app.name << ": ";
+
+		if (!tool)
+		{
+			out << "Default\n";
+			continue;
+		}
+
+		const auto name = Steam::compat->getDisplayName(tool);
+		out << name << " (" << tool << ")\n";
 	}
 
-	if (args.size() < 2)
-	{
-		Steam::compat->specifyCompatTool(app.gameId, "", "", 250);
-		return Utils::format("Cleared compat tool for %s\n", app.name.c_str());
-	}
-
-	CompatTool_t tool;
-	if (!cmd.args[1].parseCompat(args[1], tool, err))
-	{
-		return err;
-	}
-
-	Steam::compat->specifyCompatTool(app.gameId, tool.name.c_str(), "", 250);
-	return Utils::format("Set compat tool for %s to %s\n", app.name.c_str(), tool.displayName.c_str());
+	return out.str();
 }
 
-static std::string compat_tool_list(const CCommand& cmd, const std::vector<std::string>& args)
+static std::string compat_tool_list(const CommandBase& cmd)
 {
 	std::ostringstream out;
 	const auto tools = Compat::getTools();
@@ -1066,7 +528,7 @@ static std::string compat_tool_list(const CCommand& cmd, const std::vector<std::
 	return out.str();
 }
 
-static std::string friends_invite(const CCommand& cmd, const std::vector<std::string>& args)
+static std::string friends_invite(const CommandBase& cmd, const std::optional<Friend_t>& frnd)
 {
 	GamePlayed_t gamePlayed { };
 	if (!Steam::friends->getFriendGamePlayed(Steam::user->getSteamId(), &gamePlayed))
@@ -1074,42 +536,22 @@ static std::string friends_invite(const CCommand& cmd, const std::vector<std::st
 		return "Failed to get game played on self!\n";
 	}
 
-	if (args.size() < 1)
+	if (frnd.has_value())
 	{
-		return Friends::getInviteLink(gamePlayed);
+		if (Friends::invite(frnd->steamId, gamePlayed))
+		{
+			return Utils::format("Invited %s to %lu!\n", frnd->name.c_str(), gamePlayed.gameId);
+		}
+
+		return Utils::format("Failed to invite %s to %lu!\n", frnd->name.c_str(), gamePlayed.gameId);
 	}
 
-	Friend_t frnd;
-	std::string err;
-
-	if (!cmd.args[0].parseFriend(args[0], frnd, err))
-	{
-		return err;
-	}
-
-	if (!Friends::invite(frnd.steamId, gamePlayed))
-	{
-		return Utils::format("Failed to invite %s to %lu!\n", frnd.name.c_str(), gamePlayed.gameId);
-	}
-
-	return Utils::format("Invited %s to %lu!\n", frnd.name.c_str(), gamePlayed.gameId);
+	return Friends::getInviteLink(gamePlayed);
 }
 
-static std::string friends_list(const CCommand& cmd, const std::vector<std::string>& args)
+static std::string friends_list(const CommandBase& cmd, const std::optional<bool> includeOffline)
 {
-	auto includeOffline = false;
-
-	if (args.size() > 0)
-	{
-		std::string err;
-
-		if (!cmd.args[0].parseBoolean(args[0], includeOffline, err))
-		{
-			return err;
-		}
-	}
-
-	const auto friends = Friends::getFriends(includeOffline);
+	const auto friends = Friends::getFriends(includeOffline.value_or(false));
 	std::ostringstream out;
 
 	for (const auto& frnd : friends)
@@ -1120,62 +562,21 @@ static std::string friends_list(const CCommand& cmd, const std::vector<std::stri
 	return out.str();
 }
 
-static std::string friends_message(const CCommand& cmd, const std::vector<std::string>& args)
+static std::string friends_message(const CommandBase& cmd, std::optional<Friend_t>& frnd, const std::optional<std::string>& msg)
 {
-	if (args.size() < 1)
+	if (frnd.has_value())
 	{
-		std::ostringstream ss;
-		std::vector<Friend_t::Message_t> msgs;
-
-		Friends::messageHistoryMutex.lock_shared();
-		for (const auto& tpl : Friends::messageHistory)
+		if (msg.has_value())
 		{
-			for (const auto& msg : tpl.second)
+			if (Steam::friends->sendMsgToFriend(frnd->steamId, EChatMessageFlags::Message, msg->c_str()))
 			{
-				msgs.emplace_back(msg);
+				return Utils::format("Sent message to %s\n", frnd->name.c_str());
 			}
+
+			return Utils::format("Failed to message to %s!", frnd->name.c_str());
 		}
-		Friends::messageHistoryMutex.unlock_shared();
-
-		std::sort(msgs.begin(), msgs.end(), [](const auto& lhs, const auto& rhs)
-		{
-			return lhs.timestamp < rhs.timestamp;
-		});
-
-		std::unordered_map<uint64_t, const char*> names;
-		std::ostringstream out;
-		for (const auto& msg : msgs)
-		{
-			if (!names.contains(msg.chat.id64))
-			{
-				names[msg.chat.id64] = Steam::friends->getFriendPersonaName(msg.chat.id64);
-			}
-			if (!names.contains(msg.sender.id64))
-			{
-				names[msg.sender.id64] = Steam::friends->getFriendPersonaName(msg.chat.id64);
-			}
-
-			const auto chat = Steam::friends->getFriendPersonaName(msg.chat);
-			const auto sender = Steam::friends->getFriendPersonaName(msg.sender);
-			const time_t time(msg.timestamp);
-
-			out << std::put_time(std::localtime(&time), TIME_FORMAT) << ": " << chat << " -> " << sender << " -> " << msg.content << "\n";
-		}
-
-		return out.str();
-	}
-
-	Friend_t frnd;
-	std::string err;
-
-	if (!cmd.args[0].parseFriend(args[0], frnd, err))
-	{
-		return err;
-	}
-
-	if (args.size() < 2)
-	{
-		const auto msgs = frnd.fetchMessages();
+		
+		const auto msgs = frnd->fetchMessages();
 
 		std::unordered_map<uint64_t, const char*> names;
 		std::ostringstream out;
@@ -1195,350 +596,144 @@ static std::string friends_message(const CCommand& cmd, const std::vector<std::s
 		return out.str();
 	}
 
-	if (!Steam::friends->sendMsgToFriend(frnd.steamId, EChatMessageFlags::Message, args[1].c_str()))
+	std::ostringstream ss;
+	std::vector<Friend_t::Message_t> msgs;
+
+	Friends::messageHistoryMutex.lock_shared();
+	for (const auto& tpl : Friends::messageHistory)
 	{
-		return Utils::format("Failed to message to %s!", frnd.name.c_str());
-	}
-
-	return Utils::format("Sent message to %s\n", frnd.name.c_str());
-}
-
-static std::string friends_persona(const CCommand& cmd, const std::vector<std::string>& args)
-{
-	if (args.size() < 1)
-	{
-		const auto steamId = Steam::user->getSteamId();
-		const auto state = Steam::friends->getFriendPersonaState(steamId);
-
-		return Utils::format
-		(
-			"%s persona state %s\n",
-			Steam::friends->getPersonaName(),
-			EPersonaState_ToString(state)
-		);
-	}
-
-	EPersonaState state;
-	std::string err;
-
-	if (!cmd.args[0].parsePersonaState(args[0], state, err))
-	{
-		return err;
-	}
-
-	Steam::friends->setPersonaState(state);
-	return Utils::format("Set persona state to %s\n", args[0].c_str());
-}
-
-static std::string store(const CCommand& cmd, const std::vector<std::string>& args)
-{
-	if (args.size() < 2)
-	{
-		return cmd.getHelp();
-	}
-
-	EConfigStore store;
-	std::string err;
-	if (!cmd.args[0].parseConfigStore(args[0], store, err))
-	{
-		return err;
-	}
-
-	const auto settings = Config::getSettings(store, args[1]);
-
-	if (args.size() < 3)
-	{
-		std::ostringstream out;
-
-		for (const auto& setting : settings)
+		for (const auto& msg : tpl.second)
 		{
-			out << setting.key << ": " << setting.value << "\n";
+			msgs.emplace_back(msg);
+		}
+	}
+	Friends::messageHistoryMutex.unlock_shared();
+
+	std::sort(msgs.begin(), msgs.end(), [](const auto& lhs, const auto& rhs)
+	{
+		return lhs.timestamp < rhs.timestamp;
+	});
+
+	std::unordered_map<uint64_t, const char*> names;
+	std::ostringstream out;
+	for (const auto& msg : msgs)
+	{
+		if (!names.contains(msg.chat.id64))
+		{
+			names[msg.chat.id64] = Steam::friends->getFriendPersonaName(msg.chat.id64);
+		}
+		if (!names.contains(msg.sender.id64))
+		{
+			names[msg.sender.id64] = Steam::friends->getFriendPersonaName(msg.chat.id64);
 		}
 
-		return out.str();
+		const auto chat = Steam::friends->getFriendPersonaName(msg.chat);
+		const auto sender = Steam::friends->getFriendPersonaName(msg.sender);
+		const time_t time(msg.timestamp);
+
+		out << std::put_time(std::localtime(&time), TIME_FORMAT) << ": " << chat << " -> " << sender << " -> " << msg.content << "\n";
 	}
 
-	if (settings.size() > 1)
-	{
-		return Utils::format("%s has %lu children! Not setting\n", args[1].c_str(), settings.size());
-	}
-
-	if (!Steam::config->setString(store, args[1].c_str(), args[2].c_str()))
-	{
-		return Utils::format("Failed to set %s to %s!\n", args[1].c_str(), args[2].c_str());
-	}
-
-	return Utils::format("Set %s to %s\n", args[1].c_str(), args[2].c_str());
+	return out.str();
 }
 
-std::vector<CCommand> Commands::commands = std::vector<CCommand>();
+static std::string friends_persona(const CommandBase& cmd, const std::optional<EPersonaState>& newState)
+{
+	if (newState.has_value())
+	{
+		Steam::friends->setPersonaState(*newState);
+		return Utils::format("Set persona state to %s\n", EPersonaState_ToString(*newState));
+	}
+
+	const auto steamId = Steam::user->getSteamId();
+	const auto state = Steam::friends->getFriendPersonaState(steamId);
+
+	return Utils::format
+	(
+		"%s persona state %s\n",
+		Steam::friends->getPersonaName(),
+		EPersonaState_ToString(state)
+	);
+}
+
+static std::string store(const CommandBase& cmd, const EConfigStore store, const std::string& key, const std::optional<std::string>& value)
+{
+	const auto settings = Config::getSettings(store, key);
+
+	if (value.has_value())
+	{
+		if (settings.size() > 1)
+		{
+			return Utils::format("%s has %lu children! Not setting\n", key.c_str(), settings.size());
+		}
+
+		if (!Steam::config->setString(store, key.c_str(), value->c_str()))
+		{
+			return Utils::format("Failed to set %s to %s!\n", key.c_str(), value->c_str());
+		}
+
+		return Utils::format("Set %s to %s\n", key.c_str(), value->c_str());
+	}
+
+	std::ostringstream out;
+
+	for (const auto& setting : settings)
+	{
+		out << setting.key << ": " << setting.value << "\n";
+	}
+
+	return out.str();
+}
+
+namespace Commands
+{
+	std::vector<std::shared_ptr<const CommandBase>> commands;
+}
 
 void Commands::init()
 {
-	addCommand
-	(
-		"help",
-		"Get brief overview of all commands or verbose overview of a single command",
-		{
-			Argument_t(ECommandArgument::Command, "command", true)
-		},
-		help
-	);
+	//General
+	addCommand("help", "Get brief overview of all commands or verbose overview of a single command", help);
+	addCommand("exit", "Exit the current IPC client", exit);
+	addCommand("shutdown", "Logoff and stop the global steam instance", shutdown);
+	addCommand("status", "Display status", status);
 
-	addCommand
-	(
-		"exit",
-		"Exit the current IPC client",
-		{ },
-		exit
-	);
+	//Apps
+	addCommand("ai", "Print appInfo", apps_info, { "app" });
+	addCommand("al", "List all apps the logged in account owns", apps_list);
+	addCommand("an", "Get app name", apps_name, { "app" });
 
-	addCommand
-	(
-		"shutdown",
-		"Logoff and stop the global steam instance",
-		{ },
-		shutdown
-	);
+	//AppManager
+	addCommand("amb", "List beta(s) or set beta", am_betas, { "app", "beta" });
+	addCommand("ami", "List installed apps or install app", am_install, { "app", "library" });
+	addCommand("amd", "Display downloads stats", am_downloads);
+	addCommand("amdp", "Set downloading app's queue index", am_downloads_priority, { "app", "queue_index" });
+	addCommand("amds", "Start/stop downloading", am_downloads_start_stop);
+	addCommand("amdu", "Update app(s)", am_downloads_update, { "app" });
+	addCommand("aml", "Launch app", am_launch, { "app", "launch_option" });
+	addCommand("amla", "Get or set app launch options", am_launch_args, { "app", "arguments" });
+	addCommand("amu", "Uninstall app", am_uninstall, { "app" });
 
-	addCommand
-	(
-		"status",
-		"Display status",
-		{ },
-		status
-	);
+	//Cloud
+	addCommand("ce", "Get or set cloud enabled for apps", cloud_enable, { "app", "enable" });
+	addCommand("cea", "Get or set cloud enabled for the currently logged in account", cloud_enable_account, { "enable" });
+	addCommand("cs", "Synchronize cloud for app", cloud_sync, { "up/down", "app" });
 
-	addCommand
-	(
-		"ai",
-		"Print appInfo",
-		{
-			Argument_t(ECommandArgument::App, "app")
-		},
-		apps_info
-	);
+	//Compat
+	addCommand("ct", "List, clear or set game(s)' compatibility tools", compat_tool, { "app", "tool" });
+	addCommand("ctl", "List installed compatibility tools", compat_tool_list);
 
-	addCommand
-	(
-		"al",
-		"List all apps the logged in account owns",
-		{ },
-		apps_list
-	);
+	//Friends
+	addCommand("fi", "Print invite link or invite friend", friends_invite, { "friend" });
+	addCommand("fl", "List friends", friends_list, { "show_offline" });
+	addCommand("fm", "List all messages, a friend's chat room or send message to friend", friends_message, { "friend", "message" });
+	addCommand("fp", "Get or set own persona state", friends_persona, { "state" });
 
-	addCommand
-	(
-		"an",
-		"Get app name",
-		{
-			Argument_t(ECommandArgument::App, "app")
-		},
-		apps_name
-	);
-
-	addCommand
-	(
-		"amb",
-		"List beta(s) or set beta",
-		{
-			Argument_t(ECommandArgument::InstalledApp, "installed app"),
-			Argument_t(ECommandArgument::String, "beta name", true)
-		},
-		am_betas
-	);
-
-	addCommand
-	(
-		"ami",
-		"List installed apps or install app",
-		{
-			Argument_t(ECommandArgument::App, "app to install", true),
-			Argument_t(ECommandArgument::Library, "library", true)
-		},
-		am_install
-	);
-
-	addCommand
-	(
-		"amd",
-		"Display downloads stats",
-		{ },
-		am_downloads
-	);
-
-	addCommand
-	(
-		"amdp",
-		"Set downloading app's queue index",
-		{
-			Argument_t(ECommandArgument::App, "app"),
-			Argument_t(ECommandArgument::Number, "queue index")
-		},
-		am_downloads_priority
-	);
-
-	addCommand
-	(
-		"amds",
-		"Start/stop downloading",
-		{ },
-		am_downloads_start_stop
-	);
-
-	addCommand
-	(
-		"amdu",
-		"Update app(s)",
-		{
-			Argument_t(ECommandArgument::InstalledApp, "installed app", true)
-		},
-		am_downloads_update
-	);
-
-	addCommand
-	(
-		"aml",
-		"Launch app",
-		{
-			Argument_t(ECommandArgument::InstalledApp, "installed app"),
-			Argument_t(ECommandArgument::LaunchOption, "launch option", true)
-		},
-		am_launch
-	);
-
-	addCommand
-	(
-		"amla",
-		"Get or set app launch options",
-		{
-			Argument_t(ECommandArgument::App, "app", true),
-			Argument_t(ECommandArgument::String, "launch arguments", true)
-		},
-		am_launch_args
-	);
-
-	addCommand
-	(
-		"amu",
-		"Uninstall app",
-		{
-			Argument_t(ECommandArgument::InstalledApp, "installed app")
-		},
-		am_uninstall
-	);
-
-	addCommand
-	(
-		"ce",
-		"Get or set cloud enabled for apps",
-		{
-			Argument_t(ECommandArgument::InstalledApp, "installed app", true),
-			Argument_t(ECommandArgument::Boolean, "enable", true)
-		},
-		cloud_enable
-	);
-
-	addCommand
-	(
-		"cea",
-		"Get or set cloud enabled for the currently logged in account",
-		{
-			Argument_t(ECommandArgument::Boolean, "enable", true)
-		},
-		cloud_enable_account
-	);
-
-	addCommand
-	(
-		"cs",
-		"Synchronize cloud for app",
-		{
-			Argument_t(ECommandArgument::CloudDirection, "up/down"),
-			Argument_t(ECommandArgument::InstalledApp, "installed app")
-		},
-		cloud_sync
-	);
-
-	addCommand
-	(
-		"ct",
-		"List, clear or set game(s)' compatibility tools",
-		{
-			Argument_t(ECommandArgument::InstalledApp, "installed app", true),
-			Argument_t(ECommandArgument::CompatTool, "compat-tool", true)
-		},
-		compat_tool
-	);
-
-	addCommand
-	(
-		"ctl",
-		"List installed compatibility tools",
-		{ },
-		compat_tool_list
-	);
-
-	addCommand
-	(
-		"fi",
-		"Print invite link or invite friend",
-		{
-			Argument_t(ECommandArgument::Friend, "friend", true)
-		},
-		friends_invite
-	);
-
-	addCommand
-	(
-		"fl",
-		"List friends",
-		{
-			Argument_t(ECommandArgument::Boolean, "show offline", true)
-		},
-		friends_list
-	);
-
-	addCommand
-	(
-		"fm",
-		"List all messages, a friend's chat room or send message to friend",
-		{
-			Argument_t(ECommandArgument::Friend, "friend", true),
-			Argument_t(ECommandArgument::String, "message", true)
-		},
-		friends_message
-	);
-
-	addCommand
-	(
-		"fp",
-		"Get or set own persona state",
-		{
-			Argument_t(ECommandArgument::PersonaState, "state", true)
-		},
-		friends_persona
-	);
-
-	addCommand
-	(
-		"s",
-		"Recursively list config store keys or set value",
-		{
-			Argument_t(ECommandArgument::ConfigStore, "config store"),
-			Argument_t(ECommandArgument::String, "key"),
-			Argument_t(ECommandArgument::String, "value", true)
-		},
-		store
-	);
+	//ConfigStore
+	addCommand("s", "Recursively list config store keys or set value", store, { "store", "key", "value" });
 }
 
-void Commands::addCommand(const std::string& cmd, const std::string& desc, const std::vector<Argument_t>& args, const CCommand::RunFn_t run)
-{
-	commands.emplace_back(cmd, desc, args, run);
-}
-
-const CCommand* Commands::getCmd(const std::string& input, std::vector<std::string>& args, std::vector<std::string>* grep, const bool stripQuotes, const bool keepTrailingSpace)
+std::shared_ptr<const CommandBase> Commands::getCmd(const std::string& input, std::vector<std::string>& args, std::vector<std::string>* grep, const bool stripQuotes, const bool keepTrailingSpace)
 {
 	if (input.size() < 1)
 	{
@@ -1617,7 +812,7 @@ const CCommand* Commands::getCmd(const std::string& input, std::vector<std::stri
 
 	for (const auto& cmd : commands)
 	{
-		if (statements[0] == cmd.command)
+		if (statements[0] == cmd->getName())
 		{
 			statements.erase(statements.begin());
 
@@ -1627,7 +822,7 @@ const CCommand* Commands::getCmd(const std::string& input, std::vector<std::stri
 				*grep = std::move(_grep);
 			}
 
-			return &cmd;
+			return cmd;
 		}
 	}
 

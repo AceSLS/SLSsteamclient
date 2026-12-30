@@ -2,7 +2,6 @@
 
 #include "command.hpp"
 #include "io.hpp"
-#include "task.hpp"
 #include "utils.hpp"
 
 #include <algorithm>
@@ -132,7 +131,7 @@ int main(int nArgs, const char** ppChArgs)
 				return Utils::tolower(filter);
 			});
 
-			auto lines = Utils::strsplit(cmd->run(args), "\n");
+			auto lines = Utils::strsplit(cmd->execute(args), "\n");
 			lines.erase(std::remove_if(lines.begin(), lines.end(), [&grep](const auto& line)
 			 {
 				const auto lowerline = Utils::tolower(line);

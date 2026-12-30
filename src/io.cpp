@@ -101,7 +101,7 @@ static char** completeCommand(const char* text, int start, int end)
 
 	if (cmd && args.size() > 0) //Only run cmd autocomplete when args begun
 	{
-		const auto completions = cmd->autocomplete(args, text);
+		const auto completions = cmd->autocomplete(args);
 
 		//Reparse command, leaving quotes untouched for adding them to fzf if required
 		std::vector<std::string> argsUnstripped;
@@ -125,7 +125,7 @@ static char** completeCommand(const char* text, int start, int end)
 	{
 		for (const auto& cmd : Commands::commands)
 		{
-			options.emplace_back(cmd.command);
+			options.emplace_back(cmd->getName());
 		}
 	}
 
