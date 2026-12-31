@@ -3,10 +3,10 @@
 #include <sstream>
 
 
-std::vector<ConfigStoreSetting_t> Config::getSettings(const EConfigStore store, const std::string key)
+std::vector<ConfigStoreSetting> Config::getSettings(const EConfigStore store, const std::string key)
 {
 	const auto num = Steam::config->getSubKeyCount(store, key.c_str());
-	std::vector<ConfigStoreSetting_t> settings;
+	std::vector<ConfigStoreSetting> settings;
 
 	if (!num)
 	{

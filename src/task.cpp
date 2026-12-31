@@ -3,13 +3,13 @@
 #include <set>
 
 
-void WaitForAPICall_t::await_suspend(std::coroutine_handle<> h)
+void WaitForAPICall::await_suspend(std::coroutine_handle<> h)
 {
 	handle = h;
 	Tasks::addAPICall(*this);
 }
 
-void WaitForCallbackBase_t::await_suspend(std::coroutine_handle<> h)
+void WaitForCallbackBase::await_suspend(std::coroutine_handle<> h)
 {
 	handle = h;
 	Tasks::addCallback(*this);
@@ -17,19 +17,19 @@ void WaitForCallbackBase_t::await_suspend(std::coroutine_handle<> h)
 
 namespace Tasks
 {
-	std::vector<WaitForAPICall_t*> apicalls;
-	std::vector<WaitForCallbackBase_t*> callbacks;
+	std::vector<WaitForAPICall*> apicalls;
+	std::vector<WaitForCallbackBase*> callbacks;
 	std::mutex apicallsMutex;
 	std::mutex callbacksMutex;
 }
 
-void Tasks::addAPICall(WaitForAPICall_t& cb)
+void Tasks::addAPICall(WaitForAPICall& cb)
 {
 	std::lock_guard guard(apicallsMutex);
 	apicalls.emplace_back(&cb);
 }
 
-void Tasks::addCallback(WaitForCallbackBase_t& cb)
+void Tasks::addCallback(WaitForCallbackBase& cb)
 {
 	std::lock_guard guard(callbacksMutex);
 	callbacks.emplace_back(&cb);
@@ -38,7 +38,7 @@ void Tasks::addCallback(WaitForCallbackBase_t& cb)
 void Tasks::onAPICallResult()
 {
 	//Collect resumable coroutines, unlock the mutex then resume them
-	std::set<WaitForAPICall_t*> resume;
+	std::set<WaitForAPICall*> resume;
 
 	apicallsMutex.lock();
 
@@ -77,7 +77,7 @@ void Tasks::onAPICallResult()
 
 void Tasks::onCallback(const CCallback& cb)
 {
-	std::set<WaitForCallbackBase_t*> resume;
+	std::set<WaitForCallbackBase*> resume;
 
 	callbacksMutex.lock();
 

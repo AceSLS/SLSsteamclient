@@ -6,7 +6,7 @@
 #include <vector>
 
 
-struct CompatTool_t
+struct CompatTool
 {
 	std::string name;
 	std::string displayName;
@@ -16,5 +16,5 @@ namespace Compat
 {
 	constexpr AppId_t STEAMPLAY_MANIFESTS_APPID = 891390;
 
-	std::vector<CompatTool_t> getTools(const bool installedOnly = true);
+	std::vector<CompatTool> getTools(const bool installedOnly = true);
 }

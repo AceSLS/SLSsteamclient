@@ -2,7 +2,7 @@
 #include <sstream>
 
 
-const KeyValues_t* KeyValues_t::findKey(const std::string& name) const
+const KeyValues* KeyValues::findKey(const std::string& name) const
 {
 	for (const auto& chld : children)
 	{
@@ -15,7 +15,7 @@ const KeyValues_t* KeyValues_t::findKey(const std::string& name) const
 	return nullptr;
 }
 
-std::string KeyValues_t::toString(const std::string& prefix) const
+std::string KeyValues::toString(const std::string& prefix) const
 {
 	std::ostringstream out;
 

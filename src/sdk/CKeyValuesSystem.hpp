@@ -23,11 +23,11 @@ enum EKeyValueType : uint8_t
 extern const std::map<EKeyValueType, const char*> EKeyValueTypeStrings;
 const char* EKeyValueType_ToString(const EKeyValueType type);
 
-SDK_Struct SteamKeyValues_t
+SDK_Struct SteamKeyValues
 {
 	union
 	{
-		SteamKeyValues_t* child;
+		SteamKeyValues* child;
 		const char* str;
 		int32_t i;
 		float f;
@@ -39,7 +39,7 @@ SDK_Struct SteamKeyValues_t
 		int64_t i64;
 	} v;
 
-	SteamKeyValues_t* linked; //Used for binary strings
+	SteamKeyValues* linked; //Used for binary strings
 
 	struct
 	{
@@ -49,7 +49,7 @@ SDK_Struct SteamKeyValues_t
 	} data;
 
 	uint32_t field0x14;
-	SteamKeyValues_t* sibling;
+	SteamKeyValues* sibling;
 };
 
 SDK_Class CKeyValuesSystem

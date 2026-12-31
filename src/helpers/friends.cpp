@@ -13,13 +13,13 @@
 #include <nlohmann/json.hpp>
 
 
-Friend_t::Friend_t(const CSteamId steamId) : steamId(steamId)
+Friend::Friend(const CSteamId steamId) : steamId(steamId)
 {
 	name = Steam::friends->getFriendPersonaName(steamId);
 	personaState = Steam::friends->getFriendPersonaState(steamId);
 }
 
-std::vector<Friend_t::Message_t> Friend_t::fetchMessages()
+std::vector<Friend::Message> Friend::fetchMessages()
 {
 	static std::unordered_set<uint64_t> fetched;
 
@@ -37,7 +37,7 @@ std::vector<Friend_t::Message_t> Friend_t::fetchMessages()
 	std::string jsonStr;
 	const auto res = Curl::downloadString(url.str(), jsonStr);
 
-	std::vector<Message_t> list;
+	std::vector<Message> list;
 
 	if (res != CURLE_OK)
 	{
@@ -89,15 +89,18 @@ std::vector<Friend_t::Message_t> Friend_t::fetchMessages()
 	return list;
 }
 
-std::unordered_map<uint64_t, std::vector<Friend_t::Message_t>> Friends::messageHistory;
-std::shared_mutex Friends::messageHistoryMutex;
+namespace Friends
+{
+	std::unordered_map<uint64_t, std::vector<Friend::Message>> messageHistory;
+	std::shared_mutex messageHistoryMutex;
+}
 
-std::vector<Friend_t> Friends::getFriends(const bool includeOffline)
+std::vector<Friend> Friends::getFriends(const bool includeOffline)
 {
 	CSteamId steamIds[MAX_FRIENDS_NUM];
 	const auto num = Steam::friends->getFriendsArray(steamIds, nullptr, MAX_FRIENDS_NUM, EFriendFlags::Friend);
 
-	std::vector<Friend_t> friends;
+	std::vector<Friend> friends;
 
 	if (num == -1)
 	{
@@ -106,7 +109,7 @@ std::vector<Friend_t> Friends::getFriends(const bool includeOffline)
 
 	for (auto i = 0; i < num; i++)
 	{
-		Friend_t frnd(steamIds[i]);
+		Friend frnd(steamIds[i]);
 
 		if (!includeOffline && frnd.personaState == EPersonaState::Offline)
 		{
@@ -128,7 +131,7 @@ std::vector<Friend_t> Friends::getFriends(const bool includeOffline)
 			std::make_pair(EPersonaState::Invisible, 8)
 	};
 
-	std::sort(friends.begin(), friends.end(), [](const Friend_t& lhs, const Friend_t& rhs)
+	std::sort(friends.begin(), friends.end(), [](const Friend& lhs, const Friend& rhs)
 	{
 		const auto lhsPrio = PRIORITY.at(lhs.personaState);
 		const auto rhsPrio = PRIORITY.at(rhs.personaState);
@@ -147,7 +150,7 @@ std::vector<Friend_t> Friends::getFriends(const bool includeOffline)
 	return friends;
 }
 
-std::string Friends::getInviteLink(const GamePlayed_t& played)
+std::string Friends::getInviteLink(const GamePlayed& played)
 {
 	std::ostringstream out;
 	out << "steam://";
@@ -174,7 +177,7 @@ std::string Friends::getInviteLink(const GamePlayed_t& played)
 	return out.str();
 }
 
-bool Friends::invite(const CSteamId steamId, const GamePlayed_t& played)
+bool Friends::invite(const CSteamId steamId, const GamePlayed& played)
 {
 	if (played.addr.ip)
 	{
@@ -207,7 +210,7 @@ void Friends::onCallback(const CCallback& cb)
 	{
 		case ECallback::FriendChatMsg:
 		{
-			const auto fcmCb = reinterpret_cast<const FriendChatMsg_t*>(cb.callback);
+			const auto fcmCb = reinterpret_cast<const FriendChatMsg*>(cb.callback);
 			if (!static_cast<bool>(fcmCb->flags & EChatMessageFlags::Message))
 			{
 				break;

@@ -577,7 +577,7 @@ public:
 		return steamId.universe;
 	}
 
-	SDK_Struct SteamId_t
+	SDK_Struct SteamId
 	{
 		uint32_t accountId;		//0x0
 		uint8_t accountType;	//0x4 - Maybe universe?
@@ -587,7 +587,7 @@ public:
 	
 	union
 	{
-		SteamId_t steamId;
+		SteamId steamId;
 		uint64_t id64;
 	};
 };
@@ -618,7 +618,7 @@ constexpr T operator ^ (const T& lhs, const T& rhs)
 	return static_cast<T>(static_cast<uint64_t>(lhs) ^ static_cast<uint64_t>(rhs));
 }
 
-SDK_Struct StopPlayingBorrowedApp_t
+SDK_Struct StopPlayingBorrowedApp
 {
 	AppId_t appId;			//0x0
 	CSteamId owner;			//0x4
@@ -626,7 +626,7 @@ SDK_Struct StopPlayingBorrowedApp_t
 	char ownerName[0x41];	//0x10
 };	//0x54
 
-SDK_Struct WebAuthRequestCallback_t
+SDK_Struct WebAuthRequestCallback
 {
 	bool success;
 	char token[0x400];

@@ -62,7 +62,7 @@ static std::string status(const CommandBase& cmd)
 	return Utils::format("%s is %s", name, ELogonState_ToString(Steam::user->getLogonState()));
 }
 
-static std::string apps_info(const CommandBase& cmd, const App_t& app)
+static std::string apps_info(const CommandBase& cmd, const App& app)
 {
 	std::ostringstream out;
 
@@ -79,8 +79,8 @@ static std::string apps_info(const CommandBase& cmd, const App_t& app)
 		binary.resize(size);
 		Steam::apps->getAppDataSection(app.gameId, tpl.first, binary.data(), binary.size(), false);
 
-		KeyValues_t kv { };
-		if (!KeyValues_t::readAsBinary(binary.data(), kv))
+		KeyValues kv { };
+		if (!KeyValues::readAsBinary(binary.data(), kv))
 		{
 			out << "Failed to parse " << tpl.second << "\n";
 			continue;
@@ -105,12 +105,12 @@ static std::string apps_list(const CommandBase& cmd)
 	return ss.str();
 }
 
-static std::string apps_name(const CommandBase& cmd, const App_t& app)
+static std::string apps_name(const CommandBase& cmd, const App& app)
 {
 	return Utils::format("%s\n", app.name.c_str());
 }
 
-static std::string am_betas(const CommandBase& cmd, const App_t& app, const std::optional<std::string>& beta)
+static std::string am_betas(const CommandBase& cmd, const App& app, const std::optional<std::string>& beta)
 {
 	if (beta.has_value())
 	{
@@ -170,7 +170,7 @@ static std::string am_betas(const CommandBase& cmd, const App_t& app, const std:
 
 static std::string am_downloads(const CommandBase& cmd)
 {
-	DownloadStats_t stats { };
+	DownloadStats stats { };
 
 	if (!Steam::appMan->getDownloadStats(&stats))
 	{
@@ -196,12 +196,12 @@ Total Downloaded: %s
 
 	const auto apps = Apps::getApps();
 
-	std::vector<DownloadInfo_t> queue;
-	std::vector<DownloadInfo_t> needsUpdate;
+	std::vector<DownloadInfo> queue;
+	std::vector<DownloadInfo> needsUpdate;
 
 	for (const auto& app : apps)
 	{
-		DownloadInfo_t info { };
+		DownloadInfo info { };
 		if (!Apps::getDownloadInfo(app.gameId, info))
 		{
 			continue;
@@ -217,7 +217,7 @@ Total Downloaded: %s
 		}
 	}
 
-	std::sort(queue.begin(), queue.end(), [](const DownloadInfo_t& lhs, const DownloadInfo_t& rhs)
+	std::sort(queue.begin(), queue.end(), [](const DownloadInfo& lhs, const DownloadInfo& rhs)
 	{
 		return lhs.downloadQueueIndex < rhs.downloadQueueIndex;
 	});
@@ -234,7 +234,7 @@ Total Downloaded: %s
 	{
 		out << "\n" << app.downloadQueueIndex << ": " << app.name;
 
-		DownloadInfo_t info;
+		DownloadInfo info;
 		if (!Apps::getDownloadInfo(app.gameId, info))
 		{
 			continue;
@@ -280,7 +280,7 @@ Total Downloaded: %s
 	return out.str();
 }
 
-static std::string am_downloads_priority(const CommandBase& cmd, const App_t& app, const int32_t queueIndex)
+static std::string am_downloads_priority(const CommandBase& cmd, const App& app, const int32_t queueIndex)
 {
 	Steam::appMan->setAppDownloadQueueIndex(app.gameId, queueIndex);
 	return Utils::format("Set download queue index for %s to %i\n", app.name.c_str(), queueIndex);
@@ -294,9 +294,9 @@ static std::string am_downloads_start_stop(const CommandBase& cmd)
 	return Utils::format("Downloads %s\n", newState ? "enabled" : "disabled");
 }
 
-static std::string am_downloads_update(const CommandBase& cmd, const std::optional<App_t>& app)
+static std::string am_downloads_update(const CommandBase& cmd, const std::optional<App>& app)
 {
-	std::vector<App_t> needsUpdate;
+	std::vector<App> needsUpdate;
 
 	if (app.has_value())
 	{
@@ -307,7 +307,7 @@ static std::string am_downloads_update(const CommandBase& cmd, const std::option
 		const auto apps = Apps::getApps(true);
 		for (const auto& app : apps)
 		{
-			DownloadInfo_t info { };
+			DownloadInfo info { };
 			if (!Apps::getDownloadInfo(app.gameId, info) || !static_cast<bool>(info.stateFlags & EAppState::UpdateRequired))
 			{
 				continue;
@@ -334,7 +334,7 @@ static std::string am_downloads_update(const CommandBase& cmd, const std::option
 	return out.str();
 }
 
-static std::string am_install(const CommandBase& cmd, const std::optional<App_t>& app, const std::optional<Library_t>& library)
+static std::string am_install(const CommandBase& cmd, const std::optional<App>& app, const std::optional<Library>& library)
 {
 	if (app.has_value())
 	{
@@ -368,14 +368,14 @@ static std::string am_install(const CommandBase& cmd, const std::optional<App_t>
 	return out.str();
 }
 
-static std::string am_launch(const CommandBase& cmd, const App_t& app, const std::optional<LaunchOption_t>& option)
+static std::string am_launch(const CommandBase& cmd, const App& app, const std::optional<LaunchOption>& option)
 {
-	const auto opt = option.value_or(LaunchOption_t { -1, "Default" });
+	const auto opt = option.value_or(LaunchOption { -1, "Default" });
 	Apps::launchApp(app, opt);
 	return Utils::format("Queued applaunch for %s with %s\n", app.name.c_str(), opt.exe.c_str());
 }
 
-static std::string am_uninstall(const CommandBase& cmd, const App_t& app)
+static std::string am_uninstall(const CommandBase& cmd, const App& app)
 {
 	const auto uninstallErr = Steam::appMan->uninstallApp(app.gameId);
 	if (uninstallErr == EAppUpdateError::NoError)
@@ -386,9 +386,9 @@ static std::string am_uninstall(const CommandBase& cmd, const App_t& app)
 	return Utils::format("Failed uninstalling %s, %s!\n", app.name.c_str(), EAppUpdateError_ToString(uninstallErr));
 }
 
-static std::string am_launch_args(const CommandBase& cmd, const std::optional<App_t>& app, const std::optional<std::string>& args)
+static std::string am_launch_args(const CommandBase& cmd, const std::optional<App>& app, const std::optional<std::string>& args)
 {
-	std::vector<App_t> apps;
+	std::vector<App> apps;
 	std::string err;
 
 	if (app.has_value())
@@ -430,9 +430,9 @@ static std::string am_launch_args(const CommandBase& cmd, const std::optional<Ap
 	return out.str();
 }
 
-static std::string cloud_enable(const CommandBase& cmd, const std::optional<App_t>& app, const std::optional<bool>& enable)
+static std::string cloud_enable(const CommandBase& cmd, const std::optional<App>& app, const std::optional<bool>& enable)
 {
-	std::vector<App_t> apps;
+	std::vector<App> apps;
 
 	if (app.has_value())
 	{
@@ -467,13 +467,13 @@ static std::string cloud_enable_account(const CommandBase& cmd, const bool enabl
 	return Utils::format("Cloud %s globally\n", Steam::storage->isCloudEnabledForAccount() ? "enabled" : "disabled");
 }
 
-static std::string cloud_sync(const CommandBase& cmd, const ERemoteStorageSyncDirection dir, const App_t& app)
+static std::string cloud_sync(const CommandBase& cmd, const ERemoteStorageSyncDirection dir, const App& app)
 {
 	Apps::syncCloud(app, dir);
 	return "";
 }
 
-static std::string compat_tool(const CommandBase& cmd, const std::optional<App_t>& app, const std::optional<CompatTool_t>& tool)
+static std::string compat_tool(const CommandBase& cmd, const std::optional<App>& app, const std::optional<CompatTool>& tool)
 {
 	if (!Steam::compat->isCompatLayerEnabled())
 	{
@@ -528,9 +528,9 @@ static std::string compat_tool_list(const CommandBase& cmd)
 	return out.str();
 }
 
-static std::string friends_invite(const CommandBase& cmd, const std::optional<Friend_t>& frnd)
+static std::string friends_invite(const CommandBase& cmd, const std::optional<Friend>& frnd)
 {
-	GamePlayed_t gamePlayed { };
+	GamePlayed gamePlayed { };
 	if (!Steam::friends->getFriendGamePlayed(Steam::user->getSteamId(), &gamePlayed))
 	{
 		return "Failed to get game played on self!\n";
@@ -562,7 +562,7 @@ static std::string friends_list(const CommandBase& cmd, const std::optional<bool
 	return out.str();
 }
 
-static std::string friends_message(const CommandBase& cmd, std::optional<Friend_t>& frnd, const std::optional<std::string>& msg)
+static std::string friends_message(const CommandBase& cmd, std::optional<Friend>& frnd, const std::optional<std::string>& msg)
 {
 	if (frnd.has_value())
 	{
@@ -597,7 +597,7 @@ static std::string friends_message(const CommandBase& cmd, std::optional<Friend_
 	}
 
 	std::ostringstream ss;
-	std::vector<Friend_t::Message_t> msgs;
+	std::vector<Friend::Message> msgs;
 
 	Friends::messageHistoryMutex.lock_shared();
 	for (const auto& tpl : Friends::messageHistory)

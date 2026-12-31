@@ -109,31 +109,6 @@ std::string Utils::ipAddrToString(const uint32_t addr, const int32_t port)
 	return out.str();
 }
 
-bool Utils::isNumber(const std::string& str)
-{
-	if (str.size() < 1)
-	{
-		return false;
-	}
-
-	for (unsigned int i = 0; i < str.size(); i++)
-	{
-		const char c = str[i];
-
-		if (i == 0 && (c == '-' || c == '+'))
-		{
-			continue;
-		}
-
-		if (!isdigit(c))
-		{
-			return false;
-		}
-	}
-
-	return true;
-}
-
 std::string Utils::hexdump(const void* address, const size_t size)
 {
 	constexpr unsigned int ROWS = 0x10;

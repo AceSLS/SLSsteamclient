@@ -13,13 +13,13 @@
 //Fire and forget style task
 //Cleans itself up implictly since final_suspend never suspends
 //So we don't need a destructor
-struct Task_t
+struct Task
 {
 	struct promise_type
 	{
 		std::exception_ptr exception;
 
-		Task_t get_return_object() { return { std::coroutine_handle<promise_type>::from_promise(*this) }; }
+		Task get_return_object() { return { std::coroutine_handle<promise_type>::from_promise(*this) }; }
 		std::suspend_never initial_suspend() noexcept { return { }; }
 		std::suspend_never final_suspend() noexcept { return { }; }
 		void return_void() { }
@@ -27,9 +27,9 @@ struct Task_t
 	};
 
 	std::coroutine_handle<promise_type> handle;
-	Task_t(std::coroutine_handle<promise_type> handle) : handle(handle) { }
-	Task_t(const Task_t& other) = delete;
-	Task_t(Task_t&& other) : handle(std::exchange(other.handle, {})) { }
+	Task(std::coroutine_handle<promise_type> handle) : handle(handle) { }
+	Task(const Task& other) = delete;
+	Task(Task&& other) : handle(std::exchange(other.handle, {})) { }
 };
 
 //Symmetric task
@@ -84,7 +84,7 @@ struct SymmetricTask_t
 	}
 };
 
-struct WaitForAPICallResult_t
+struct WaitForAPICallResult
 {
 	const EAPICall type;
 	const HAPICall handle;
@@ -95,13 +95,13 @@ struct WaitForAPICallResult_t
 	EAPICallFailureReason failureReason;
 };
 
-struct WaitForAPICall_t
+struct WaitForAPICall
 {
-	WaitForAPICallResult_t result;
+	WaitForAPICallResult result;
 
 	std::coroutine_handle<> handle;
 
-	WaitForAPICall_t(const EAPICall type, const HAPICall handle, void* callback, const size_t callbackSize)
+	WaitForAPICall(const EAPICall type, const HAPICall handle, void* callback, const size_t callbackSize)
 		: result { type, handle, callback, callbackSize } { }
 
 	constexpr bool await_ready() { return false; }
@@ -112,13 +112,13 @@ struct WaitForAPICall_t
 	}
 };
 
-struct WaitForCallbackBase_t
+struct WaitForCallbackBase
 {
 	const ECallback type;
 	std::function<bool(const void*)> check;
 
 	template<typename Fn>
-	WaitForCallbackBase_t(const ECallback type, Fn fn) : type(type), check(fn) { }
+	WaitForCallbackBase(const ECallback type, Fn fn) : type(type), check(fn) { }
 	
 	const void* callback = nullptr;
 	std::coroutine_handle<> handle;
@@ -128,11 +128,11 @@ struct WaitForCallbackBase_t
 };
 
 template<typename T>
-struct WaitForCallback_t : WaitForCallbackBase_t
+struct WaitForCallback : WaitForCallbackBase
 {
 	template<typename Fn>
-	WaitForCallback_t(const ECallback type, Fn&& fn) :
-		WaitForCallbackBase_t(type, [fn](const void* cb)
+	WaitForCallback(const ECallback type, Fn&& fn) :
+		WaitForCallbackBase(type, [fn](const void* cb)
 		{
 			return fn(static_cast<const T*>(cb));
 		})
@@ -146,13 +146,13 @@ struct WaitForCallback_t : WaitForCallbackBase_t
 
 namespace Tasks
 {
-	extern std::vector<WaitForAPICall_t*> apicalls;
-	extern std::vector<WaitForCallbackBase_t*> callbacks;
+	extern std::vector<WaitForAPICall*> apicalls;
+	extern std::vector<WaitForCallbackBase*> callbacks;
 	extern std::mutex apicallsMutex;
 	extern std::mutex callbacksMutex;
 
-	void addAPICall(WaitForAPICall_t& cb);
-	void addCallback(WaitForCallbackBase_t& cb);
+	void addAPICall(WaitForAPICall& cb);
+	void addCallback(WaitForCallbackBase& cb);
 	void onCallback(const CCallback& cb);
 	void onAPICallResult();
 }

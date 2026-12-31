@@ -209,7 +209,7 @@ static std::vector<std::tuple<std::string, T>> collectOptions(const std::size_t 
 			options.emplace_back(option->getName(), option.get());
 		}
 	}
-	else if constexpr (std::is_same_v<App_t, T>) //TODO: Add InstalledApp_t
+	else if constexpr (std::is_same_v<App, T>) //TODO: Add InstalledApp_t
 	{
 		const auto apps = Apps::getApps();
 
@@ -219,7 +219,7 @@ static std::vector<std::tuple<std::string, T>> collectOptions(const std::size_t 
 			options.emplace_back(std::to_string(app.gameId), app);
 		}
 	}
-	else if constexpr (std::is_same_v<CompatTool_t, T>)
+	else if constexpr (std::is_same_v<CompatTool, T>)
 	{
 		const auto tools = Compat::getTools();
 		for (const auto& tool : tools)
@@ -228,9 +228,9 @@ static std::vector<std::tuple<std::string, T>> collectOptions(const std::size_t 
 			options.emplace_back(tool.name, tool);
 		}
 	}
-	else if constexpr (std::is_same_v<LaunchOption_t, T>)
+	else if constexpr (std::is_same_v<LaunchOption, T>)
 	{
-		const auto app = parse<App_t>(index - 1, args);
+		const auto app = parse<App>(index - 1, args);
 		const auto launchOpts = Apps::getLaunchOptions(app.gameId);
 
 		for (const auto& opt : launchOpts)
@@ -240,7 +240,7 @@ static std::vector<std::tuple<std::string, T>> collectOptions(const std::size_t 
 			options.emplace_back(opt.exe, opt);
 		}
 	}
-	else if constexpr (std::is_same_v<Library_t, T>)
+	else if constexpr (std::is_same_v<Library, T>)
 	{
 		const auto libraries = Apps::getLibraries();
 
@@ -269,7 +269,7 @@ static std::vector<std::tuple<std::string, T>> collectOptions(const std::size_t 
 			options.emplace_back(state.second, state.first);
 		}
 	}
-	else if constexpr (std::is_same_v<Friend_t, T>)
+	else if constexpr (std::is_same_v<Friend, T>)
 	{
 		const auto friends = Friends::getFriends(true);
 		for (const auto& frnd : friends)
@@ -302,15 +302,15 @@ static T parse(const std::size_t index, const std::vector<std::string>& args)
 		return args[index];
 	}
 	else if constexpr (std::is_same_v<bool, T>
-		|| std::is_same_v<App_t, T>
+		|| std::is_same_v<App, T>
 		|| std::is_same_v<const CommandBase*, T>
-		|| std::is_same_v<CompatTool_t, T>
-		|| std::is_same_v<LaunchOption_t, T>
-		|| std::is_same_v<Library_t, T>
+		|| std::is_same_v<CompatTool, T>
+		|| std::is_same_v<LaunchOption, T>
+		|| std::is_same_v<Library, T>
 		|| std::is_same_v<EConfigStore, T>
 		|| std::is_same_v<ERemoteStorageSyncDirection, T>
 		|| std::is_same_v<EPersonaState, T>
-		|| std::is_same_v<Friend_t, T>)
+		|| std::is_same_v<Friend, T>)
 	{
 		const auto options = collectOptions<T>(index, args);
 		for (const auto& option : options)
@@ -370,87 +370,3 @@ static void parseAll(const std::vector<std::string>& args, Out&... out)
 		(assign(std::forward<Out>(out)), ...);
 	}
 }
-
-enum class ECommandArgument
-{
-	Boolean,
-	Number,
-	String,
-
-	Command,
-
-	//Apps
-	App,
-	InstalledApp,
-	CompatTool,
-	LaunchOption,
-	Library,
-
-	ConfigStore,
-
-	//Cloud
-	CloudDirection,
-
-	//Friends
-	Friend,
-	PersonaState
-};
-
-extern const std::unordered_map<ECommandArgument, const char*> ECommandArgumentStrings;
-const char* ECommandArgument_ToString(const ECommandArgument type);
-
-struct Argument_t
-{
-	const ECommandArgument type;
-	const std::string description;
-	const bool optional;
-
-	Argument_t(const ECommandArgument type, const std::string& description, const bool optional = false);
-
-	//Apps
-	bool parseApp(const std::string& arg, App_t& out, std::string& err) const;
-	bool parseCompat(const std::string& arg, CompatTool_t& out, std::string& err) const;
-	bool parseLaunchOption(const std::string& arg, const App_t& app, LaunchOption_t& out, std::string& err) const;
-	bool parseLibrary(const std::string& arg, Library_t& out, std::string& err) const;
-
-	//Cloud
-	bool parseCloudDirection(const std::string& arg, ERemoteStorageSyncDirection& out, std::string& err) const;
-
-	//ConfigStore
-	bool parseConfigStore(const std::string& arg, EConfigStore& out, std::string& err) const;
-
-	//Friends
-	bool parseFriend(const std::string& arg, Friend_t& out, std::string& err) const;
-	bool parsePersonaState(const std::string& arg, EPersonaState& out, std::string& err) const;
-
-	bool parseBoolean(const std::string& arg, bool& out, std::string& err) const;
-	template<typename T> constexpr bool parseNumber(const std::string& arg, T& out, std::string& err) const
-	{
-		if (!Utils::tryConvertToNumber(arg, out))
-		{
-			err = Utils::format("%s is not a number!\n", arg.c_str());
-			return false;
-		}
-
-		return true;
-	}
-
-	std::string toString(const bool verbose = false) const;
-};
-
-class CCommand
-{
-public:
-	typedef std::string (*RunFn_t)(const CCommand& cmd, const std::vector<std::string>& args);
-
-	const std::string command;
-	const std::string description;
-	const std::vector<Argument_t> args;
-	const RunFn_t runFn;
-
-	CCommand(const std::string& cmd, const std::string& description, const std::vector<Argument_t>& args, const RunFn_t runFn);
-
-	std::vector<std::string> autocomplete(const std::vector<std::string>& args, const std::string& input) const;
-	std::string getHelp(const bool verbose = false) const;
-	std::string run(const std::vector<std::string>& args) const;
-};

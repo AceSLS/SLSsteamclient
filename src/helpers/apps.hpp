@@ -7,43 +7,43 @@
 #include <string>
 
 
-struct App_t
+struct App
 {
 	GameId_t gameId;
 	std::string name;
 
-	App_t() { }
-	App_t(const GameId_t gameId);
-	App_t(const GameId_t gameId, const std::string& name) : gameId(gameId), name(name) { };
+	App() { }
+	App(const GameId_t gameId);
+	App(const GameId_t gameId, const std::string& name) : gameId(gameId), name(name) { };
 };
 
-struct DownloadInfo_t : App_t
+struct DownloadInfo : App
 {
-	AppUpdateInfo_t info;
+	AppUpdateInfo info;
 	int32_t downloadQueueIndex;
 	EAppState stateFlags;
 
-	DownloadInfo_t() { }
-	DownloadInfo_t(const GameId_t gameId) : App_t(gameId) { };
+	DownloadInfo() { }
+	DownloadInfo(const GameId_t gameId) : App(gameId) { };
 
 	bool update();
 };
 
-struct LaunchOption_t
+struct LaunchOption
 {
 	int32_t index;
 	std::string exe;
 	std::string descrption;
 };
 
-struct Library_t
+struct Library
 {
 	std::string label;
 	std::string path;
 	uint32_t index;
 
-	Library_t() { }
-	Library_t(const uint32_t index);
+	Library() { }
+	Library(const uint32_t index);
 };
 
 namespace Apps
@@ -51,15 +51,15 @@ namespace Apps
 	constexpr size_t MAX_TITLE_LENGTH = 128;
 	constexpr size_t MAX_LAUNCH_OPTIONS = 16;
 
-	std::vector<App_t> getApps(const bool installedOnly = false);
-	bool getDownloadInfo(const AppId_t appId, DownloadInfo_t& info);
-	std::vector<LaunchOption_t> getLaunchOptions(const AppId_t appId);
-	std::vector<Library_t> getLibraries();
+	std::vector<App> getApps(const bool installedOnly = false);
+	bool getDownloadInfo(const AppId_t appId, DownloadInfo& info);
+	std::vector<LaunchOption> getLaunchOptions(const AppId_t appId);
+	std::vector<Library> getLibraries();
 	std::string getName(const AppId_t appId);
-	Task_t launchApp(const App_t& app, const LaunchOption_t& launchOption);
-	Task_t syncCloud(const App_t& app, const ERemoteStorageSyncDirection direction);
+	Task launchApp(const App& app, const LaunchOption& launchOption);
+	Task syncCloud(const App& app, const ERemoteStorageSyncDirection direction);
 
-	SymmetricTask_t<EResult> asyncSyncCloud(const App_t app, const ERemoteStorageSyncDirection direction);
-	SymmetricTask_t<bool> asyncLaunchApp(const App_t app, const LaunchOption_t option);
-	SymmetricTask_t<EResult> asyncUpdateTicket(const App_t app);
+	SymmetricTask_t<EResult> asyncSyncCloud(const App app, const ERemoteStorageSyncDirection direction);
+	SymmetricTask_t<bool> asyncLaunchApp(const App app, const LaunchOption option);
+	SymmetricTask_t<EResult> asyncUpdateTicket(const App app);
 }

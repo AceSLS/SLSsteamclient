@@ -12,17 +12,17 @@
 #include <string>
 
 
-std::vector<CompatTool_t> Compat::getTools(const bool installedOnly)
+std::vector<CompatTool> Compat::getTools(const bool installedOnly)
 {
 	std::vector<uint8_t> appInfo;
 	const auto appInfoSize = Steam::apps->getAppDataSection(STEAMPLAY_MANIFESTS_APPID, EAppInfoSection::Extended, appInfo.data(), appInfo.size(), false);
 	appInfo.resize(appInfoSize);
 	Steam::apps->getAppDataSection(STEAMPLAY_MANIFESTS_APPID, EAppInfoSection::Extended, appInfo.data(), appInfo.size(), false);
 
-	std::vector<CompatTool_t> tools;
+	std::vector<CompatTool> tools;
 
-	KeyValues_t kv;
-	if (!KeyValues_t::readAsBinary(appInfo.data(), kv))
+	KeyValues kv;
+	if (!KeyValues::readAsBinary(appInfo.data(), kv))
 	{
 		IO::print("Failed to parse %s appInfo!\n", Apps::getName(STEAMPLAY_MANIFESTS_APPID).c_str());
 		return tools;
@@ -81,8 +81,8 @@ std::vector<CompatTool_t> Compat::getTools(const bool installedOnly)
 
 		const auto content = std::string(std::istreambuf_iterator(ifs), {});
 
-		KeyValues_t kv { };
-		if (!KeyValues_t::loadFromBuffer(content, kv))
+		KeyValues kv { };
+		if (!KeyValues::loadFromBuffer(content, kv))
 		{
 			continue;
 		}

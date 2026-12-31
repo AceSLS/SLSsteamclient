@@ -4,6 +4,7 @@
 
 #include "../vft.hpp"
 
+
 enum class EAPICall : uint32_t
 {
 	LaunchApp = 0x13610b,
@@ -28,7 +29,6 @@ enum class ELauncherType : uint32_t
 	GameServer,
 	UnkownType
 };
-
 
 SDK_Class IClientUtilsMap
 {

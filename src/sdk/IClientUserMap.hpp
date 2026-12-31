@@ -20,13 +20,13 @@ enum class ELogonState
 extern const std::map<ELogonState, const char*> ELogonStateStrings;
 const char* ELogonState_ToString(const ELogonState state);
 
-SDK_Struct AppOwnershipTicketReceived_t
+SDK_Struct AppOwnershipTicketReceived
 {
 	const EResult result;
 	const AppId_t appId;
 };
 
-SDK_Struct GameProcessListChanged_t
+SDK_Struct GameProcessListChanged
 {
 	const GameId_t gameId;
 };

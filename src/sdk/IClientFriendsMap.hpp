@@ -35,7 +35,7 @@ enum class EPersonaState : uint32_t
 extern const std::map<EPersonaState, const char*> EPersonaStateStrings;
 const char* EPersonaState_ToString(const EPersonaState state);
 
-SDK_Struct FriendChatMsg_t
+SDK_Struct FriendChatMsg
 {
 	CSteamId chat;			//0x0
 	CSteamId sender;		//0x8
@@ -45,21 +45,21 @@ SDK_Struct FriendChatMsg_t
 	uint8_t field0x19;		//0x19
 };	//0x20
 
-SDK_Struct ServerNetAddress_t
+SDK_Struct ServerNetAddress
 {
 	uint32_t ip;
 	uint16_t port;
 	uint16_t queryPort;
 };
 
-SDK_Struct GamePlayed_t
+SDK_Struct GamePlayed
 {
 	GameId_t gameId;
-	ServerNetAddress_t addr;
+	ServerNetAddress addr;
 	CSteamId lobby;
 };
 
-SDK_Struct PersonaStateChange_t
+SDK_Struct PersonaStateChange
 {
 	CSteamId steamId;
 	uint32_t flags;
@@ -75,7 +75,7 @@ public:
 		(this, steamId, index, msg, msgSize, flags, receiver, time),
 		VFT::IClientFriendsMap_GetChatMessage
 	)
-	VFUNC(bool, getFriendGamePlayed(const CSteamId steamId, GamePlayed_t* gamePlayed), (this, steamId, gamePlayed), VFT::IClientFriendsMap_GetFriendGamePlayed)
+	VFUNC(bool, getFriendGamePlayed(const CSteamId steamId, GamePlayed* gamePlayed), (this, steamId, gamePlayed), VFT::IClientFriendsMap_GetFriendGamePlayed)
 	VFUNC(const char*, getFriendPersonaName(const CSteamId steamId), (this, steamId), VFT::IClientFriendsMap_GetFriendPersonaName)
 	VFUNC(EPersonaState, getFriendPersonaState(const CSteamId steamId), (this, steamId), VFT::IClientFriendsMap_GetFriendPersonaState)
 	VFUNC(int32_t, getFriendsArray(CSteamId* steamIds, uint8_t* a3, const steamsize_t steamIdsSize, const EFriendFlags flags), (this, steamIds, a3, steamIdsSize, flags), VFT::IClientFriendsMap_GetFriendArray)

@@ -7,13 +7,13 @@
 #include <vector>
 
 
-struct KeyValues_t
+struct KeyValues
 {
 public:
 
 	EKeyValueType type;
 	std::string name;
-	std::vector<KeyValues_t> children;
+	std::vector<KeyValues> children;
 
 	//This is ugly
 	//TODO: Use union somehow
@@ -27,11 +27,11 @@ public:
 	uint32_t ui32;
 	int64_t i64;
 
-	const KeyValues_t* findKey(const std::string& name) const;
+	const KeyValues* findKey(const std::string& name) const;
 
 	std::string toString(const std::string& prefix = "") const;
 
-	static bool readAsBinary(uint8_t* buf, KeyValues_t& out)
+	static bool readAsBinary(uint8_t* buf, KeyValues& out)
 	{
 		const auto kvs = __readAsBinary(buf);
 
@@ -44,13 +44,13 @@ public:
 		return true;
 	}
 
-	static std::vector<KeyValues_t> __readAsBinary(uint8_t*& buf)
+	static std::vector<KeyValues> __readAsBinary(uint8_t*& buf)
 	{
-		auto kvs = std::vector<KeyValues_t>();
+		auto kvs = std::vector<KeyValues>();
 
 		for (;;)
 		{
-			KeyValues_t kv { };
+			KeyValues kv { };
 
 			kv.type = *reinterpret_cast<const EKeyValueType*>(buf);
 			buf++;
@@ -146,7 +146,7 @@ public:
 		return kvs;
 	}
 
-	static bool loadFromBuffer(const std::string& buf, KeyValues_t& out)
+	static bool loadFromBuffer(const std::string& buf, KeyValues& out)
 	{
 		auto comment = false;
 		std::ostringstream sanitizedSS;
@@ -193,9 +193,9 @@ public:
 		return true;
 	}
 
-	static std::vector<KeyValues_t> __loadFromBuffer(const std::string& buf, size_t& offset)
+	static std::vector<KeyValues> __loadFromBuffer(const std::string& buf, size_t& offset)
 	{
-		std::vector<KeyValues_t> kvs;
+		std::vector<KeyValues> kvs;
 		std::istringstream is(buf);
 
 		//Extract value & return total bytes read to advance offset
@@ -224,7 +224,7 @@ public:
 				break;
 			}
 
-			KeyValues_t kv { };
+			KeyValues kv { };
 			const auto nameSize = extractVal(buf.substr(offset), kv.name);
 
 			if (nameSize == std::string::npos)

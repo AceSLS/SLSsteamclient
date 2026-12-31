@@ -140,7 +140,7 @@ enum class EAppUpdateState
 
 extern const std::map<EAppUpdateState, const char*> EAppUpdateStateStrings;
 
-SDK_Struct AppEventStateChange_t
+SDK_Struct AppEventStateChange
 {
 	AppId_t appId;
 	EAppState oldState;
@@ -148,14 +148,14 @@ SDK_Struct AppEventStateChange_t
 	EAppUpdateError error;
 };
 
-SDK_Struct AppLaunchResult_t
+SDK_Struct AppLaunchResult
 {
 	GameId_t gameId;			//0x0
 	EAppUpdateError error;		//0x8
 	uint8_t __pad0x8[0x200];	//0xC
 };	//0x20C
 
-SDK_Struct AppStateInfo_t
+SDK_Struct AppStateInfo
 {
     uint32_t releaseState;				//0x0
     EAppOwnershipFlags ownershipFlags;	//0x4
@@ -169,7 +169,7 @@ SDK_Struct AppStateInfo_t
     uint8_t __pad0x20[4];				//0x24
 };
 
-SDK_Struct AppUpdateInfo_t
+SDK_Struct AppUpdateInfo
 {
 	SDK_Struct Progress_t
 	{
@@ -198,7 +198,7 @@ SDK_Struct AppUpdateInfo_t
 	Progress_t commit;				//0xE0
 };	//0xF8
 
-SDK_Struct DownloadStats_t
+SDK_Struct DownloadStats
 {
 	uint32_t connections;
 	uint32_t bytesPerSecond;
@@ -216,7 +216,7 @@ public:
 	VFUNC(steamsize_t, getAppInstallDir(const AppId_t appId, char* dir, const steamsize_t dirSize), (this, appId, dir, dirSize), VFT::IClientAppManagerMap_GetAppInstallDir)
 	VFUNC(EAppState, getAppInstallState(const AppId_t appId), (this, appId), VFT::IClientAppManagerMap_GetAppInstallState)
 	VFUNC(uint32_t, getAppLibraryFolder(const AppId_t appId), (this, appId), VFT::IClientAppManagerMap_GetAppLibraryFolder)
-	VFUNC(bool, getAppStateInfo(const AppId_t appId, AppStateInfo_t* info), (this, appId, info), VFT::IClientAppManagerMap_GetAppStateInfo)
+	VFUNC(bool, getAppStateInfo(const AppId_t appId, AppStateInfo* info), (this, appId, info), VFT::IClientAppManagerMap_GetAppStateInfo)
 	VFUNC
 	(
 		bool,
@@ -235,7 +235,7 @@ public:
 		(this, appId, index, flags, buildId, name, nameSize, description, descriptionSize, updated),
 		VFT::IClientAppManagerMap_GetBetaInfo
 	)
-	VFUNC(bool, getDownloadStats(DownloadStats_t* stats), (this, stats), VFT::IClientAppManagerMap_GetDownloadStats)
+	VFUNC(bool, getDownloadStats(DownloadStats* stats), (this, stats), VFT::IClientAppManagerMap_GetDownloadStats)
 	VFUNC(AppId_t, getDownloadingAppId(), (this), VFT::IClientAppManagerMap_GetDownloadingAppID)
 	VFUNC(steamsize_t, getInstalledApps(AppId_t* appIds, const steamsize_t appIdSize), (this, appIds, appIdSize), VFT::IClientAppManagerMap_GetInstalledApps)
 	VFUNC(steamsize_t, getLaunchCommandLine(const AppId_t appId, char* cmdLine, const steamsize_t cmdLineSize), (this, appId, cmdLine, cmdLineSize), VFT::IClientAppManagerMap_GetLaunchCommandLine)
@@ -245,7 +245,7 @@ public:
 	VFUNC(steamsize_t, getNumBetas(const AppId_t appId, uint32_t* accessible, uint32_t* needsPass), (this, appId, accessible, needsPass), VFT::IClientAppManagerMap_GetNumBetas)
 	VFUNC(steamsize_t, getNumInstalledApps(), (this), VFT::IClientAppManagerMap_GetNumInstalledApps)
 	VFUNC(uint32_t, getNumLibraryFolders(), (this), VFT::IClientAppManagerMap_GetNumLibraryFolders)
-	VFUNC(bool, getUpdateInfo(const AppId_t appId, AppUpdateInfo_t* info), (this, appId, info), VFT::IClientAppManagerMap_GetUpdateInfo)
+	VFUNC(bool, getUpdateInfo(const AppId_t appId, AppUpdateInfo* info), (this, appId, info), VFT::IClientAppManagerMap_GetUpdateInfo)
 	VFUNC(EAppUpdateError, installApp(const AppId_t appId, const uint32_t libraryIndex, const bool useAppForInstall), (this, appId, libraryIndex, useAppForInstall), VFT::IClientAppManagerMap_InstallApp)
 	VFUNC(bool, isDownloadingEnabled(), (this), VFT::IClientAppManagerMap_BIsDownloadingEnabled)
 	VFUNC(HAPICall, launchApp(const CGameId* gameId, const uint32_t launchOption, const uint32_t arg3, const char* args), (this, gameId, launchOption, arg3, args), VFT::IClientAppManagerMap_LaunchApp)

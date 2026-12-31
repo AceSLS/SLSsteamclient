@@ -8,12 +8,12 @@
 #include <unordered_map>
 
 
-App_t::App_t(const GameId_t gameId) : gameId(gameId)
+App::App(const GameId_t gameId) : gameId(gameId)
 {
 	name = Apps::getName(gameId);
 }
 
-bool DownloadInfo_t::update()
+bool DownloadInfo::update()
 {
 	memset(&info, 0, sizeof(info));
 
@@ -28,7 +28,7 @@ bool DownloadInfo_t::update()
 	return true;
 }
 
-Library_t::Library_t(const uint32_t index) : index(index)
+Library::Library(const uint32_t index) : index(index)
 {
 	const auto labelSize = Steam::appMan->getLibraryFolderLabel(index, nullptr, 0);
 	const auto pathSize = Steam::appMan->getLibraryFolderPath(index, nullptr, 0);
@@ -44,7 +44,7 @@ Library_t::Library_t(const uint32_t index) : index(index)
 	path.resize(pathSize);
 }
 
-std::vector<App_t> Apps::getApps(const bool installedOnly)
+std::vector<App> Apps::getApps(const bool installedOnly)
 {
 	std::vector<AppId_t> appIds;
 
@@ -60,14 +60,14 @@ std::vector<App_t> Apps::getApps(const bool installedOnly)
 		Steam::user->getSubscribedApps(appIds.data(), appIds.size(), false);
 	}
 
-	std::vector<App_t> apps;
+	std::vector<App> apps;
 
 	for (const auto& appId : appIds)
 	{
 		apps.emplace_back(appId);
 	}
 
-	std::sort(apps.begin(), apps.end(), [](const App_t& lhs, const App_t& rhs)
+	std::sort(apps.begin(), apps.end(), [](const App& lhs, const App& rhs)
 	{
 		const auto lname = Utils::tolower(lhs.name);
 		const auto rname = Utils::tolower(rhs.name);
@@ -78,18 +78,18 @@ std::vector<App_t> Apps::getApps(const bool installedOnly)
 	return apps;
 }
 
-bool Apps::getDownloadInfo(const AppId_t appId, DownloadInfo_t& info)
+bool Apps::getDownloadInfo(const AppId_t appId, DownloadInfo& info)
 {
-	info = DownloadInfo_t(appId);
+	info = DownloadInfo(appId);
 	return info.update();
 }
 
-std::vector<LaunchOption_t> Apps::getLaunchOptions(const AppId_t appId)
+std::vector<LaunchOption> Apps::getLaunchOptions(const AppId_t appId)
 {
 	uint32_t optionNums[MAX_LAUNCH_OPTIONS];
 	const auto num = Steam::apps->getAvailableLaunchOptions(appId, optionNums, MAX_LAUNCH_OPTIONS);
 
-	std::vector<LaunchOption_t> options;
+	std::vector<LaunchOption> options;
 
 	for (auto i = 0u; i < num; i++)
 	{
@@ -117,9 +117,9 @@ std::vector<LaunchOption_t> Apps::getLaunchOptions(const AppId_t appId)
 	return options;
 }
 
-std::vector<Library_t> Apps::getLibraries()
+std::vector<Library> Apps::getLibraries()
 {
-	std::vector<Library_t> libraries;
+	std::vector<Library> libraries;
 
 	for (auto i = 0u; i < Steam::appMan->getNumLibraryFolders(); i++)
 	{
@@ -150,7 +150,7 @@ std::string Apps::getName(const AppId_t appId)
 	return cache.at(appId);
 }
 
-Task_t Apps::launchApp(const App_t& app, const LaunchOption_t& launchOption)
+Task Apps::launchApp(const App& app, const LaunchOption& launchOption)
 {
 	if (launchOption.index != -1)
 	{
@@ -168,12 +168,12 @@ Task_t Apps::launchApp(const App_t& app, const LaunchOption_t& launchOption)
 	co_await asyncLaunchApp(app.gameId, options[0]);
 }
 
-Task_t Apps::syncCloud(const App_t& app, const ERemoteStorageSyncDirection direction)
+Task Apps::syncCloud(const App& app, const ERemoteStorageSyncDirection direction)
 {
 	co_await asyncSyncCloud(app, direction);
 }
 
-SymmetricTask_t<EResult> Apps::asyncSyncCloud(const App_t app, const ERemoteStorageSyncDirection direction)
+SymmetricTask_t<EResult> Apps::asyncSyncCloud(const App app, const ERemoteStorageSyncDirection direction)
 {
 	if (!Steam::storage->isCloudEnabledForAccount())
 	{
@@ -205,7 +205,7 @@ SymmetricTask_t<EResult> Apps::asyncSyncCloud(const App_t app, const ERemoteStor
 
 	IO::print("Cloud %s started for %s\n", direction == ERemoteStorageSyncDirection::Up ? "upload" : "download", app.name.c_str());
 
-	const auto cb = co_await WaitForCallback_t<RemoteStorageSynced_t>(type, [&app](const RemoteStorageSynced_t* cb)
+	const auto cb = co_await WaitForCallback<RemoteStorageSynced>(type, [&app](const RemoteStorageSynced* cb)
 	{
 		return cb->appId == app.gameId;
 	});
@@ -215,7 +215,7 @@ SymmetricTask_t<EResult> Apps::asyncSyncCloud(const App_t app, const ERemoteStor
 	co_return cb->result;
 }
 
-SymmetricTask_t<bool> Apps::asyncLaunchApp(const App_t app, const LaunchOption_t option)
+SymmetricTask_t<bool> Apps::asyncLaunchApp(const App app, const LaunchOption option)
 {
 	co_await asyncUpdateTicket(app);
 	const auto cloud = co_await asyncSyncCloud(app, ERemoteStorageSyncDirection::Down);
@@ -229,8 +229,8 @@ SymmetricTask_t<bool> Apps::asyncLaunchApp(const App_t app, const LaunchOption_t
 	const CGameId id(app.gameId);
 	const auto launchHandle = Steam::appMan->launchApp(&id, option.index, 100, "");
 
-	AppLaunchResult_t launchCb { };
-	const auto launchRes = co_await WaitForAPICall_t(EAPICall::LaunchApp, launchHandle, &launchCb, sizeof(launchCb));
+	AppLaunchResult launchCb { };
+	const auto launchRes = co_await WaitForAPICall(EAPICall::LaunchApp, launchHandle, &launchCb, sizeof(launchCb));
 
 	if (launchRes.failed || !launchRes.hasResult)
 	{
@@ -244,7 +244,7 @@ SymmetricTask_t<bool> Apps::asyncLaunchApp(const App_t app, const LaunchOption_t
 		co_return false;
 	}
 
-	co_await WaitForCallback_t<GameProcessListChanged_t>(ECallback::GameProcessListChange, [&app](const GameProcessListChanged_t* cb)
+	co_await WaitForCallback<GameProcessListChanged>(ECallback::GameProcessListChange, [&app](const GameProcessListChanged* cb)
 	{
 		if (cb->gameId != app.gameId)
 		{
@@ -274,14 +274,14 @@ SymmetricTask_t<bool> Apps::asyncLaunchApp(const App_t app, const LaunchOption_t
 	co_return true;
 }
 
-SymmetricTask_t<EResult> Apps::asyncUpdateTicket(const App_t app)
+SymmetricTask_t<EResult> Apps::asyncUpdateTicket(const App app)
 {
 	if (!Steam::user->updateAppOwnershipTicket(app.gameId, true))
 	{
 		co_return EResult::OK;
 	}
 
-	const auto ticketRes = co_await WaitForCallback_t<AppOwnershipTicketReceived_t>(ECallback::AppOwnershipTicketReceived, [&app](const AppOwnershipTicketReceived_t* cb)
+	const auto ticketRes = co_await WaitForCallback<AppOwnershipTicketReceived>(ECallback::AppOwnershipTicketReceived, [&app](const AppOwnershipTicketReceived* cb)
 	{
 		return cb->appId == app.gameId;
 	});

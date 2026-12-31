@@ -206,7 +206,6 @@ namespace IO
 	std::atomic_bool clear;
 	std::atomic_bool exit;
 	std::atomic_bool winch;
-	static_assert(std::atomic_int::is_always_lock_free, "Atomic int must be lock free");
 
 	std::vector<std::string> inputs;
 	std::mutex inputsMutex;

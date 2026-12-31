@@ -6,6 +6,7 @@
 #include "IClientCompatMap.hpp"
 #include "IClientConfigStoreMap.hpp"
 #include "IClientFriendsMap.hpp"
+#include "IClientMatchmakingMap.hpp"
 #include "IClientRemoteStorageMap.hpp"
 #include "IClientUserMap.hpp"
 #include "IClientUtilsMap.hpp"

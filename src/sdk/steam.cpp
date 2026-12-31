@@ -257,7 +257,7 @@ void Steam::processCallbacks()
 			
 			case ECallback::AppEventStateChange:
 			{
-				const auto aeCb = reinterpret_cast<const AppEventStateChange_t*>(cb.callback);
+				const auto aeCb = reinterpret_cast<const AppEventStateChange*>(cb.callback);
 
 				if (!static_cast<bool>(aeCb->oldState & EAppState::FullyInstalled) && static_cast<bool>(aeCb->newState & EAppState::FullyInstalled))
 				{
@@ -280,7 +280,7 @@ void Steam::processCallbacks()
 			
 			case ECallback::StopPlayingBorrowedApp:
 			{
-				const auto spCb = reinterpret_cast<const StopPlayingBorrowedApp_t*>(cb.callback);
+				const auto spCb = reinterpret_cast<const StopPlayingBorrowedApp*>(cb.callback);
 
 				const auto name = Apps::getName(spCb->appId);
 				const auto msg = Utils::format("Stop playing %s! %i seconds left", name.c_str(), spCb->secondsLeft);
@@ -296,7 +296,7 @@ void Steam::processCallbacks()
 
 			case ECallback::WebAuthRequestCallback:
 			{
-				const auto warCb = reinterpret_cast<const WebAuthRequestCallback_t*>(cb.callback);
+				const auto warCb = reinterpret_cast<const WebAuthRequestCallback*>(cb.callback);
 				if (!warCb->success)
 				{
 					IO::print("Failed to get web access token!\n");
