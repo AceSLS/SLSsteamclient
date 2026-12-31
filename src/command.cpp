@@ -300,7 +300,7 @@ static std::string am_downloads_update(const CommandBase& cmd, const std::option
 
 	if (app.has_value())
 	{
-		needsUpdate.emplace_back(app.value());
+		needsUpdate.emplace_back(*app);
 	}
 	else
 	{
@@ -340,7 +340,7 @@ static std::string am_install(const CommandBase& cmd, const std::optional<App>& 
 	{
 		if (!library.has_value())
 		{
-			return cmd.getHelp();
+			throw MissingArgumentException("Missing library argument");
 		}
 
 		const auto installErr = Steam::appMan->installApp(app->gameId, library->index, false);
