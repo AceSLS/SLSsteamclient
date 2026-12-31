@@ -368,7 +368,7 @@ static std::string am_install(const CommandBase& cmd, const std::optional<App>& 
 	return out.str();
 }
 
-static std::string am_launch(const CommandBase& cmd, const App& app, const std::optional<LaunchOption>& option)
+static std::string am_launch(const CommandBase& cmd, const InstalledApp& app, const std::optional<LaunchOption>& option)
 {
 	const auto opt = option.value_or(LaunchOption { -1, "Default" });
 	Apps::launchApp(app, opt);
@@ -473,7 +473,7 @@ static std::string cloud_sync(const CommandBase& cmd, const ERemoteStorageSyncDi
 	return "";
 }
 
-static std::string compat_tool(const CommandBase& cmd, const std::optional<App>& app, const std::optional<CompatTool>& tool)
+static std::string compat_tool(const CommandBase& cmd, const std::optional<InstalledApp>& app, const std::optional<CompatTool>& tool)
 {
 	if (!Steam::compat->isCompatLayerEnabled())
 	{

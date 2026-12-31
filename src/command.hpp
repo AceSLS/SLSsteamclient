@@ -198,6 +198,8 @@ namespace Commands
 
 }
 
+struct InstalledApp : public App { };
+
 template<typename T>
 static std::vector<std::tuple<std::string, T>> collectOptions(const std::size_t index, const std::vector<std::string>& args)
 {
@@ -227,9 +229,9 @@ static std::vector<std::tuple<std::string, T>> collectOptions(const std::size_t 
 			options.emplace_back(option->getName(), option.get());
 		}
 	}
-	else if constexpr (std::is_same_v<App, T>) //TODO: Add InstalledApp_t
+	else if constexpr (std::is_same_v<App, T> || std::is_same_v<InstalledApp, T>)
 	{
-		const auto apps = Apps::getApps();
+		const auto apps = Apps::getApps(std::is_same_v<InstalledApp, T>);
 
 		for (const auto& app : apps)
 		{
@@ -315,7 +317,7 @@ static T parse(const std::size_t index, const std::vector<std::string>& args)
 		return args[index];
 	}
 	else if constexpr (std::is_same_v<bool, T>
-		|| std::is_same_v<App, T>
+		|| std::is_same_v<App, T> || std::is_same_v<InstalledApp, T>
 		|| std::is_same_v<const CommandBase*, T>
 		|| std::is_same_v<CompatTool, T>
 		|| std::is_same_v<LaunchOption, T>
