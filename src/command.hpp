@@ -88,38 +88,35 @@ class Command : public CommandBase
 	const std::string __description;
 	const std::array<std::string_view, sizeof...(Args)> arguments;
 
-	template<typename Tuple, std::size_t I>
-	void __tryAutocomplete(std::size_t index, const std::vector<std::string>& args, std::vector<std::string>& out) const
-	{
-		if (index == I)
-		{
-			using T = std::decay_t<std::tuple_element_t<I, Tuple>>;
-			const auto values = collectOptions<T>(index, args);
-			for (const auto& tpl : values)
-			{
-				out.emplace_back(std::get<0>(tpl));
-			}
-		}
-	}
-
 	template<std::size_t ...Is>
 	std::vector<std::string> __autocomplete(const std::size_t index, const std::vector<std::string>& args, std::index_sequence<Is...>) const
 	{
-		if constexpr (sizeof...(Args) > 0)
+		try
 		{
-			try
-			{
-				std::vector<std::string> out;
-				(__tryAutocomplete<std::tuple<Args...>, Is>(index, args, out), ...);
-				return out;
-			}
-			catch (...)
-			{
-				return { };
-			}
-		}
+			std::vector<std::string> out;
 
-		return { };
+			([&]
+			{
+				if (index != Is)
+				{
+					return;
+				}
+
+				using T = std::decay_t<std::tuple_element_t<Is, std::tuple<Args...>>>;
+				const auto values = collectOptions<T>(index, args);
+
+				for (const auto& tpl : values)
+				{
+					out.emplace_back(std::get<0>(tpl));
+				}
+			}(), ...);
+
+			return out;
+		}
+		catch (...)
+		{
+			return { };
+		}
 	}
 
 	template<std::size_t ...Is>
