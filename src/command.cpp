@@ -44,14 +44,24 @@ static std::string help(const CommandBase& cmd, const std::optional<const Comman
 
 static std::string exit(const CommandBase& cmd)
 {
-	Steam::exit = 1;
-	return "Queueing exit\n";
+	if (Steam::exit == 0)
+	{
+		Steam::exit = 1;
+		return "Queueing exit\n";
+	}
+
+	return Steam::exit == 2 ? "Shutdown already pending\n" : "Exit already pending\n";
 }
 
 static std::string shutdown(const CommandBase& cmd)
 {
-	Steam::exit = 2;
-	return "Queueing shutdown\n";
+	if (Steam::exit == 0)
+	{
+		Steam::exit = 2;
+		return "Queueing shutdown\n";
+	}
+
+	return Steam::exit == 2 ? "Shutdown already pending\n" : "Exit already pending\n";
 }
 
 static std::string status(const CommandBase& cmd)
