@@ -130,7 +130,7 @@ class Command : public CommandBase
 			std::tuple<std::decay_t<Args>...> vars;
 			parseAll(args, std::get<Is>(vars)...);
 
-			return callbackFn(*this, std::get<Is>(vars)...);
+			return callbackFn(std::get<Is>(vars)...);
 		}
 		catch (const InvalidArgumentException& e)
 		{
@@ -143,7 +143,7 @@ class Command : public CommandBase
 	}
 
 public:
-	using RunFn_t = std::string (*)(const CommandBase& cmd, Args...);
+	using RunFn_t = std::string (*)(Args...);
 	const RunFn_t callbackFn;
 
 	Command(const std::string& name, const std::string& description, std::array<std::string_view, sizeof...(Args)> arguments, const RunFn_t runFn)
@@ -188,7 +188,7 @@ namespace Commands
 	extern std::vector<std::shared_ptr<const CommandBase>> commands;
 
 	template<typename ...Args>
-	void addCommand(const std::string& cmd, const std::string& desc, std::string(*fn)(const CommandBase&, Args...), std::array<std::string_view, sizeof...(Args)> args = {})
+	void addCommand(const std::string& cmd, const std::string& desc, std::string(*fn)(Args...), std::array<std::string_view, sizeof...(Args)> args = {})
 	{
 		commands.emplace_back(std::make_shared<Command<Args...>>(cmd, desc, args, fn));
 	}

@@ -25,7 +25,7 @@
 
 constexpr static const char* TIME_FORMAT = "%Y-%m-%d %H:%M:%S";
 
-static std::string help(const CommandBase& cmd, const std::optional<const CommandBase*>& verbose)
+static std::string help(const std::optional<const CommandBase*>& verbose)
 {
 	if (verbose.has_value())
 	{
@@ -42,7 +42,7 @@ static std::string help(const CommandBase& cmd, const std::optional<const Comman
 	return ss.str();
 }
 
-static std::string exit(const CommandBase& cmd)
+static std::string exit()
 {
 	if (Steam::exit == 0)
 	{
@@ -53,7 +53,7 @@ static std::string exit(const CommandBase& cmd)
 	return Steam::exit == 2 ? "Shutdown already pending\n" : "Exit already pending\n";
 }
 
-static std::string shutdown(const CommandBase& cmd)
+static std::string shutdown()
 {
 	if (Steam::exit == 0)
 	{
@@ -64,7 +64,7 @@ static std::string shutdown(const CommandBase& cmd)
 	return Steam::exit == 2 ? "Shutdown already pending\n" : "Exit already pending\n";
 }
 
-static std::string status(const CommandBase& cmd)
+static std::string status()
 {
 	char name[128];
 	Steam::user->getAccountName(name, sizeof(name));
@@ -72,7 +72,7 @@ static std::string status(const CommandBase& cmd)
 	return Utils::format("%s is %s", name, ELogonState_ToString(Steam::user->getLogonState()));
 }
 
-static std::string apps_info(const CommandBase& cmd, const App& app)
+static std::string apps_info(const App& app)
 {
 	std::ostringstream out;
 
@@ -102,7 +102,7 @@ static std::string apps_info(const CommandBase& cmd, const App& app)
 	return out.str();
 }
 
-static std::string apps_list(const CommandBase& cmd)
+static std::string apps_list()
 {
 	const auto apps = Apps::getApps();
 	std::ostringstream ss;
@@ -115,12 +115,12 @@ static std::string apps_list(const CommandBase& cmd)
 	return ss.str();
 }
 
-static std::string apps_name(const CommandBase& cmd, const App& app)
+static std::string apps_name(const App& app)
 {
 	return Utils::format("%s\n", app.name.c_str());
 }
 
-static std::string am_betas(const CommandBase& cmd, const App& app, const std::optional<std::string>& beta)
+static std::string am_betas(const App& app, const std::optional<std::string>& beta)
 {
 	if (beta.has_value())
 	{
@@ -178,7 +178,7 @@ static std::string am_betas(const CommandBase& cmd, const App& app, const std::o
 	return out.str();
 }
 
-static std::string am_downloads(const CommandBase& cmd)
+static std::string am_downloads()
 {
 	DownloadStats stats { };
 
@@ -290,13 +290,13 @@ Total Downloaded: %s
 	return out.str();
 }
 
-static std::string am_downloads_priority(const CommandBase& cmd, const App& app, const int32_t queueIndex)
+static std::string am_downloads_priority(const App& app, const int32_t queueIndex)
 {
 	Steam::appMan->setAppDownloadQueueIndex(app.gameId, queueIndex);
 	return Utils::format("Set download queue index for %s to %i\n", app.name.c_str(), queueIndex);
 }
 
-static std::string am_downloads_start_stop(const CommandBase& cmd)
+static std::string am_downloads_start_stop()
 {
 	const bool newState = !Steam::appMan->isDownloadingEnabled();
 	Steam::appMan->setDownloadingEnabled(newState);
@@ -304,7 +304,7 @@ static std::string am_downloads_start_stop(const CommandBase& cmd)
 	return Utils::format("Downloads %s\n", newState ? "enabled" : "disabled");
 }
 
-static std::string am_downloads_update(const CommandBase& cmd, const std::optional<App>& app)
+static std::string am_downloads_update(const std::optional<App>& app)
 {
 	std::vector<App> needsUpdate;
 
@@ -344,7 +344,7 @@ static std::string am_downloads_update(const CommandBase& cmd, const std::option
 	return out.str();
 }
 
-static std::string am_install(const CommandBase& cmd, const std::optional<App>& app, const std::optional<Library>& library)
+static std::string am_install(const std::optional<App>& app, const std::optional<Library>& library)
 {
 	if (app.has_value())
 	{
@@ -378,14 +378,14 @@ static std::string am_install(const CommandBase& cmd, const std::optional<App>& 
 	return out.str();
 }
 
-static std::string am_launch(const CommandBase& cmd, const InstalledApp& app, const std::optional<LaunchOption>& option)
+static std::string am_launch(const InstalledApp& app, const std::optional<LaunchOption>& option)
 {
 	const auto opt = option.value_or(LaunchOption { -1, "Default" });
 	Apps::launchApp(app, opt);
 	return Utils::format("Queued applaunch for %s with %s\n", app.name.c_str(), opt.exe.c_str());
 }
 
-static std::string am_uninstall(const CommandBase& cmd, const App& app)
+static std::string am_uninstall(const App& app)
 {
 	const auto uninstallErr = Steam::appMan->uninstallApp(app.gameId);
 	if (uninstallErr == EAppUpdateError::NoError)
@@ -396,7 +396,7 @@ static std::string am_uninstall(const CommandBase& cmd, const App& app)
 	return Utils::format("Failed uninstalling %s, %s!\n", app.name.c_str(), EAppUpdateError_ToString(uninstallErr));
 }
 
-static std::string am_launch_args(const CommandBase& cmd, const std::optional<App>& app, const std::optional<std::string>& args)
+static std::string am_launch_args(const std::optional<App>& app, const std::optional<std::string>& args)
 {
 	std::vector<App> apps;
 	std::string err;
@@ -440,7 +440,7 @@ static std::string am_launch_args(const CommandBase& cmd, const std::optional<Ap
 	return out.str();
 }
 
-static std::string cloud_enable(const CommandBase& cmd, const std::optional<App>& app, const std::optional<bool>& enable)
+static std::string cloud_enable(const std::optional<App>& app, const std::optional<bool>& enable)
 {
 	std::vector<App> apps;
 
@@ -471,19 +471,19 @@ static std::string cloud_enable(const CommandBase& cmd, const std::optional<App>
 	return out.str();
 }
 
-static std::string cloud_enable_account(const CommandBase& cmd, const bool enable)
+static std::string cloud_enable_account(const bool enable)
 {
 	Steam::storage->setCloudEnabledForAccount(enable);
 	return Utils::format("Cloud %s globally\n", Steam::storage->isCloudEnabledForAccount() ? "enabled" : "disabled");
 }
 
-static std::string cloud_sync(const CommandBase& cmd, const ERemoteStorageSyncDirection dir, const App& app)
+static std::string cloud_sync(const ERemoteStorageSyncDirection dir, const App& app)
 {
 	Apps::syncCloud(app, dir);
 	return "";
 }
 
-static std::string compat_tool(const CommandBase& cmd, const std::optional<InstalledApp>& app, const std::optional<CompatTool>& tool)
+static std::string compat_tool(const std::optional<InstalledApp>& app, const std::optional<CompatTool>& tool)
 {
 	if (!Steam::compat->isCompatLayerEnabled())
 	{
@@ -525,7 +525,7 @@ static std::string compat_tool(const CommandBase& cmd, const std::optional<Insta
 	return out.str();
 }
 
-static std::string compat_tool_list(const CommandBase& cmd)
+static std::string compat_tool_list()
 {
 	std::ostringstream out;
 	const auto tools = Compat::getTools();
@@ -538,7 +538,7 @@ static std::string compat_tool_list(const CommandBase& cmd)
 	return out.str();
 }
 
-static std::string friends_invite(const CommandBase& cmd, const std::optional<Friend>& frnd)
+static std::string friends_invite(const std::optional<Friend>& frnd)
 {
 	GamePlayed gamePlayed { };
 	if (!Steam::friends->getFriendGamePlayed(Steam::user->getSteamId(), &gamePlayed))
@@ -559,7 +559,7 @@ static std::string friends_invite(const CommandBase& cmd, const std::optional<Fr
 	return Friends::getInviteLink(gamePlayed);
 }
 
-static std::string friends_list(const CommandBase& cmd, const std::optional<bool> includeOffline)
+static std::string friends_list(const std::optional<bool> includeOffline)
 {
 	const auto friends = Friends::getFriends(includeOffline.value_or(false));
 	std::ostringstream out;
@@ -572,7 +572,7 @@ static std::string friends_list(const CommandBase& cmd, const std::optional<bool
 	return out.str();
 }
 
-static std::string friends_message(const CommandBase& cmd, std::optional<Friend>& frnd, const std::optional<std::string>& msg)
+static std::string friends_message(std::optional<Friend>& frnd, const std::optional<std::string>& msg)
 {
 	if (frnd.has_value())
 	{
@@ -647,7 +647,7 @@ static std::string friends_message(const CommandBase& cmd, std::optional<Friend>
 	return out.str();
 }
 
-static std::string friends_persona(const CommandBase& cmd, const std::optional<EPersonaState>& newState)
+static std::string friends_persona(const std::optional<EPersonaState>& newState)
 {
 	if (newState.has_value())
 	{
@@ -666,7 +666,7 @@ static std::string friends_persona(const CommandBase& cmd, const std::optional<E
 	);
 }
 
-static std::string store(const CommandBase& cmd, const EConfigStore store, const std::string& key, const std::optional<std::string>& value)
+static std::string store(const EConfigStore store, const std::string& key, const std::optional<std::string>& value)
 {
 	const auto settings = Config::getSettings(store, key);
 
