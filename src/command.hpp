@@ -4,19 +4,15 @@
 #include "helpers/compat.hpp"
 #include "helpers/friends.hpp"
 
-#include "io.hpp"
-#include "utils.hpp"
 
 #include <array>
 #include <cstddef>
 #include <cxxabi.h>
 #include <memory>
-#include <span>
 #include <string>
 #include <tuple>
 #include <type_traits>
 #include <typeinfo>
-#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -39,6 +35,32 @@ static std::string getTypeName()
 
 	return ret;
 }
+
+class InvalidArgumentException : public std::exception
+{
+	std::string message;
+
+public:
+	InvalidArgumentException(const std::string& what) : message(what) { }
+
+	const char* what() const noexcept
+	{
+		return message.c_str();
+	}
+};
+
+class MissingArgumentException : public std::exception
+{
+	std::string message;
+
+public:
+	MissingArgumentException(const std::string& what) : message(what) { }
+
+	const char* what() const noexcept
+	{
+		return message.c_str();
+	}
+};
 
 //Forward declerations for collectOptions & parse
 template<typename T>
@@ -67,9 +89,9 @@ class Command : public CommandBase
 	const std::array<std::string_view, sizeof...(Args)> arguments;
 
 	template<typename Tuple, std::size_t I>
-	void __tryAutocomplete(std::size_t index, const std::vector<std::string>& args, std::vector<std::string>& out, bool& found) const
+	void __tryAutocomplete(std::size_t index, const std::vector<std::string>& args, std::vector<std::string>& out) const
 	{
-		if (!found && index == I)
+		if (index == I)
 		{
 			using T = std::decay_t<std::tuple_element_t<I, Tuple>>;
 			const auto values = collectOptions<T>(index, args);
@@ -77,30 +99,27 @@ class Command : public CommandBase
 			{
 				out.emplace_back(std::get<0>(tpl));
 			}
-
-			found = true;
 		}
 	}
 
 	template<std::size_t ...Is>
 	std::vector<std::string> __autocomplete(const std::size_t index, const std::vector<std::string>& args, std::index_sequence<Is...>) const
 	{
-		std::vector<std::string> out;
-
 		if constexpr (sizeof...(Args) > 0)
 		{
 			try
 			{
-				bool found = false;
-				(__tryAutocomplete<std::tuple<Args...>, Is>(index, args, out, found), ...);
+				std::vector<std::string> out;
+				(__tryAutocomplete<std::tuple<Args...>, Is>(index, args, out), ...);
+				return out;
 			}
-			catch (const std::runtime_error& err)
+			catch (...)
 			{
 				return { };
 			}
 		}
 
-		return out;
+		return { };
 	}
 
 	template<std::size_t ...Is>
@@ -113,9 +132,13 @@ class Command : public CommandBase
 
 			return callbackFn(*this, std::get<Is>(vars)...);
 		}
-		catch (const std::runtime_error& e)
+		catch (const InvalidArgumentException& e)
 		{
 			return e.what();
+		}
+		catch (const MissingArgumentException& e)
+		{
+			return getHelp();
 		}
 	}
 
@@ -128,11 +151,6 @@ public:
 
 	virtual std::vector<std::string> autocomplete(const std::vector<std::string>& args) const override
 	{
-		if constexpr (sizeof...(Args) < 1)
-		{
-			return { };
-		}
-
 		if (args.size() > sizeof...(Args))
 		{
 			return { };
@@ -287,11 +305,6 @@ static T parse(const std::size_t index, const std::vector<std::string>& args)
 {
 	const auto& input = args[index];
 
-	if (input.size() < 1)
-	{
-		throw std::runtime_error("Can't parse empty value!");
-	}
-
 	if constexpr (is_optional_v<T>)
 	{
 		using value_t = typename T::value_type;
@@ -312,6 +325,12 @@ static T parse(const std::size_t index, const std::vector<std::string>& args)
 		|| std::is_same_v<EPersonaState, T>
 		|| std::is_same_v<Friend, T>)
 	{
+
+		if (input.size() < 1)
+		{
+			throw InvalidArgumentException("Can't parse empty value as " + getTypeName<T>());
+		}
+
 		const auto options = collectOptions<T>(index, args);
 		for (const auto& option : options)
 		{
@@ -321,17 +340,20 @@ static T parse(const std::size_t index, const std::vector<std::string>& args)
 			}
 		}
 
-		throw std::runtime_error(input + " is not a " + getTypeName<T>().c_str());
+		throw InvalidArgumentException("Failed to parse " + input + " as " + getTypeName<T>());
 	}
 	else if constexpr (std::is_floating_point_v<T> || std::is_integral_v<T>)
 	{
 		T val { };
 		std::istringstream is(input);
 		is >> val;
+		
+		if (is.eof())
+		{
+			return val;
+		}
 
-		if (!is.eof()) throw std::runtime_error(input + " is not a " + getTypeName<T>().c_str());
-
-		return val;
+		throw InvalidArgumentException("Failed to parse " + input + " as " + getTypeName<T>());
 	}
 	else
 	{
@@ -358,7 +380,7 @@ static void parseAll(const std::vector<std::string>& args, Out&... out)
 			{
 				if (i >= args.size())
 				{
-					throw std::runtime_error("Missing required field " + std::to_string(i));
+					throw MissingArgumentException("Missing required field " + std::to_string(i));
 				}
 
 				out = parse<value_type>(i, args);
