@@ -14,11 +14,11 @@ namespace Steam
 {
 	constexpr const char* STEAMENGINE_INTERFACE = "CLIENTENGINE_INTERFACE_VERSION005";
 
-	typedef void* (*CreateInterface_t)(const char*, int*);
-	typedef void (*FreeLastCallback_t)(const HSteamPipe);
-	typedef bool (*GetCallback_t)(const HSteamPipe, void*);
+	using CreateInterface_t = void* (*)(const char*, int*);
+	using FreeLastCallback_t = void (*)(const HSteamPipe);
+	using GetCallback_t = bool (*)(const HSteamPipe, void*);
 
-	typedef CKeyValuesSystem* (*KeyValuesSystemSteam_t)();
+	using KeyValuesSystemSteam_t = CKeyValuesSystem* (*)();
 
 	extern CreateInterface_t CreateInterface;
 	extern FreeLastCallback_t FreeLastCallback;

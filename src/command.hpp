@@ -120,7 +120,7 @@ class Command : public CommandBase
 	}
 
 public:
-	typedef std::string (*RunFn_t)(const CommandBase& cmd, Args...);
+	using RunFn_t = std::string (*)(const CommandBase& cmd, Args...);
 	const RunFn_t callbackFn;
 
 	Command(const std::string& name, const std::string& description, std::array<std::string_view, sizeof...(Args)> arguments, const RunFn_t runFn)

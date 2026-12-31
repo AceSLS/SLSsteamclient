@@ -3,7 +3,7 @@
 #include "types.hpp"
 
 
-typedef uint32_t keyvaluessym_t;
+using keyvaluessym_t = uint32_t;
 
 enum EKeyValueType : uint8_t
 {

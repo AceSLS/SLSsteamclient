@@ -15,8 +15,8 @@ SDK_Class CUtlMem
 
 SDK_Class CUtlBuffer : public CUtlMem<uint8_t>
 {
-	typedef int(*CUtlBuffer_Function1_t)(void*);
-	typedef bool(*CUtlBuffer_Resize_t)(void*, int32_t);
+	using CUtlBuffer_Function1_t = int (*)(void*);
+	using CUtlBuffer_Resize_t = bool (*)(void*, int32_t);
 
 public:
 	int32_t get;						//0x10

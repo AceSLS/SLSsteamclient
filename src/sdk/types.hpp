@@ -13,15 +13,15 @@ constexpr uint32_t ACCOUNT_TYPE = 1; //Global
 constexpr uint32_t MAX_PATH_SIZE = 4096; //Spitballed
 constexpr uint32_t MAX_FRIENDS_NUM = 2048; //Spitballed
 
-typedef uint32_t steamsize_t;
-typedef uint32_t timestamp_t;
+using steamsize_t = uint32_t;
+using timestamp_t =uint32_t;
 
-typedef uint32_t HSteamPipe;
-typedef uint32_t HSteamUser;
-typedef uint64_t HAPICall;
+using HSteamPipe = uint32_t;
+using HSteamUser = uint32_t;
+using HAPICall = uint64_t;
 
-typedef uint32_t AppId_t;
-typedef uint64_t GameId_t;
+using AppId_t = uint32_t;
+using GameId_t = uint64_t;
 
 enum class EAppOwnershipFlags
 {
