@@ -44,14 +44,14 @@ static std::string help(const CommandBase& cmd, const std::optional<const Comman
 
 static std::string exit(const CommandBase& cmd)
 {
-	Steam::shutdown();
-	return "Bye\n";
+	Steam::exit = 1;
+	return "Queueing exit\n";
 }
 
 static std::string shutdown(const CommandBase& cmd)
 {
-	Steam::shutdown(true);
-	return "Shutting down. Bye\n";
+	Steam::exit = 2;
+	return "Queueing shutdown\n";
 }
 
 static std::string status(const CommandBase& cmd)

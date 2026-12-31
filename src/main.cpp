@@ -84,7 +84,7 @@ int main(int nArgs, const char** ppChArgs)
 
 	exitHandler = std::signal(SIGTERM, [](const int sig)
 	{
-		exit = true;
+		Steam::exit = 1;
 	});
 
 	if (exitHandler == SIG_ERR)
@@ -93,7 +93,7 @@ int main(int nArgs, const char** ppChArgs)
 		goto failure;
 	}
 
-	while (!Steam::exit && !exit)
+	while (Steam::exit == 0 || !Tasks::finished())
 	{
 		usleep(1000 * 100);
 
@@ -108,7 +108,12 @@ int main(int nArgs, const char** ppChArgs)
 
 		if (oneTimeCmd)
 		{
-			inputs = { cmd, "exit" };
+			static bool ran = false;
+			if (!ran)
+			{
+				inputs = { cmd, "exit" };
+				ran = true;
+			}
 		}
 		else
 		{
@@ -161,13 +166,10 @@ int main(int nArgs, const char** ppChArgs)
 
 	result = 0;
 
-	if (Steam::serverMode)
-	{
-		IO::print("Shutting down\n");
-	}
+	IO::print("Shutting down. Bye\n");
 
 failure:
-	Steam::shutdown();
+	Steam::shutdown(Steam::exit == 2);
 
 steamfailure:
 	IO::shutdown();

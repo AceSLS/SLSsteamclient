@@ -5,6 +5,7 @@
 
 #include "types.hpp"
 
+#include <atomic>
 #include <dlfcn.h>
 #include <filesystem>
 #include <sched.h>
@@ -42,7 +43,8 @@ namespace Steam
 	extern IClientUserMap* user;
 	extern IClientUtilsMap* utils;
 
-	extern bool exit;
+	//1 exit instance, 2 global shutdown
+	extern std::atomic_int exit;
 	extern bool serverMode;
 
 	extern std::filesystem::path steamDir;

@@ -153,6 +153,7 @@ namespace Tasks
 
 	void addAPICall(WaitForAPICall& cb);
 	void addCallback(WaitForCallbackBase& cb);
+	bool finished();
 	void onCallback(const CCallback& cb);
 	void onAPICallResult();
 }

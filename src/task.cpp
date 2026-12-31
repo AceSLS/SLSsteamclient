@@ -35,6 +35,14 @@ void Tasks::addCallback(WaitForCallbackBase& cb)
 	callbacks.emplace_back(&cb);
 }
 
+bool Tasks::finished()
+{
+	std::lock_guard apiguard(apicallsMutex);
+	std::lock_guard cbguard(callbacksMutex);
+
+	return apicalls.size() == 0 && callbacks.size() == 0;
+}
+
 void Tasks::onAPICallResult()
 {
 	//Collect resumable coroutines, unlock the mutex then resume them

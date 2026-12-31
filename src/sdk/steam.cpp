@@ -37,7 +37,7 @@ namespace Steam
 	IClientUserMap* user;
 	IClientUtilsMap* utils;
 
-	bool exit;
+	std::atomic_int exit;
 	bool serverMode;
 
 	std::filesystem::path steamDir;
@@ -325,13 +325,6 @@ void Steam::processCallbacks()
 
 void Steam::shutdown(const bool full)
 {
-	if (exit)
-	{
-		return;
-	}
-
-	exit = true;
-
 	if (!full)
 	{
 		client->releaseUser(hPipe, hUser);
