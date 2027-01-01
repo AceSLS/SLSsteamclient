@@ -159,13 +159,13 @@ Task Apps::launchApp(const App& app, const LaunchOption& launchOption)
 	}
 
 	const auto options = getLaunchOptions(app.gameId);
-	if (options.size() < 1)
+	if (options.empty())
 	{
 		IO::print("Failed to get default launch option for %s!\n", app.name.c_str());
 		co_return;
 	}
 
-	co_await asyncLaunchApp(app.gameId, options[0]);
+	co_await asyncLaunchApp(app, options[0]);
 }
 
 Task Apps::syncCloud(const App& app, const ERemoteStorageSyncDirection direction)
