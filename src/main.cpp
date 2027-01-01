@@ -154,7 +154,7 @@ int main(int nArgs, const char** ppChArgs)
 
 			for (const auto& line : lines)
 			{
-				if (line.size() < 1)
+				if (line.empty())
 				{
 					continue;
 				}

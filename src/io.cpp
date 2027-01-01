@@ -130,7 +130,7 @@ static char** completeCommand(const char* text, int start, int end)
 	}
 
 	std::string choice;
-	if (!fzf(text, options, choice) || choice.size() < 1)
+	if (!fzf(text, options, choice) || choice.empty())
 	{
 		return nullptr;
 	}

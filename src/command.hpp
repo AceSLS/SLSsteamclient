@@ -324,7 +324,7 @@ static T parse(const std::size_t index, const std::vector<std::string>& args)
 		|| std::is_same_v<Friend, T>)
 	{
 
-		if (input.size() < 1)
+		if (input.empty())
 		{
 			throw InvalidArgumentException("Can't parse empty value as " + getTypeName<T>());
 		}

@@ -90,7 +90,7 @@ std::vector<CompatTool> Compat::getTools(const bool installedOnly)
 			}
 
 			auto toolKv = kv.findKey("compat_tools");
-			if (!toolKv || toolKv->children.size() < 1)
+			if (!toolKv || toolKv->children.empty())
 			{
 				continue;
 			}

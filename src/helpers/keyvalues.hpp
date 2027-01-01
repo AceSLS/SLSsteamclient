@@ -35,7 +35,7 @@ public:
 	{
 		const auto kvs = __readAsBinary(buf);
 
-		if (kvs.size() < 1)
+		if (kvs.empty())
 		{
 			return false;
 		}
@@ -184,7 +184,7 @@ public:
 
 		const auto kv = __loadFromBuffer(sanitized, offset);
 
-		if (kv.size() < 1)
+		if (kv.empty())
 		{
 			return false;
 		}
