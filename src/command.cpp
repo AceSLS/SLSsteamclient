@@ -448,10 +448,8 @@ static std::string cloud_enable(const std::optional<App>& app, const std::option
 	{
 		if (enable.has_value())
 		{
-			const auto& app = apps[0];
-			Steam::storage->setCloudEnabledForApp(app.gameId, *enable);
-
-			return Utils::format("%s cloud for %s\n", Steam::storage->isCloudEnabledForApp(app.gameId) ? "Enabled" : "Disabled", app.name.c_str());
+			Steam::storage->setCloudEnabledForApp(app->gameId, *enable);
+			return Utils::format("%s cloud for %s\n", Steam::storage->isCloudEnabledForApp(app->gameId) ? "Enabled" : "Disabled", app->name.c_str());
 		}
 
 		apps.emplace_back(*app);
