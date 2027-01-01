@@ -219,7 +219,7 @@ namespace IO
 
 void IO::mainLoop()
 {
-	while (!exit)
+	for (;;)
 	{
 		if (rl_instream)
 		{
@@ -263,6 +263,11 @@ void IO::mainLoop()
 
 		rl_on_new_line();
 		rl_redisplay();
+
+		if (exit)
+		{
+			break;
+		}
 	}
 }
 
