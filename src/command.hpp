@@ -75,8 +75,8 @@ class CommandBase
 public:
 	constexpr virtual std::vector<std::string> autocomplete(const std::vector<std::string>& args) const = 0;
 	constexpr virtual std::string execute(const std::vector<std::string>& args) const = 0;
-	constexpr virtual const std::string& getName() const = 0;
 	constexpr virtual const std::string& getDescription() const = 0;
+	constexpr virtual const std::string& getName() const = 0;
 	constexpr virtual std::string getHelp() const = 0;
 };
 
@@ -160,8 +160,8 @@ public:
 		return __execute(args, std::index_sequence_for<Args...> { });
 	}
 
-	constexpr virtual const std::string& getName() const { return __name; }
 	constexpr virtual const std::string& getDescription() const { return __description; }
+	constexpr virtual const std::string& getName() const { return __name; }
 
 	std::string getHelp() const override
 	{
@@ -201,6 +201,14 @@ static std::vector<std::tuple<std::string, T>> collectOptions(const std::size_t 
 {
 	std::vector<std::tuple<std::string, T>> options;
 
+	const auto collect = [&options](const std::string& str, const T& value)
+	{
+		if (!str.empty())
+		{
+			options.emplace_back(str, value);
+		}
+	};
+
 	if constexpr (is_optional_v<T>)
 	{
 		using value_type = typename T::value_type;
@@ -213,16 +221,16 @@ static std::vector<std::tuple<std::string, T>> collectOptions(const std::size_t 
 	}
 	else if constexpr (std::is_same_v<bool, T>)
 	{
-		options.emplace_back("yes", true);
-		options.emplace_back("true", true);
-		options.emplace_back("no", false);
-		options.emplace_back("false", false);
+		collect("yes", true);
+		collect("true", true);
+		collect("no", false);
+		collect("false", false);
 	}
 	else if constexpr (std::is_same_v<const CommandBase*, T>)
 	{
 		for (const auto& option : Commands::commands)
 		{
-			options.emplace_back(option->getName(), option.get());
+			collect(option->getName(), option.get());
 		}
 	}
 	else if constexpr (std::is_same_v<App, T> || std::is_same_v<InstalledApp, T>)
@@ -231,8 +239,8 @@ static std::vector<std::tuple<std::string, T>> collectOptions(const std::size_t 
 
 		for (const auto& app : apps)
 		{
-			options.emplace_back(app.name, app);
-			options.emplace_back(std::to_string(app.gameId), app);
+			collect(app.name, T(app));
+			collect(std::to_string(app.gameId), T(app));
 		}
 	}
 	else if constexpr (std::is_same_v<CompatTool, T>)
@@ -240,8 +248,8 @@ static std::vector<std::tuple<std::string, T>> collectOptions(const std::size_t 
 		const auto tools = Compat::getTools();
 		for (const auto& tool : tools)
 		{
-			options.emplace_back(tool.displayName, tool);
-			options.emplace_back(tool.name, tool);
+			collect(tool.displayName, tool);
+			collect(tool.name, tool);
 		}
 	}
 	else if constexpr (std::is_same_v<LaunchOption, T>)
@@ -251,9 +259,9 @@ static std::vector<std::tuple<std::string, T>> collectOptions(const std::size_t 
 
 		for (const auto& opt : launchOpts)
 		{
-			options.emplace_back(std::to_string(opt.index), opt);
-			options.emplace_back(opt.descrption, opt);
-			options.emplace_back(opt.exe, opt);
+			collect(std::to_string(opt.index), opt);
+			collect(opt.descrption, opt);
+			collect(opt.exe, opt);
 		}
 	}
 	else if constexpr (std::is_same_v<Library, T>)
@@ -262,27 +270,27 @@ static std::vector<std::tuple<std::string, T>> collectOptions(const std::size_t 
 
 		for (const auto& library : libraries)
 		{
-			options.emplace_back(library.path, library);
-			options.emplace_back(std::to_string(library.index), library);
+			collect(library.path, library);
+			collect(std::to_string(library.index), library);
 		}
 	}
 	else if constexpr (std::is_same_v<EConfigStore, T>)
 	{
 		for (const auto& store : EConfigStoreStrings)
 		{
-			options.emplace_back(store.second, store.first);
+			collect(store.second, store.first);
 		}
 	}
 	else if constexpr (std::is_same_v<ERemoteStorageSyncDirection, T>)
 	{
-		options.emplace_back("up", ERemoteStorageSyncDirection::Up);
-		options.emplace_back("down", ERemoteStorageSyncDirection::Down);
+		collect("up", ERemoteStorageSyncDirection::Up);
+		collect("down", ERemoteStorageSyncDirection::Down);
 	}
 	else if constexpr (std::is_same_v<EPersonaState, T>)
 	{
 		for (const auto& state : EPersonaStateStrings)
 		{
-			options.emplace_back(state.second, state.first);
+			collect(state.second, state.first);
 		}
 	}
 	else if constexpr (std::is_same_v<Friend, T>)
@@ -290,8 +298,8 @@ static std::vector<std::tuple<std::string, T>> collectOptions(const std::size_t 
 		const auto friends = Friends::getFriends(true);
 		for (const auto& frnd : friends)
 		{
-			options.emplace_back(frnd.name, frnd);
-			options.emplace_back(std::to_string(frnd.steamId.id64), frnd);
+			collect(frnd.name, frnd);
+			collect(std::to_string(frnd.steamId.id64), frnd);
 		}
 	}
 
