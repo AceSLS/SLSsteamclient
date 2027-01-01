@@ -90,7 +90,7 @@ static std::string apps_info(const App& app)
 		Steam::apps->getAppDataSection(app.gameId, tpl.first, binary.data(), binary.size(), false);
 
 		KeyValues kv { };
-		if (!KeyValues::readAsBinary(binary.data(), kv))
+		if (!KeyValues::readAsBinary(binary, kv))
 		{
 			out << "Failed to parse " << tpl.second << "\n";
 			continue;

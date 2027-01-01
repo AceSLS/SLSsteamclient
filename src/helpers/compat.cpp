@@ -22,7 +22,7 @@ std::vector<CompatTool> Compat::getTools(const bool installedOnly)
 	std::vector<CompatTool> tools;
 
 	KeyValues kv;
-	if (!KeyValues::readAsBinary(appInfo.data(), kv))
+	if (!KeyValues::readAsBinary(appInfo, kv))
 	{
 		IO::print("Failed to parse %s appInfo!\n", Apps::getName(STEAMPLAY_MANIFESTS_APPID).c_str());
 		return tools;

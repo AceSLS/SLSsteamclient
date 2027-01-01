@@ -31,9 +31,11 @@ public:
 
 	std::string toString(const std::string& prefix = "") const;
 
-	static bool readAsBinary(uint8_t* buf, KeyValues& out)
+	static bool readAsBinary(const std::vector<uint8_t>& buf, KeyValues& out)
 	{
-		const auto kvs = __readAsBinary(buf);
+		auto ptr = buf.data();
+		auto end = ptr + buf.size();
+		const auto kvs = __readAsBinary(ptr, end);
 
 		if (kvs.empty())
 		{
@@ -44,11 +46,11 @@ public:
 		return true;
 	}
 
-	static std::vector<KeyValues> __readAsBinary(uint8_t*& buf)
+	static std::vector<KeyValues> __readAsBinary(const uint8_t*& buf, const uint8_t* bufEnd)
 	{
 		auto kvs = std::vector<KeyValues>();
 
-		for (;;)
+		while (buf <= bufEnd)
 		{
 			KeyValues kv { };
 
@@ -68,7 +70,7 @@ public:
 			{
 				case KEY_VALUE_TYPE_NONE:
 				{
-					const auto childs = __readAsBinary(buf);
+					const auto childs = __readAsBinary(buf, bufEnd);
 
 					for (auto& child : childs)
 					{
@@ -94,7 +96,7 @@ public:
 					break;
 
 				case KEY_VALUE_TYPE_POINTER:
-					kv.p = *reinterpret_cast<void**>(buf);
+					kv.p = *reinterpret_cast<void* const*>(buf);
 					buf += sizeof(kv.p);
 					break;
 
@@ -106,7 +108,7 @@ public:
 					const auto size = *reinterpret_cast<const uint32_t*>(buf);
 					buf += sizeof(size);
 
-					kv.wstr = std::u16string(reinterpret_cast<char16_t*>(buf), size);
+					kv.wstr = std::u16string(reinterpret_cast<const char16_t*>(buf), size);
 					buf += kv.wstr.size() * sizeof(char16_t);
 					break;
 				}
