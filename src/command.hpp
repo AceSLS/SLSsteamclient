@@ -73,9 +73,8 @@ static void parseAll(const std::vector<std::string>& args, Out&... out);
 class CommandBase
 {
 public:
-	virtual std::string execute(const std::vector<std::string>& args) const = 0;
-
 	constexpr virtual std::vector<std::string> autocomplete(const std::vector<std::string>& args) const = 0;
+	constexpr virtual std::string execute(const std::vector<std::string>& args) const = 0;
 	constexpr virtual const std::string& getName() const = 0;
 	constexpr virtual const std::string& getDescription() const = 0;
 	constexpr virtual std::string getHelp() const = 0;
