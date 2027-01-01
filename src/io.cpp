@@ -360,9 +360,16 @@ void IO::print(const char* format, ...)
 	va_end(args);
 	va_end(copy);
 
-	static std::ofstream fs("/home/acesls/log.txt");
-	fs << formatted;
-	fs.flush();
+	static const auto logfile = getenv("LOGFILE");
+	if (logfile)
+	{
+		static std::ofstream fs(logfile);
+		if (fs.is_open())
+		{
+			fs << formatted;
+			fs.flush();
+		}
+	}
 
 	std::lock_guard guard(outputMutex);
 	outputs.emplace_back(std::move(formatted));
