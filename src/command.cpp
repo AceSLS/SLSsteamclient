@@ -743,7 +743,7 @@ void Commands::init()
 
 std::shared_ptr<const CommandBase> Commands::getCmd(const std::string& input, std::vector<std::string>& args, std::vector<std::string>* grep, const bool stripQuotes, const bool keepTrailingSpace)
 {
-	if (input.size() < 1)
+	if (input.empty())
 	{
 		return nullptr;
 	}
@@ -816,6 +816,11 @@ std::shared_ptr<const CommandBase> Commands::getCmd(const std::string& input, st
 	if (appendEmpty)
 	{
 		statements.emplace_back("");
+	}
+
+	if (statements.empty())
+	{
+		return nullptr;
 	}
 
 	for (const auto& cmd : commands)
