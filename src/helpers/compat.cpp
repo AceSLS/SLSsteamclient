@@ -68,35 +68,46 @@ std::vector<CompatTool> Compat::getTools(const bool installedOnly)
 	auto extra = Steam::steamDir;
 	extra.append("compatibilitytools.d");
 
-	for (const auto& dir : std::filesystem::directory_iterator { extra })
+	try
 	{
-		auto vdf = dir.path();
-		vdf.append("compatibilitytool.vdf");
-
-		std::ifstream ifs(vdf);
-		if (!ifs.is_open())
+		for (const auto& dir : std::filesystem::directory_iterator { extra })
 		{
-			continue;
+			auto vdf = dir.path();
+			vdf.append("compatibilitytool.vdf");
+
+			std::ifstream ifs(vdf);
+			if (!ifs.is_open())
+			{
+				continue;
+			}
+
+			const auto content = std::string(std::istreambuf_iterator(ifs), {});
+
+			KeyValues kv { };
+			if (!KeyValues::loadFromBuffer(content, kv))
+			{
+				continue;
+			}
+
+			auto toolKv = kv.findKey("compat_tools");
+			if (!toolKv || toolKv->children.size() < 1)
+			{
+				continue;
+			}
+
+			toolKv = &toolKv->children[0];
+
+			const auto displayName = toolKv->findKey("display_name");
+			if (!displayName)
+			{
+				continue;
+			}
+
+			tools.emplace_back(toolKv->name, displayName->str);
 		}
-
-		const auto content = std::string(std::istreambuf_iterator(ifs), {});
-
-		KeyValues kv { };
-		if (!KeyValues::loadFromBuffer(content, kv))
-		{
-			continue;
-		}
-
-		auto toolKv = kv.findKey("compat_tools");
-		if (!toolKv || toolKv->children.size() < 1)
-		{
-			continue;
-		}
-
-		toolKv = &toolKv->children[0];
-
-		const auto displayName = toolKv->findKey("display_name");
-		tools.emplace_back(toolKv->name, displayName->str);
+	}
+	catch (...)
+	{
 	}
 
 	std::sort(tools.begin(), tools.end(), [](const auto& lhs, const auto& rhs)
