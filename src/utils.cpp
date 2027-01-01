@@ -30,7 +30,7 @@ std::string Utils::bytesToString(const uint64_t num)
 		i++;
 	}
 
-	const auto unitSize = num / pow(1024, i);
+	const auto unitSize = num / pow(UNIT_SIZE, i);
 	char format[32];
 	snprintf(format, sizeof(format), "%.2f%s", unitSize, units[i].c_str());
 	return format;
