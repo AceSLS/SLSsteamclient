@@ -33,5 +33,7 @@ CURLcode Curl::downloadString(const std::string& url, std::string& result)
 		IO::print("Curl %s failed with curlcode %i\n", url.c_str(), res);
 	}
 
+	curl_easy_cleanup(curl);
+
 	return res;
 }
