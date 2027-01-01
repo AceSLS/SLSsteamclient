@@ -367,7 +367,7 @@ static void parseAll(const std::vector<std::string>& args, Out&... out)
 	{
 		auto i = 0u;
 
-		const auto assign = [&](auto&& out)
+		const auto assign = [&](auto& out)
 		{
 			using value_type = std::decay_t<decltype(out)>;
 			if constexpr (is_optional_v<value_type>)
@@ -387,6 +387,6 @@ static void parseAll(const std::vector<std::string>& args, Out&... out)
 			i++;
 		};
 
-		(assign(std::forward<Out>(out)), ...);
+		(assign(out), ...);
 	}
 }
