@@ -61,19 +61,20 @@ std::filesystem::path Steam::getPidFilePath()
 
 pid_t Steam::getGlobalInstancePId()
 {
+	pid_t pid = -1;
+
 	const auto path = getPidFilePath();
 	if (path.empty())
 	{
-		return false;
+		return pid;
 	}
 
 	std::ifstream ifstream(path);
 	if (!ifstream.is_open())
 	{
-		return -1;
+		return pid;
 	}
 
-	pid_t pid;
 	ifstream >> pid;
 
 	return pid;
@@ -102,16 +103,24 @@ bool Steam::setGlobalInstancePId()
 
 bool Steam::init(const bool server)
 {
-	serverMode = server;
-	steamDir = getenv("STEAM_DIR");
+	const auto dir = getenv("STEAM_DIR");
 
+	if (!dir)
+	{
+		IO::print("STEAM_DIR not set! Aborting Steam::init\n");
+		return false;
+	}
+
+	serverMode = server;
+	steamDir = dir;
+	
 	const auto steamclient = dlopen("steamclient.so", RTLD_NOW);
 	const auto vstdlib = dlopen("libvstdlib_s.so", RTLD_NOW);
 
 	if (!steamclient || !vstdlib)
 	{
 		IO::print("Failed to open required steam libraries.so!\n");
-		return 1;
+		return false;
 	}
 
 	CreateInterface = reinterpret_cast<CreateInterface_t>(dlsym(steamclient, "CreateInterface"));
